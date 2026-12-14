@@ -38,7 +38,7 @@ export default function PrivacidadPage() {
             <p className="mt-4">
               Esta política explica el tratamiento de datos en la aplicación
               Android Stars Alike y en este sitio web, publicado en
-              4b1t-git.github.io/StarsAlikePage. El responsable del tratamiento
+              starsalike.com. El responsable del tratamiento
               es Stars Alike. Para consultas de privacidad puedes escribir a{" "}
               <a
                 href="mailto:starsalike.soporte@gmail.com"
