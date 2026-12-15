@@ -12,16 +12,19 @@ export const PROOF_POINTS = [
  * ProofLine: the reassurance line placed directly under a PlayStoreButton.
  * Each fact carries its own check mark, so the line wraps cleanly on narrow
  * screens instead of leaving stray separators. Use `align="center"` when the
- * button above is centered.
+ * button above is centered. `points` swaps in another set of reassurance
+ * facts with the same look (Plans uses it under the Premium note).
  *
  *   <PlayStoreButton />
  *   <ProofLine className="mt-6" />
  */
 export default function ProofLine({
   align = "start",
+  points = PROOF_POINTS,
   className,
 }: {
   align?: "start" | "center";
+  points?: readonly string[];
   className?: string;
 }) {
   return (
@@ -32,7 +35,7 @@ export default function ProofLine({
         className,
       )}
     >
-      {PROOF_POINTS.map((point) => (
+      {points.map((point) => (
         <li key={point} className="flex items-center gap-2">
           <Check aria-hidden="true" className="size-4 shrink-0 text-accent" />
           {point}

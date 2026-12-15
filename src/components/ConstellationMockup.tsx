@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useId } from "react";
 import MockupStarfield from "./MockupStarfield";
+import ScaledCanvas from "@/components/ui/ScaledCanvas";
 
 const DESIGN_W = 1280;
 const DESIGN_H = 800;
@@ -46,17 +47,21 @@ const LINKS: Array<[string, string]> = [
 
 function Graph() {
   const nodeById = Object.fromEntries(NODES.map((node) => [node.id, node]));
+  // Unique per instance: the Benefits row and the showcase can both be mounted.
+  const glowId = `constellation-glow-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   return (
     <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${DESIGN_W} ${DESIGN_H}`} aria-hidden>
       <defs>
-        <filter id="constellation-glow" x="-100%" y="-100%" width="300%" height="300%">
+        <filter id={glowId} x="-100%" y="-100%" width="300%" height="300%">
           <feGaussianBlur stdDeviation="5" result="blur" />
           <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
       </defs>
 
-      <g stroke="rgba(255,255,255,.15)" strokeWidth="1">
+      {/* Links and labels are drawn in the theme ink (white on Cosmos, warm
+          near black on Crema), as the app draws them. */}
+      <g className="text-mockup-ink/15" stroke="currentColor" strokeWidth="1">
         {LINKS.map(([from, to]) => (
           <line key={`${from}-${to}`} x1={nodeById[from].x} y1={nodeById[from].y} x2={nodeById[to].x} y2={nodeById[to].y} />
         ))}
@@ -70,7 +75,7 @@ function Graph() {
         {LEAVES.map(([x, y], index) => (
           <g key={`leaf-${index}`}>
             <circle cx={x} cy={y} r="3.2" fill={NODES[index % 8].color} opacity=".95" />
-            {index % 3 === 0 && <text x={x} y={y + 11} textAnchor="middle" fill="rgba(255,255,255,.55)" fontSize="6">Página {index % 8 + 1}</text>}
+            {index % 3 === 0 && <text x={x} y={y + 11} textAnchor="middle" className="fill-mockup-ink/55" fontSize="6">Página {index % 8 + 1}</text>}
           </g>
         ))}
       </g>
@@ -78,9 +83,9 @@ function Graph() {
       <g>
         {NODES.map((node) => (
           <g key={node.id}>
-            <circle cx={node.x} cy={node.y} r={node.radius + 6} fill={node.color} opacity=".14" filter="url(#constellation-glow)" />
+            <circle cx={node.x} cy={node.y} r={node.radius + 6} fill={node.color} opacity=".14" filter={`url(#${glowId})`} />
             <circle cx={node.x} cy={node.y} r={node.radius} fill={node.color} />
-            <text x={node.x} y={node.y + node.radius + 12} textAnchor="middle" fill="rgba(255,255,255,.78)" fontSize="8">{node.label}</text>
+            <text x={node.x} y={node.y + node.radius + 12} textAnchor="middle" className="fill-mockup-ink/80" fontSize="8">{node.label}</text>
           </g>
         ))}
       </g>
@@ -96,32 +101,19 @@ function GraphControl({ active, children }: { active?: boolean; children: React.
   );
 }
 
+/**
+ * The app's "Tu constelación" screen (GraphViewScreen.kt) on the 1280 x 800
+ * tablet canvas: stamp, title, a line from `graph_cozy_lines`, stats, search,
+ * the four tools and the legend, over a static rendering of the graph. Used
+ * by the Benefits constellation row and the personalization showcase; accent
+ * and surface theme come from the enclosing scope. A depiction only.
+ */
 export default function ConstellationMockup({ active }: { active: boolean }) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const measure = () => {
-      const width = el.clientWidth;
-      if (width) setScale(width / DESIGN_W);
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    const io = new IntersectionObserver(measure, { rootMargin: "200px" });
-    io.observe(el);
-    return () => {
-      ro.disconnect();
-      io.disconnect();
-    };
-  }, []);
-
   return (
-    <div ref={rootRef} className="absolute inset-0 overflow-hidden bg-cosmos-void font-[family-name:var(--font-sans)] text-mockup-ink">
+    <div className="absolute inset-0 overflow-hidden bg-cosmos-void font-[family-name:var(--font-sans)] text-mockup-ink">
       <MockupStarfield active={active} className="absolute inset-0 h-full w-full" />
 
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, visibility: scale ? "visible" : "hidden" }}>
+      <ScaledCanvas width={DESIGN_W} height={DESIGN_H}>
         <Graph />
 
         <header className="absolute left-[96px] top-[45px] z-20 w-[275px]">
@@ -168,7 +160,7 @@ export default function ConstellationMockup({ active }: { active: boolean }) {
           <span className="flex items-center gap-[7px] text-[11px] text-mockup-ink-soft"><i className="h-px w-[20px] bg-star/45" />Backlink</span>
           <span className="flex items-center gap-[7px] text-[11px] text-mockup-ink-soft"><i className="w-[20px] border-t border-dotted border-[#9f8de9]" />Enlaces en común</span>
         </div>
-      </div>
+      </ScaledCanvas>
     </div>
   );
 }

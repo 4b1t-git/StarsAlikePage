@@ -292,15 +292,17 @@
 /* ==========================================================================
    2. DEVICE RENDERS ONLY (app depiction)
    Everything below exists for the app-faithful mockups (HomeMockup, AppMockup,
-   ConstellationMockup, HistoryMockup, PhoneShowcase,
-   ThemeCarousel, NavRail, TabletFrame, MockupStarfield, MockupAccentMask).
+   ConstellationMockup, PhoneShowcase, NavRail, MockupStarfield) and the
+   personalization showcase that hosts them (src/components/sections/showcase).
    Per S4's exemption these keep the app's own fonts, italics, colors, Crema
    theme and accent palettes. Page chrome must never use these tokens.
 
    `.device-render` (DEVICE_RENDER_CLASS in src/components/ui/DeviceFrame.tsx)
    scopes the app typefaces, which are loaded with `preload: false` so they
    only download when a device render is on screen. `--color-star` is the
-   device accent; a showcase recolors a render by setting it on its container.
+   device accent; a showcase recolors a render by setting it on an element
+   that also carries `.accent-scope`, and picks the surface theme with
+   `.mockup-cosmos` or `.mockup-cream` on the same element.
    ========================================================================== */
 
 @theme {
@@ -321,6 +323,8 @@
   --color-mockup-ink-ghost: var(--surface-ink-ghost);
   --color-mockup-hairline: var(--surface-hairline);
   --color-mockup-panel: var(--surface-panel);
+  /* Ink on an accent fill (FAB, Nota rápida): the app's onPrimary. */
+  --color-mockup-on-accent: var(--surface-on-accent);
 
   --color-paper-bright: var(--surface-paper-bright);
   --color-paper-soft: var(--surface-paper-soft);
@@ -357,6 +361,7 @@
   --surface-panel: rgba(255, 255, 255, 0.05);
   --surface-paper-bright: #f1ecd9;
   --surface-paper-soft: #e8e2cc;
+  --surface-on-accent: #050505;
 }
 
 .device-render {
@@ -380,8 +385,29 @@
   text-wrap: wrap;
 }
 
-/* Crema surface theme for device renders. */
+/* Cosmos surface theme, explicit, so a Cosmos layer nested in a Crema one
+   resets (SurfaceTheme.kt, Cosmos). Same values as the :root defaults. */
+.mockup-cosmos {
+  --surface-void: #050505;
+  --surface-deep: #0a0a0a;
+  --surface-dust: #141414;
+  --surface-smoke: #1c1c1c;
+  --surface-fog: #2a2a2a;
+  --surface-ink: #ffffff;
+  --surface-ink-soft: rgba(255, 255, 255, 0.7);
+  --surface-ink-ghost: rgba(255, 255, 255, 0.4);
+  --surface-hairline: rgba(255, 255, 255, 0.1);
+  --surface-panel: rgba(255, 255, 255, 0.05);
+  --surface-paper-bright: #f1ecd9;
+  --surface-paper-soft: #e8e2cc;
+  --surface-on-accent: #050505;
+}
+
+/* Crema surface theme for device renders (SurfaceTheme.kt, Cream). */
 .mockup-cream {
+  /* Dark stars read heavier on cream than light ones on black: draw them finer
+     (MockupStarfield). */
+  --starfield-theme-scale: 0.7;
   --surface-void: #f0ead6;
   --surface-deep: #eae3cd;
   --surface-dust: #e7dec8;
@@ -394,9 +420,72 @@
   --surface-panel: rgba(33, 30, 22, 0.05);
   --surface-paper-bright: #fcfaf3;
   --surface-paper-soft: #f4efe1;
+  --surface-on-accent: #211e16;
 }
 
-/* Section labels and editorial type used inside ThemeCarousel. */
+/* Re-derives the accent family from the `--color-star` set on this same
+   element, so a nested render can carry a different accent than its parent
+   (the outgoing layer of a showcase cross fade). */
+.accent-scope {
+  --color-star-dim: color-mix(in srgb, var(--color-star) 80%, transparent);
+  --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
+  --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
+  --color-star-from: var(--color-star);
+  --color-star-to: var(--color-star);
+}
+
+/* Showcase layer motion (src/components/sections/showcase). A screen change
+   slides the new screen in over a short distance while the old one lifts
+   away, in the direction of travel; a look change (theme or accent) fades
+   the old render out over the new one. Transform and opacity only, on the
+   fluid curve. With reduced motion the showcase never mounts an outgoing
+   layer, so changes are instant. */
+@keyframes showcase-enter-next {
+  from {
+    opacity: 0;
+    transform: translateY(6%);
+  }
+}
+@keyframes showcase-enter-prev {
+  from {
+    opacity: 0;
+    transform: translateY(-6%);
+  }
+}
+@keyframes showcase-leave-next {
+  to {
+    opacity: 0;
+    transform: translateY(-3%);
+  }
+}
+@keyframes showcase-leave-prev {
+  to {
+    opacity: 0;
+    transform: translateY(3%);
+  }
+}
+@keyframes showcase-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.showcase-enter-next {
+  animation: showcase-enter-next 700ms var(--ease-fluid) both;
+}
+.showcase-enter-prev {
+  animation: showcase-enter-prev 700ms var(--ease-fluid) both;
+}
+.showcase-leave-next {
+  animation: showcase-leave-next 700ms var(--ease-fluid) both;
+}
+.showcase-leave-prev {
+  animation: showcase-leave-prev 700ms var(--ease-fluid) both;
+}
+.showcase-fade-out {
+  animation: showcase-fade-out 700ms var(--ease-fluid) both;
+}
+
+/* Section labels and editorial type (legacy PullQuote and ReleaseSections). */
 .eyebrow {
   font-family: var(--font-pixel);
   letter-spacing: 0.2em;
@@ -413,8 +502,9 @@
   font-variation-settings: "opsz" 144;
 }
 
-/* Cozy line shimmer (HomeMockup, PhoneShowcase). At rest it shows the current
-   accent; a showcase may animate --cozy-shimmer-progress between palettes. */
+/* Cozy line shimmer (HomeMockup, AppMockup, PhoneShowcase). At rest it shows
+   the current accent at half strength, as the app's cozy lines do;
+   --cozy-shimmer-progress can sweep the highlight across it. */
 .shimmer-accent {
   color: transparent;
   -webkit-background-clip: text;
@@ -487,101 +577,6 @@
   animation: dotBreathe 2.6s ease-in-out infinite;
 }
 
-@keyframes defaultCoverFlareScale {
-  from {
-    transform: translate(-50%, -50%) scale(0.95);
-  }
-  to {
-    transform: translate(-50%, -50%) scale(1.05);
-  }
-}
-
-@keyframes defaultCoverFlareGlow {
-  from {
-    opacity: 0.45;
-    filter: drop-shadow(0 0 7px rgb(64 224 208 / 45%));
-  }
-  to {
-    opacity: 1;
-    filter: drop-shadow(0 0 18px rgb(64 224 208 / 90%));
-  }
-}
-
-.default-cover-flare-scale {
-  animation: defaultCoverFlareScale 2600ms ease-in-out infinite alternate;
-}
-
-.default-cover-flare-glow {
-  animation: defaultCoverFlareGlow 2000ms linear infinite alternate;
-}
-
-@keyframes sheetUp {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-.sheet-up {
-  animation: sheetUp 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-/* Section change: the app's DashboardScreen AnimatedContent, a directional
-   vertical slide plus fade (380ms, FastOutSlowInEasing). */
-@keyframes screenEnterDown {
-  from {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-@keyframes screenEnterUp {
-  from {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-@keyframes screenExitUp {
-  from {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-}
-@keyframes screenExitDown {
-  from {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-}
-.screen-enter-down {
-  animation: screenEnterDown 380ms cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-.screen-enter-up {
-  animation: screenEnterUp 380ms cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-.screen-exit-up {
-  animation: screenExitUp 380ms cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-.screen-exit-down {
-  animation: screenExitDown 380ms cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
 /* Paper grain (rememberPaperGrainBrush.kt): a tiny dark dot tiled across the
    cream paper, layered over the vertical cream fade. */
 .paper-grain {
@@ -593,14 +588,6 @@
     5px 5px,
     100% 100%;
   color: var(--color-paper-ink);
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
 }
 
 /* Skip layout and paint for heavy renders far below the viewport. */

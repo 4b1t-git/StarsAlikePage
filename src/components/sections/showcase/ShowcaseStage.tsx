@@ -1,0 +1,334 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+  type TouchEvent,
+} from "react";
+import { cx } from "@/components/ui/cx";
+import { PhoneFrame, TabletFrame } from "@/components/ui/DeviceFrame";
+import { asset } from "@/lib/assets";
+import ShowcaseControls from "./ShowcaseControls";
+import {
+  DEFAULT_LOOK,
+  SCREENS,
+  accentOf,
+  screenIndex,
+  themeOf,
+  type Look,
+  type ScreenId,
+} from "./looks";
+
+/**
+ * ShowcaseStage: the personalization centerpiece (S8). A tablet and a phone
+ * render the real app screens; the dock under them changes the screen, the
+ * surface theme and the accent. Everything is local to this component: the
+ * accent and theme are CSS variables and classes on the device layers only,
+ * so the page chrome keeps its Turquesa accent. No global events.
+ *
+ * Motion. Each device shows a live layer and, for 700ms after a change, the
+ * outgoing layer above or below it: a screen change slides in the direction
+ * of travel, a theme or accent change cross fades (globals.css, "Showcase
+ * layer motion"). Transform and opacity only; with reduced motion changes
+ * are instant. The rail and the phone's bottom bar sit above the layers and
+ * stay put, as in the app.
+ *
+ * Cost. The app renders and their code load only when the stage is about
+ * 800px from the viewport; the frames reserve their aspect ratio, so nothing
+ * shifts. One starfield animates at a time (the tablet's, or the phone's
+ * when the tablet is hidden below `md`); outgoing layers draw a still frame.
+ * Without JavaScript each device shows a still poster of its Inicio render.
+ */
+
+const HomeMockup = dynamic(() => import("@/components/HomeMockup").then((m) => m.HomeMockup), { ssr: false });
+const AppMockup = dynamic(() => import("@/components/AppMockup").then((m) => m.AppMockup), { ssr: false });
+const ConstellationMockup = dynamic(() => import("@/components/ConstellationMockup"), { ssr: false });
+const NavRail = dynamic(() => import("@/components/NavRail"), { ssr: false });
+const PhoneScreen = dynamic(() => import("@/components/PhoneShowcase").then((m) => m.PhoneScreen), { ssr: false });
+const PhoneNavBar = dynamic(() => import("@/components/PhoneShowcase").then((m) => m.PhoneNavBar), { ssr: false });
+
+/** Warm every render's chunk once the stage is near, so no click waits. */
+const preloadRenders = () =>
+  Promise.all([
+    import("@/components/HomeMockup"),
+    import("@/components/AppMockup"),
+    import("@/components/ConstellationMockup"),
+    import("@/components/NavRail"),
+    import("@/components/PhoneShowcase"),
+  ]).catch(() => undefined);
+
+const TABLET_POSTER = asset("/mockups/showcase-tablet-poster.webp");
+const PHONE_POSTER = asset("/mockups/showcase-phone-poster.webp");
+
+const LAYER_MS = 760;
+const SWIPE_MIN_PX = 48;
+
+type ChangeKind = "next" | "prev" | "fade";
+type Change = { id: number; from: Look; kind: ChangeKind };
+
+const ENTER_CLASS: Record<ChangeKind, string> = {
+  next: "showcase-enter-next",
+  prev: "showcase-enter-prev",
+  fade: "",
+};
+const LEAVE_CLASS: Record<ChangeKind, string> = {
+  next: "showcase-leave-next",
+  prev: "showcase-leave-prev",
+  fade: "showcase-fade-out",
+};
+
+/* ── Environment hooks ─────────────────────────────────────────────────── */
+
+function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      const list = window.matchMedia(query);
+      list.addEventListener("change", notify);
+      return () => list.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
+/** True once the element has come within `margin` of the viewport. */
+function useNear(ref: React.RefObject<HTMLElement | null>, margin: string): boolean {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || near) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setNear(true);
+      },
+      { rootMargin: `${margin} 0px` },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, margin, near]);
+  return near;
+}
+
+/* ── Layers ────────────────────────────────────────────────────────────── */
+
+/** Scopes one look (theme class and accent variable) to a device layer. */
+function LookScope({
+  look,
+  className,
+  children,
+}: {
+  look: Look;
+  className?: string;
+  children: ReactNode;
+}) {
+  const style = { "--color-star": accentOf(look.accent).color } as CSSProperties;
+  return (
+    <div
+      className={cx(
+        "accent-scope absolute inset-0",
+        look.theme === "cream" ? "mockup-cream" : "mockup-cosmos",
+        className,
+      )}
+      style={style}
+    >
+      {children}
+    </div>
+  );
+}
+
+function TabletRender({ screen, active }: { screen: ScreenId; active: boolean }) {
+  if (screen === "cuadernos") return <AppMockup active={active} />;
+  if (screen === "constelacion") return <ConstellationMockup active={active} />;
+  return <HomeMockup active={active} />;
+}
+
+/**
+ * The live layer plus, during a change, the outgoing one. The live layer is
+ * keyed by screen and theme, so a theme change mounts it fresh under the
+ * fading old one (its starfield then reads the new ink); an accent change
+ * only restyles it.
+ */
+function Layers({
+  look,
+  change,
+  render,
+  chrome,
+}: {
+  look: Look;
+  change: Change | null;
+  render: (look: Look, live: boolean) => ReactNode;
+  chrome: ReactNode;
+}) {
+  return (
+    <>
+      {change ? (
+        <LookScope
+          key={`out-${change.id}`}
+          look={change.from}
+          className={cx(LEAVE_CLASS[change.kind], change.kind === "fade" ? "z-20" : "z-0")}
+        >
+          {render(change.from, false)}
+        </LookScope>
+      ) : null}
+      <LookScope
+        key={`${look.screen}-${look.theme}`}
+        look={look}
+        className={cx("z-10", change ? ENTER_CLASS[change.kind] : "")}
+      >
+        {render(look, true)}
+      </LookScope>
+      <LookScope look={look} className="z-30">
+        {chrome}
+      </LookScope>
+    </>
+  );
+}
+
+/* ── Stage ─────────────────────────────────────────────────────────────── */
+
+export default function ShowcaseStage({ note }: { note?: ReactNode }) {
+  const [look, setLook] = useState<Look>(DEFAULT_LOOK);
+  const [change, setChange] = useState<Change | null>(null);
+  const changeCount = useRef(0);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  const near = useNear(stageRef, "800px");
+  const wide = useMediaQuery("(min-width: 48rem)");
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+
+  useEffect(() => {
+    if (near) void preloadRenders();
+  }, [near]);
+
+  // Drop the outgoing layer once its animation has run.
+  useEffect(() => {
+    if (!change) return;
+    const timer = window.setTimeout(
+      () => setChange((current) => (current?.id === change.id ? null : current)),
+      LAYER_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [change]);
+
+  function apply(next: Look, kind?: ChangeKind) {
+    if (next.screen === look.screen && next.theme === look.theme && next.accent === look.accent) return;
+    if (near && !reducedMotion) {
+      const direction =
+        kind ??
+        (next.screen === look.screen
+          ? "fade"
+          : screenIndex(next.screen) > screenIndex(look.screen)
+            ? "next"
+            : "prev");
+      changeCount.current += 1;
+      setChange({ id: changeCount.current, from: look, kind: direction });
+    }
+    setLook(next);
+  }
+
+  function step(delta: 1 | -1) {
+    const index = (screenIndex(look.screen) + delta + SCREENS.length) % SCREENS.length;
+    apply({ ...look, screen: SCREENS[index].id }, delta > 0 ? "next" : "prev");
+  }
+
+  function onTouchStart(event: TouchEvent) {
+    const touch = event.touches[0];
+    touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }
+
+  function onTouchEnd(event: TouchEvent) {
+    const start = touchStart.current;
+    const touch = event.changedTouches[0];
+    touchStart.current = null;
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    // Horizontal intent only, so vertical page scrolling is never hijacked.
+    if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  }
+
+  const screenLabel = SCREENS[screenIndex(look.screen)].label;
+  const description = `Vista previa de Stars Alike: pantalla ${screenLabel}, tema ${themeOf(look.theme).label}, acento ${accentOf(look.accent).name}.`;
+
+  const tabletLive = near && wide;
+  const phoneLive = near;
+
+  return (
+    <div>
+      <div
+        ref={stageRef}
+        role="img"
+        aria-label={description}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        className="touch-pan-y select-none"
+      >
+        <div
+          inert
+          className="grid justify-items-center md:grid-cols-[minmax(0,1600fr)_minmax(0,474fr)] md:items-end md:gap-6 lg:gap-8"
+        >
+          <TabletFrame
+            aspect="1280 / 800"
+            className="hidden w-full md:block"
+            screenClassName="[--starfield-scale:0.8]"
+          >
+            {tabletLive ? (
+              <Layers
+                look={look}
+                change={change}
+                render={(layerLook, live) => <TabletRender screen={layerLook.screen} active={live} />}
+                chrome={<NavRail activeIndex={screenIndex(look.screen)} />}
+              />
+            ) : null}
+            <Poster src={TABLET_POSTER} sizes="(min-width: 1280px) 900px, 70vw" />
+          </TabletFrame>
+
+          <PhoneFrame
+            aspect="360 / 760"
+            className="w-60 sm:w-64 md:w-full"
+            screenClassName="[--starfield-scale:0.6]"
+          >
+            {phoneLive ? (
+              <Layers
+                look={look}
+                change={change}
+                render={(layerLook, live) => (
+                  <PhoneScreen screen={layerLook.screen} active={live && !wide} />
+                )}
+                chrome={<PhoneNavBar screen={look.screen} />}
+              />
+            ) : null}
+            <Poster src={PHONE_POSTER} sizes="(min-width: 768px) 270px, 256px" />
+          </PhoneFrame>
+        </div>
+      </div>
+
+      <div className="mt-10 md:mt-12">
+        <ShowcaseControls
+          look={look}
+          onScreen={(screen) => apply({ ...look, screen })}
+          onTheme={(theme) => apply({ ...look, theme })}
+          onAccent={(accent) => apply({ ...look, accent })}
+        >
+          {note}
+        </ShowcaseControls>
+      </div>
+    </div>
+  );
+}
+
+/** Still render shown only without JavaScript. */
+function Poster({ src, sizes }: { src: string; sizes: string }) {
+  return (
+    <noscript>
+      <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
+    </noscript>
+  );
+}

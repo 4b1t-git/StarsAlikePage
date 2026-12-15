@@ -55,8 +55,9 @@ export default function MockupStarfield({
   exclusions,
 }: {
   className?: string;
-  /** When false (e.g. a carousel slide that isn't showing), its RAF loop is
-   * stopped completely so off-screen mockups don't burn frames. */
+  /** When false the RAF loop never runs: the field draws one still frame
+   * (stars at their resting alpha) whenever it is laid out. Use it so that at
+   * most one starfield animates at a time (S5). */
   active?: boolean;
   starCount?: number;
   /** Normalized rectangles occupied by foreground UI in the captured hero. */
@@ -94,8 +95,19 @@ export default function MockupStarfield({
     let onscreen = false;
     let visible = true;
     let currentColor = "rgb(255 255 255)";
+    // Optional radius scale from CSS, so a render drawn smaller than its
+    // device (the showcase phone) or on a light surface keeps stars as
+    // fine as the app's: --starfield-scale (device) times
+    // --starfield-theme-scale (surface). Both default to 1.
+    let radiusScale = 1;
+    const readScale = (style: CSSStyleDeclaration, name: string) => {
+      const value = Number.parseFloat(style.getPropertyValue(name));
+      return Number.isFinite(value) && value > 0 ? value : 1;
+    };
     const updateColor = () => {
-      currentColor = getComputedStyle(canvas).color || currentColor;
+      const style = getComputedStyle(canvas);
+      currentColor = style.color || currentColor;
+      radiusScale = readScale(style, "--starfield-scale") * readScale(style, "--starfield-theme-scale");
     };
     
     // Initial color grab; subsequent reads happen only while this canvas draws.
@@ -146,7 +158,7 @@ export default function MockupStarfield({
         );
         ctx.globalAlpha = alpha;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, s.radius * radiusScale, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -192,11 +204,12 @@ export default function MockupStarfield({
     };
     syncActivityRef.current = syncActivity;
 
+    // Resizing clears the bitmap, so every resize repaints the current frame;
+    // a still field (reduced motion or inactive) keeps that frame as is.
     const ro = new ResizeObserver(() => {
       if (!onscreen) return;
       resize();
-      if (reducedMotion) draw(0);
-      else if (onscreen && visible && activeRef.current) draw(frame);
+      draw(reducedMotion ? 0 : frame);
     });
     ro.observe(canvas);
     const io = new IntersectionObserver(
@@ -204,7 +217,7 @@ export default function MockupStarfield({
         onscreen = entries[0]?.isIntersecting ?? true;
         if (onscreen) {
           resize();
-          if (reducedMotion) draw(0);
+          draw(reducedMotion ? 0 : frame);
         } else {
           stopStars();
           releaseBuffer();
