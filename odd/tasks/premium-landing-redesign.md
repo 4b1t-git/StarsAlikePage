@@ -203,7 +203,8 @@ Solo con los proveedores que hacen funcionar la app. Cada uno recibe lo que nece
 - **PostHog:** recibe los datos de uso de la app.
 - **Unsplash:** cuando buscas una portada, nuestro servidor le envía lo que buscas sin decirle quién eres. Tu teléfono descarga las fotos directamente de Unsplash, que recibe tu dirección IP.
 - **Google Fonts:** recibe tu dirección IP cuando la app descarga una tipografía.
-- **Sitios que enlazas:** si pegas la dirección de una imagen o de una página, tu teléfono la pide a ese sitio, que recibe tu dirección IP.
+
+Si pegas en una página la dirección de una imagen o de un sitio, tu teléfono la pide directamente a ese sitio, que recibe tu dirección IP.
 
 Firebase y PostHog tratan estos datos en Estados Unidos. También podríamos entregar información si una ley o una autoridad competente nos obliga.
 
@@ -241,7 +242,7 @@ Eliminar la cuenta no cancela una suscripción Premium. Cancélala antes en Goog
 
 **`derechos` · Tus derechos**
 
-Vivas donde vivas, puedes pedirnos acceder a tus datos, corregirlos, borrarlos, recibir una copia u oponerte a un uso. Escribe desde el correo de tu cuenta a [starsalike.soporte@gmail.com](mailto:starsalike.soporte@gmail.com) y respondemos en un máximo de 30 días.
+Vivas donde vivas, puedes pedirnos ver tus datos, corregirlos, borrarlos o recibir una copia, y puedes oponerte a un uso concreto. Escribe desde el correo de tu cuenta a [starsalike.soporte@gmail.com](mailto:starsalike.soporte@gmail.com) y respondemos en un máximo de 30 días.
 
 En la app también puedes desactivar los datos de uso en Ajustes › La app › Compartir datos de uso, revisar los permisos desde Android, enviar el texto de una página a otra app y, con Premium, exportarla a PDF.
 
