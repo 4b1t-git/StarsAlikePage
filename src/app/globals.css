@@ -208,8 +208,9 @@
    Hooks       [data-scroll-words] ScrollWords: words muted to 30% until lit
                [data-draw]  a hairline grows from its origin on reveal
                [data-light] a mark switches on after --light-delay on reveal
-               [data-lift]  a layer rises from flush to lifted on reveal
-   The last three follow the nearest <Reveal> ancestor (data-reveal).
+               [data-press] a Keycap is pressed once on reveal
+               [data-slash] the editor scene types `/` and opens its menu
+   The last four follow the nearest <Reveal> ancestor (data-reveal).
    ========================================================================== */
 
 @theme {
@@ -235,10 +236,22 @@
   }
 }
 
+/* Keycap pressed once (data-press). Outside @theme: no utility uses it. */
+@keyframes key-press {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
 @layer components {
-  /* Lifted layer at rest (EditorScene toolbar): one light source, above. */
-  [data-lift] {
-    filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.85)) drop-shadow(0 2px 4px rgb(0 0 0 / 0.6));
+  /* EditorScene (EditorMockup's SlashBlock): at rest the `/` is typed and the
+     menu is open; the hint only shows while the scene waits to reveal. */
+  [data-slash="hint"] {
+    opacity: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -276,24 +289,39 @@
       transition-delay: var(--light-delay, 0ms);
     }
 
-    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-lift] {
-      transform: scale(0.893);
-      filter: drop-shadow(0 0 0 rgb(0 0 0 / 0)) drop-shadow(0 0 0 rgb(0 0 0 / 0));
+    /* A key press, then the `/` it types, then the menu it opens: once. */
+    [data-reveal][data-revealed] [data-press] {
+      animation: key-press 700ms var(--ease-fluid) 1100ms both;
     }
-    [data-reveal][data-revealed] [data-lift] {
-      transition-property: transform, filter;
-      transition-duration: 1000ms;
+
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-slash="hint"] {
+      opacity: 1;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-slash="typed"] {
+      opacity: 0;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-slash="menu"] {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    [data-reveal][data-revealed] [data-slash] {
+      transition: opacity 200ms var(--ease-fluid) 1340ms;
+    }
+    [data-reveal][data-revealed] [data-slash="menu"] {
+      transition-property: opacity, transform;
+      transition-duration: 400ms, 800ms;
       transition-timing-function: var(--ease-fluid);
-      transition-delay: 640ms;
+      transition-delay: 1700ms;
     }
   }
 }
 
 /* ==========================================================================
    2. DEVICE RENDERS ONLY (app depiction)
-   Everything below exists for the app-faithful mockups (HomeMockup, AppMockup,
-   ConstellationMockup, PhoneShowcase, NavRail, MockupStarfield) and the
-   personalization showcase that hosts them (src/components/sections/showcase).
+   Everything below exists for the app-faithful mockups (EditorMockup,
+   ConstellationMockup, HomeMockup, AppMockup, PhoneShowcase, NavRail,
+   MockupStarfield) and the scenes that host them (the Benefits rows and the
+   personalization showcase in src/components/sections/showcase).
    Per S4's exemption these keep the app's own fonts, italics, colors, Crema
    theme and accent palettes. Page chrome must never use these tokens.
 
@@ -306,6 +334,8 @@
    ========================================================================== */
 
 @theme {
+  /* `font-pixel`: the app's stamp face (VT323), set per render below. */
+  --font-pixel: var(--font-vt323), monospace;
   --color-star: #40e0d0;
   --color-star-dim: #40e0d0cc;
   --color-star-soft: #40e0d055;
@@ -379,6 +409,10 @@
   --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
   font-family: var(--font-sans);
   font-feature-settings: "liga" 1, "calt" 1;
+  /* The app bundles Fraunces at its smallest optical size and uses that one
+     drawing for every text size, titles included. */
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 9;
 }
 
 .device-render :where(h1, h2, h3, h4, p, li, dd, figcaption, blockquote) {
@@ -405,9 +439,6 @@
 
 /* Crema surface theme for device renders (SurfaceTheme.kt, Cream). */
 .mockup-cream {
-  /* Dark stars read heavier on cream than light ones on black: draw them finer
-     (MockupStarfield). */
-  --starfield-theme-scale: 0.7;
   --surface-void: #f0ead6;
   --surface-deep: #eae3cd;
   --surface-dust: #e7dec8;
@@ -418,7 +449,7 @@
   --surface-ink-ghost: #8a8472;
   --surface-hairline: rgba(33, 30, 22, 0.13);
   --surface-panel: rgba(33, 30, 22, 0.05);
-  --surface-paper-bright: #fcfaf3;
+  --surface-paper-bright: #f9f2df;
   --surface-paper-soft: #f4efe1;
   --surface-on-accent: #211e16;
 }
@@ -577,17 +608,73 @@
   animation: dotBreathe 2.6s ease-in-out infinite;
 }
 
-/* Paper grain (rememberPaperGrainBrush.kt): a tiny dark dot tiled across the
-   cream paper, layered over the vertical cream fade. */
+/* Paper (PaperSurface.kt), measured against the captures: a vertical fade from
+   bright to soft, a warm glow near the top left corner, and one faint dot every
+   4dp. The dots are a texture, not a pattern: they darken the paper by 6% and
+   dissolve when the render is drawn small. */
 .paper-grain {
   background-color: var(--color-paper-bright);
   background-image:
-    radial-gradient(rgba(58, 42, 18, 0.22) 0.8px, transparent 1px),
+    radial-gradient(circle at 2.5px 2.5px, rgb(58 42 18 / 0.08) 0.4px, transparent 0.8px),
+    radial-gradient(circle 200px at 40px 20px, rgb(255 245 215 / 0.4), transparent),
     linear-gradient(to bottom, var(--color-paper-bright), var(--color-paper-soft));
   background-size:
-    5px 5px,
+    4px 4px,
+    100% 100%,
     100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat;
   color: var(--color-paper-ink);
+}
+
+/* ScaledCanvas (src/components/ui/ScaledCanvas.tsx): a plane laid out in the
+   app's dp and scaled to the width of its container, in CSS alone. The plane's
+   `100cqw` becomes a length through @property, and tan(atan2(a, b)) divides two
+   lengths into the plain number that scale() needs. */
+@property --canvas-inline {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.scaled-canvas {
+  container-type: inline-size;
+}
+.scaled-canvas-plane {
+  --canvas-inline: 100cqw;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--canvas-width) * 1px);
+  height: calc(var(--canvas-height) * 1px);
+  transform: scale(tan(atan2(var(--canvas-inline), calc(var(--canvas-width) * 1px))));
+  transform-origin: 0 0;
+}
+
+/* ConstellationMockup: the light that runs over a page link now and then, as
+   the app's shimmer does, done with opacity. Paused while the render is off
+   screen (no data-graph-active); a still, half lit link with reduced motion. */
+@keyframes graph-shimmer {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+}
+
+[data-graph-shimmer] {
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-graph-shimmer] {
+    opacity: 0;
+    animation: graph-shimmer 9s var(--ease-fluid) var(--shimmer-delay, 0ms) infinite paused;
+  }
+  [data-graph-active] [data-graph-shimmer] {
+    animation-play-state: running;
+  }
 }
 
 /* Skip layout and paint for heavy renders far below the viewport. */

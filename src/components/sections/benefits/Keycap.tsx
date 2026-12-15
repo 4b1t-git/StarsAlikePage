@@ -8,17 +8,21 @@ import { cx } from "@/components/ui/cx";
  *
  * Nested radius: a 16px cap (`rounded-2xl`) with a 4px skirt holds a 12px
  * face (`rounded-xl`). Lit from above like every other shadow on the page.
+ * `pressed` presses it once as its scene reveals (data-press, globals.css).
  */
 export default function Keycap({
   children,
   className,
+  pressed = false,
 }: {
   children: ReactNode;
   className?: string;
+  pressed?: boolean;
 }) {
   return (
     <span
       aria-hidden="true"
+      data-press={pressed ? "" : undefined}
       className={cx(
         "inline-flex rounded-2xl bg-surface-2 p-1 ring-1 ring-white/10 shadow-key",
         className,

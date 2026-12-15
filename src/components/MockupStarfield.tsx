@@ -3,25 +3,24 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Faithful port of the app's `StarfieldBackground.kt` (the shared night-sky
- * backdrop used on the Diarios / Books screen). Pure twinkling — white stars on
- * a transparent canvas — placed over the dark Cosmos background.
+ * The app's night sky (StarfieldBackground.kt) behind every Cosmos and Crema
+ * screen: still, round stars that twinkle in place.
  *
- * Star params mirror the Kotlin source 1:1:
- *   radius    = rand()*2  + 0.5
+ * Star params mirror the Kotlin source:
+ *   radius    = rand()*2  + 0.5                physical pixels of the device
  *   baseAlpha = rand()*0.55 + 0.15
- *   speed     = rand()*0.0253 + 0.0046        (NOT halved — exact app value)
+ *   speed     = rand()*0.0253 + 0.0046
  *   alpha(f)  = clamp(baseAlpha + sin(f*speed)*0.18, 0.05, 1)
  * where f is the ~60fps frame index (Kotlin: frameNanos / 16_666_667).
  *
- * Density follows the app's rule of ~70 stars per 150 units of height, clamped
- * between 150 and 700 for full-screen fields. Small surfaces can pass an exact
- * fixed count (the default diary cover uses 70).
+ * The radius is the part that is easy to get wrong: it is in physical pixels,
+ * so a star is 1 to 5 pixels across on a screen 1080 (phone) or 1920 (tablet)
+ * pixels wide. Here it scales with the width the screen is drawn at, which
+ * matches the captures at any size. Both themes use the same stars, only the
+ * ink changes (the canvas draws with its own CSS `color`).
  */
 
 type Star = {
-  rx: number;
-  ry: number;
   x: number;
   y: number;
   radius: number;
@@ -29,39 +28,52 @@ type Star = {
   speed: number;
 };
 
-export type StarfieldExclusion = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
+/** Physical width of the devices the captures come from. */
+const TABLET_PIXELS = 1920;
+const PHONE_PIXELS = 1080;
 
-function newStar(): Star {
-  return {
-    rx: Math.random(),
-    ry: Math.random(),
-    x: 0,
-    y: 0,
-    radius: Math.random() * 2 + 0.5,
-    baseAlpha: Math.random() * 0.55 + 0.15,
-    speed: Math.random() * 0.0253 + 0.0046,
+/** Stars the app draws: its height in dp times 70 over 150. */
+const TABLET_STARS = 373;
+const PHONE_STARS = 431;
+
+/** A fixed seed, so a screen always shows the same sky. */
+function seeded(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+function createSky(count: number): Star[] {
+  const random = seeded(20261126);
+  return Array.from({ length: count }, () => ({
+    x: random(),
+    y: random(),
+    radius: random() * 2 + 0.5,
+    baseAlpha: random() * 0.55 + 0.15,
+    speed: random() * 0.0253 + 0.0046,
+  }));
 }
 
 export default function MockupStarfield({
   className,
   active = true,
   starCount,
-  exclusions,
+  deviceWidth,
 }: {
   className?: string;
-  /** When false the RAF loop never runs: the field draws one still frame
-   * (stars at their resting alpha) whenever it is laid out. Use it so that at
-   * most one starfield animates at a time (S5). */
+  /** When false the field draws one still frame and never animates. Use it so
+   * that at most one starfield animates at a time (S5). */
   active?: boolean;
+  /** Stars in the sky. Defaults to the app's number for a tablet (landscape)
+   * or a phone (portrait). */
   starCount?: number;
-  /** Normalized rectangles occupied by foreground UI in the captured hero. */
-  exclusions?: readonly StarfieldExclusion[];
+  /** Physical width in pixels of the screen this stands for, when it is not
+   * the whole width of a phone or tablet (a cropped screen, for example). */
+  deviceWidth?: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeRef = useRef(active);
@@ -78,15 +90,12 @@ export default function MockupStarfield({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let w = 0;
-    let h = 0;
+    let width = 0;
+    let height = 0;
+    let pixel = 1;
     let stars: Star[] = [];
-    let visibleStars: Star[] = [];
-    let starsInitialized = false;
     let animationFrame = 0;
     let rafParity = 0;
     let frame = 0;
@@ -94,71 +103,41 @@ export default function MockupStarfield({
     let colorFrame = 0;
     let onscreen = false;
     let visible = true;
-    let currentColor = "rgb(255 255 255)";
-    // Optional radius scale from CSS, so a render drawn smaller than its
-    // device (the showcase phone) or on a light surface keeps stars as
-    // fine as the app's: --starfield-scale (device) times
-    // --starfield-theme-scale (surface). Both default to 1.
-    let radiusScale = 1;
-    const readScale = (style: CSSStyleDeclaration, name: string) => {
-      const value = Number.parseFloat(style.getPropertyValue(name));
-      return Number.isFinite(value) && value > 0 ? value : 1;
-    };
+    let color = "rgb(255 255 255)";
+
     const updateColor = () => {
-      const style = getComputedStyle(canvas);
-      currentColor = style.color || currentColor;
-      radiusScale = readScale(style, "--starfield-scale") * readScale(style, "--starfield-theme-scale");
+      color = getComputedStyle(canvas).color || color;
     };
-    
-    // Initial color grab; subsequent reads happen only while this canvas draws.
     updateColor();
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
-      canvas.width = Math.max(1, Math.round(w * dpr));
-      canvas.height = Math.max(1, Math.round(h * dpr));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Generate exactly once. rx/ry keep the same sky stretched on resize.
-      if (!starsInitialized && w > 0 && h > 0) {
-        const count =
-          starCount ?? Math.min(Math.max(Math.round((h * 70) / 150), 150), 700);
-        stars = Array.from({ length: count }, newStar);
-        visibleStars = exclusions
-          ? stars.filter(
-              (star) =>
-                !exclusions.some(
-                  (rect) =>
-                    star.rx >= rect.x &&
-                    star.rx <= rect.x + rect.width &&
-                    star.ry >= rect.y &&
-                    star.ry <= rect.y + rect.height,
-                ),
-            )
-          : stars;
-        canvas.dataset.starCount = String(count);
-        starsInitialized = true;
-      }
-      for (const star of visibleStars) {
-        star.x = star.rx * w;
-        star.y = star.ry * h;
+
+      const landscape = width >= height;
+      pixel = width / (deviceWidth ?? (landscape ? TABLET_PIXELS : PHONE_PIXELS));
+      // Created once: resizing stretches the same sky instead of dealing another.
+      if (!stars.length && width > 0 && height > 0) {
+        stars = createSky(starCount ?? (landscape ? TABLET_STARS : PHONE_STARS));
       }
     };
 
     const draw = (f: number) => {
       colorFrame += 1;
       if (colorFrame % 8 === 0) updateColor();
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = currentColor;
-      for (const s of visibleStars) {
-        const alpha = Math.min(
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = color;
+      for (const star of stars) {
+        ctx.globalAlpha = Math.min(
           1,
-          Math.max(0.05, s.baseAlpha + Math.sin(f * s.speed) * 0.18)
+          Math.max(0.05, star.baseAlpha + Math.sin(f * star.speed) * 0.18),
         );
-        ctx.globalAlpha = alpha;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.radius * radiusScale, 0, Math.PI * 2);
+        ctx.arc(star.x * width, star.y * height, star.radius * pixel, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -174,59 +153,54 @@ export default function MockupStarfield({
       animationFrame = requestAnimationFrame(tick);
     };
 
-    const startStars = () => {
-      if (
-        reducedMotion ||
-        running ||
-        !onscreen ||
-        !visible ||
-        !activeRef.current
-      ) return;
+    const start = () => {
+      if (reducedMotion || running || !onscreen || !visible || !activeRef.current) return;
       running = true;
       draw(frame);
       animationFrame = requestAnimationFrame(tick);
     };
 
-    const stopStars = () => {
+    const stop = () => {
       running = false;
       cancelAnimationFrame(animationFrame);
       animationFrame = 0;
     };
 
-    const releaseBuffer = () => {
-      canvas.width = 1;
-      canvas.height = 1;
-    };
-
     const syncActivity = () => {
-      if (onscreen && visible && activeRef.current) startStars();
-      else stopStars();
+      if (onscreen && visible && activeRef.current) start();
+      else stop();
     };
     syncActivityRef.current = syncActivity;
 
     // Resizing clears the bitmap, so every resize repaints the current frame;
     // a still field (reduced motion or inactive) keeps that frame as is.
-    const ro = new ResizeObserver(() => {
-      if (!onscreen) return;
+    const repaint = () => {
       resize();
+      updateColor();
       draw(reducedMotion ? 0 : frame);
+    };
+    const resizeObserver = new ResizeObserver(() => {
+      if (onscreen) repaint();
     });
-    ro.observe(canvas);
-    const io = new IntersectionObserver(
+    resizeObserver.observe(canvas);
+
+    const intersectionObserver = new IntersectionObserver(
       (entries) => {
         onscreen = entries[0]?.isIntersecting ?? true;
         if (onscreen) {
-          resize();
-          draw(reducedMotion ? 0 : frame);
+          repaint();
         } else {
-          stopStars();
-          releaseBuffer();
+          stop();
+          // Off screen the bitmap is released.
+          canvas.width = 1;
+          canvas.height = 1;
         }
         syncActivity();
       },
-      { rootMargin: "120px" }
+      { rootMargin: "120px" },
     );
-    io.observe(canvas);
+    intersectionObserver.observe(canvas);
+
     const onVisibility = () => {
       visible = !document.hidden;
       syncActivity();
@@ -234,21 +208,15 @@ export default function MockupStarfield({
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
-      stopStars();
+      stop();
       syncActivityRef.current = () => undefined;
-      ro.disconnect();
-      io.disconnect();
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [exclusions, starCount]);
+  }, [deviceWidth, starCount]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      width={1}
-      height={1}
-      aria-hidden="true"
-      className={className}
-    />
+    <canvas ref={canvasRef} width={1} height={1} aria-hidden="true" className={className} />
   );
 }
