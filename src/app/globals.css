@@ -450,8 +450,8 @@
 /* ==========================================================================
    2. DEVICE RENDERS ONLY (app depiction)
    Everything below exists for the app-faithful mockups (EditorMockup,
-   ConstellationMockup, HomeMockup, AppMockup, PhoneShowcase, NavRail,
-   MockupStarfield) and the scenes that host them (the Benefits rows and the
+   ConstellationMockup, NavRail, MockupStarfield and the showcase screens in
+   src/components/mockups) and the scenes that host them (the Benefits rows and the
    personalization showcase in src/components/sections/showcase).
    Per S4's exemption these keep the app's own fonts, italics, colors, Crema
    theme and accent palettes. Page chrome must never use these tokens.
@@ -484,6 +484,10 @@
   --color-mockup-ink-ghost: var(--surface-ink-ghost);
   --color-mockup-hairline: var(--surface-hairline);
   --color-mockup-panel: var(--surface-panel);
+  /* The phone's bottom bar (avatar and section pill), over the screen. */
+  --color-mockup-nav: var(--surface-nav);
+  /* A raised panel on the ground: Inicio's Modo enfoque card. */
+  --color-mockup-raised: var(--surface-raised);
   /* Ink on an accent fill (FAB, Nota rápida): the app's onPrimary. */
   --color-mockup-on-accent: var(--surface-on-accent);
 
@@ -507,9 +511,6 @@
   --color-star-dim: color-mix(in srgb, var(--color-star) 80%, transparent);
   --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
   --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
-  --color-star-from: #40e0d0;
-  --color-star-to: #40e0d0;
-  --cozy-shimmer-progress: 100%;
   --surface-void: #050505;
   --surface-deep: #0a0a0a;
   --surface-dust: #141414;
@@ -520,6 +521,8 @@
   --surface-ink-ghost: rgba(255, 255, 255, 0.4);
   --surface-hairline: rgba(255, 255, 255, 0.1);
   --surface-panel: rgba(255, 255, 255, 0.05);
+  --surface-nav: rgb(20 20 31 / 0.94);
+  --surface-raised: #17151c;
   --surface-paper-bright: #f1ecd9;
   --surface-paper-soft: #e8e2cc;
   --surface-on-accent: #050505;
@@ -533,8 +536,7 @@
     "Courier New", monospace;
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  /* Re-derived here so a --color-star set on any ancestor recolors the render.
-     The shimmer pair (--color-star-from/--color-star-to) is set by the caller. */
+  /* Re-derived here so a --color-star set on any ancestor recolors the render. */
   --color-star-dim: color-mix(in srgb, var(--color-star) 80%, transparent);
   --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
   --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
@@ -563,6 +565,8 @@
   --surface-ink-ghost: rgba(255, 255, 255, 0.4);
   --surface-hairline: rgba(255, 255, 255, 0.1);
   --surface-panel: rgba(255, 255, 255, 0.05);
+  --surface-nav: rgb(20 20 31 / 0.94);
+  --surface-raised: #17151c;
   --surface-paper-bright: #f1ecd9;
   --surface-paper-soft: #e8e2cc;
   --surface-on-accent: #050505;
@@ -580,6 +584,8 @@
   --surface-ink-ghost: #8a8472;
   --surface-hairline: rgba(33, 30, 22, 0.13);
   --surface-panel: rgba(33, 30, 22, 0.05);
+  --surface-nav: rgb(251 247 238 / 0.94);
+  --surface-raised: #f7f2e4;
   --surface-paper-bright: #f9f2df;
   --surface-paper-soft: #f4efe1;
   --surface-on-accent: #211e16;
@@ -592,8 +598,6 @@
   --color-star-dim: color-mix(in srgb, var(--color-star) 80%, transparent);
   --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
   --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
-  --color-star-from: var(--color-star);
-  --color-star-to: var(--color-star);
 }
 
 /* Showcase layer motion (src/components/sections/showcase). A screen change
@@ -647,64 +651,22 @@
   animation: showcase-fade-out 700ms var(--ease-fluid) both;
 }
 
-/* Cozy line shimmer (HomeMockup, AppMockup, PhoneShowcase). At rest it shows
-   the current accent at half strength, as the app's cozy lines do;
-   --cozy-shimmer-progress can sweep the highlight across it. */
-.shimmer-accent {
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  background-image: linear-gradient(
-    100deg,
-    color-mix(in oklab, var(--color-star-to), transparent 50%) 0%,
-    color-mix(in oklab, var(--color-star-to), transparent 50%) 46%,
-    color-mix(in oklab, var(--color-star-to), white 58%) 49.25%,
-    color-mix(in oklab, var(--color-star-from), white 58%) 50.75%,
-    color-mix(in oklab, var(--color-star-from), transparent 50%) 54%,
-    color-mix(in oklab, var(--color-star-from), transparent 50%) 100%
-  );
-  background-size: 250% 100%;
-  background-position: calc(100% - var(--cozy-shimmer-progress)) 0;
-  background-repeat: no-repeat;
-  will-change: background-position;
+/* The newest notebook's border breathing (breathingAccentBorder.kt): an inner
+   glow of the accent swells and fades on an 11s cycle. Opacity only; still
+   with reduced motion. */
+.mockup-breathe {
+  pointer-events: none;
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--color-star) 45%, transparent);
+  opacity: 0;
+  animation: mockup-breathe 11s ease-in-out infinite;
 }
-
-/* Breathing accent border: a comet travels once around the rounded border
-   then rests (breathingAccentBorder.kt: 11s cycle, 0.75 sweep). */
-.breathe-border rect {
-  fill: none;
-}
-.breathe-base {
-  stroke: color-mix(in oklab, var(--color-star), transparent 84%);
-}
-.breathe-comet {
-  stroke: var(--color-star);
-  stroke-linecap: round;
-  stroke-dasharray: 0.16 0.84;
-  filter: drop-shadow(0 0 2px var(--color-star));
-  animation:
-    cometTravel 11s ease-in-out infinite,
-    cometGlow 11s ease-in-out infinite;
-}
-@keyframes cometTravel {
-  0% {
-    stroke-dashoffset: 1;
-  }
-  75%,
+@keyframes mockup-breathe {
+  0%,
   100% {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes cometGlow {
-  0% {
     opacity: 0;
   }
-  37.5% {
+  40% {
     opacity: 1;
-  }
-  75%,
-  100% {
-    opacity: 0;
   }
 }
 

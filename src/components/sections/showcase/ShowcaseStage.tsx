@@ -13,8 +13,9 @@ import {
 } from "react";
 import { cx } from "@/components/ui/cx";
 import { PhoneFrame, TabletFrame } from "@/components/ui/DeviceFrame";
+import { TABLET_STARS } from "@/components/mockups/canvas";
 import { asset } from "@/lib/assets";
-import ShowcaseControls from "./ShowcaseControls";
+import ShowcaseControls, { StepButton } from "./ShowcaseControls";
 import {
   DEFAULT_LOOK,
   SCREENS,
@@ -44,23 +45,34 @@ import {
  * shifts. One starfield animates at a time (the tablet's, or the phone's
  * when the tablet is hidden below `md`); outgoing layers draw a still frame.
  * Without JavaScript each device shows a still poster of its Inicio render.
+ *
+ * Canvases. The tablet screens share one 960 × 600 dp canvas (the size of
+ * ConstellationMockup), so the rail and the sky never jump between screens;
+ * the phone screens use the captures' 411 × 923 dp (src/components/mockups).
  */
 
-const HomeMockup = dynamic(() => import("@/components/HomeMockup").then((m) => m.HomeMockup), { ssr: false });
-const AppMockup = dynamic(() => import("@/components/AppMockup").then((m) => m.AppMockup), { ssr: false });
+const TabletHome = dynamic(() => import("@/components/mockups/TabletScreens").then((m) => m.TabletHome), { ssr: false });
+const TabletNotebook = dynamic(() => import("@/components/mockups/TabletScreens").then((m) => m.TabletNotebook), {
+  ssr: false,
+});
 const ConstellationMockup = dynamic(() => import("@/components/ConstellationMockup"), { ssr: false });
-const NavRail = dynamic(() => import("@/components/NavRail"), { ssr: false });
-const PhoneScreen = dynamic(() => import("@/components/PhoneShowcase").then((m) => m.PhoneScreen), { ssr: false });
-const PhoneNavBar = dynamic(() => import("@/components/PhoneShowcase").then((m) => m.PhoneNavBar), { ssr: false });
+const TabletChrome = dynamic(() => import("@/components/mockups/TabletChrome"), { ssr: false });
+const PhoneHome = dynamic(() => import("@/components/mockups/PhoneScreens").then((m) => m.PhoneHome), { ssr: false });
+const PhoneNotebook = dynamic(() => import("@/components/mockups/PhoneScreens").then((m) => m.PhoneNotebook), {
+  ssr: false,
+});
+const PhoneConstellation = dynamic(() => import("@/components/mockups/PhoneConstellation"), { ssr: false });
+const PhoneChrome = dynamic(() => import("@/components/mockups/PhoneChrome"), { ssr: false });
 
 /** Warm every render's chunk once the stage is near, so no click waits. */
 const preloadRenders = () =>
   Promise.all([
-    import("@/components/HomeMockup"),
-    import("@/components/AppMockup"),
+    import("@/components/mockups/TabletScreens"),
     import("@/components/ConstellationMockup"),
-    import("@/components/NavRail"),
-    import("@/components/PhoneShowcase"),
+    import("@/components/mockups/TabletChrome"),
+    import("@/components/mockups/PhoneScreens"),
+    import("@/components/mockups/PhoneConstellation"),
+    import("@/components/mockups/PhoneChrome"),
   ]).catch(() => undefined);
 
 const TABLET_POSTER = asset("/mockups/showcase-tablet-poster.webp");
@@ -143,9 +155,15 @@ function LookScope({
 }
 
 function TabletRender({ screen, active }: { screen: ScreenId; active: boolean }) {
-  if (screen === "cuadernos") return <AppMockup active={active} />;
-  if (screen === "constelacion") return <ConstellationMockup active={active} />;
-  return <HomeMockup active={active} />;
+  if (screen === "cuaderno") return <TabletNotebook active={active} />;
+  if (screen === "constelacion") return <ConstellationMockup active={active} starCount={TABLET_STARS} />;
+  return <TabletHome active={active} />;
+}
+
+function PhoneRender({ screen, active }: { screen: ScreenId; active: boolean }) {
+  if (screen === "cuaderno") return <PhoneNotebook active={active} />;
+  if (screen === "constelacion") return <PhoneConstellation active={active} />;
+  return <PhoneHome active={active} />;
 }
 
 /**
@@ -254,7 +272,8 @@ export default function ShowcaseStage({ note }: { note?: ReactNode }) {
     if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
   }
 
-  const screenLabel = SCREENS[screenIndex(look.screen)].label;
+  const screen = SCREENS[screenIndex(look.screen)];
+  const screenLabel = screen.label;
   const description = `Vista previa de Stars Alike: pantalla ${screenLabel}, tema ${themeOf(look.theme).label}, acento ${accentOf(look.accent).name}.`;
 
   const tabletLive = near && wide;
@@ -262,58 +281,64 @@ export default function ShowcaseStage({ note }: { note?: ReactNode }) {
 
   return (
     <div>
-      <div
-        ref={stageRef}
-        role="img"
-        aria-label={description}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-        className="touch-pan-y select-none"
-      >
+      <div className="relative">
         <div
-          inert
-          className="grid justify-items-center md:grid-cols-[minmax(0,1600fr)_minmax(0,474fr)] md:items-end md:gap-6 lg:gap-8"
+          ref={stageRef}
+          role="img"
+          aria-label={description}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+          className="touch-pan-y select-none"
         >
-          <TabletFrame
-            aspect="1280 / 800"
-            className="hidden w-full md:block"
-            screenClassName="[--starfield-scale:0.8]"
+          <div
+            inert
+            className="grid justify-items-center md:grid-cols-[minmax(0,1600fr)_minmax(0,470fr)] md:items-end md:gap-6 lg:gap-8"
           >
-            {tabletLive ? (
-              <Layers
-                look={look}
-                change={change}
-                render={(layerLook, live) => <TabletRender screen={layerLook.screen} active={live} />}
-                chrome={<NavRail activeIndex={screenIndex(look.screen)} />}
-              />
-            ) : null}
-            <Poster src={TABLET_POSTER} sizes="(min-width: 1280px) 900px, 70vw" />
-          </TabletFrame>
+            <TabletFrame aspect="960 / 600" className="hidden w-full md:block">
+              {tabletLive ? (
+                <Layers
+                  look={look}
+                  change={change}
+                  render={(layerLook, live) => <TabletRender screen={layerLook.screen} active={live} />}
+                  chrome={<TabletChrome activeIndex={screen.nav} />}
+                />
+              ) : null}
+              <Poster src={TABLET_POSTER} sizes="(min-width: 1280px) 900px, 70vw" />
+            </TabletFrame>
 
-          <PhoneFrame
-            aspect="360 / 760"
-            className="w-60 sm:w-64 md:w-full"
-            screenClassName="[--starfield-scale:0.6]"
-          >
-            {phoneLive ? (
-              <Layers
-                look={look}
-                change={change}
-                render={(layerLook, live) => (
-                  <PhoneScreen screen={layerLook.screen} active={live && !wide} />
-                )}
-                chrome={<PhoneNavBar screen={look.screen} />}
-              />
-            ) : null}
-            <Poster src={PHONE_POSTER} sizes="(min-width: 768px) 270px, 256px" />
-          </PhoneFrame>
+            <PhoneFrame aspect="1080 / 2424" className="w-60 sm:w-64 md:w-full">
+              {phoneLive ? (
+                <Layers
+                  look={look}
+                  change={change}
+                  render={(layerLook, live) => <PhoneRender screen={layerLook.screen} active={live && !wide} />}
+                  chrome={<PhoneChrome activeIndex={screen.nav} compose={look.screen === "cuaderno"} />}
+                />
+              ) : null}
+              <Poster src={PHONE_POSTER} sizes="(min-width: 768px) 260px, 256px" />
+            </PhoneFrame>
+          </div>
         </div>
+
+        {/* Below md the phone stands alone with room at its sides: the arrows
+            flank it there. From md they live in the dock. */}
+        <StepButton
+          delta={-1}
+          onStep={step}
+          className="showcase-step absolute top-1/2 right-[calc(50%+132px)] -translate-y-1/2 bg-surface-1 ring-1 ring-line inset-shadow-glass sm:right-[calc(50%+144px)] md:hidden"
+        />
+        <StepButton
+          delta={1}
+          onStep={step}
+          className="showcase-step absolute top-1/2 left-[calc(50%+132px)] -translate-y-1/2 bg-surface-1 ring-1 ring-line inset-shadow-glass sm:left-[calc(50%+144px)] md:hidden"
+        />
       </div>
 
       <div className="mt-10 md:mt-12">
         <ShowcaseControls
           look={look}
-          onScreen={(screen) => apply({ ...look, screen })}
+          onScreen={(id) => apply({ ...look, screen: id })}
+          onStep={step}
           onTheme={(theme) => apply({ ...look, theme })}
           onAccent={(accent) => apply({ ...look, accent })}
         >

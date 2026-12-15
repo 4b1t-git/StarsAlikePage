@@ -48,6 +48,12 @@ type NotebookShape = {
   edited: string;
   /** Color of the notebook's star; its pages take the same one. */
   hue: string;
+  /**
+   * Cover photo in `public/mockups`, cut from the listing captures above the
+   * title the app prints on it, with its width over height. A notebook without
+   * one is drawn as the app draws a coverless notebook: a dark card with a star.
+   */
+  cover?: { file: string; aspect: number };
   pages: readonly PageShape[];
 };
 
@@ -59,6 +65,7 @@ export const DEMO_NOTEBOOKS = [
     created: "2026-10-14",
     edited: "2026-11-21",
     hue: "#cf857d",
+    cover: { file: "covers/kyoto.webp", aspect: 506 / 864 },
     pages: [
       {
         id: "walking",
@@ -135,6 +142,7 @@ export const DEMO_NOTEBOOKS = [
     created: "2026-05-25",
     edited: "2026-11-16",
     hue: "#a0cf7d",
+    cover: { file: "covers/morning.webp", aspect: 222 / 219 },
     pages: [
       {
         id: "alarm",
@@ -176,6 +184,7 @@ export const DEMO_NOTEBOOKS = [
     created: "2026-06-05",
     edited: "2026-11-05",
     hue: "#cac2a5",
+    cover: { file: "covers/reading.webp", aspect: 222 / 219 },
     pages: [
       {
         id: "novels",
@@ -212,6 +221,7 @@ export const DEMO_NOTEBOOKS = [
     created: "2026-06-02",
     edited: "2026-11-02",
     hue: "#ba6d83",
+    cover: { file: "covers/letters.webp", aspect: 222 / 219 },
     pages: [
       {
         id: "dear2030",
@@ -253,6 +263,7 @@ export const DEMO_NOTEBOOKS = [
     created: "2026-10-01",
     edited: "2026-10-29",
     hue: "#b1cf7d",
+    cover: { file: "covers/october.webp", aspect: 222 / 219 },
     pages: [
       {
         id: "meteors",
@@ -280,6 +291,7 @@ export const DEMO_NOTEBOOKS = [
     created: "2026-05-26",
     edited: "2026-10-25",
     hue: "#b9c686",
+    cover: { file: "covers/projects.webp", aspect: 222 / 219 },
     pages: [
       {
         id: "garden",
@@ -568,6 +580,11 @@ export function demoPage(id: DemoPageId): DemoPage {
   return pageById.get(id)!;
 }
 
+/** A notebook's pages, newest first as the notebook lists them, each with its notebook. */
+export function demoPagesOf(id: DemoNotebookId): DemoPage[] {
+  return DEMO_PAGES.filter((page) => page.notebook.id === id);
+}
+
 /** Title an inline link shows: the title of the page it opens. */
 export function demoLinkTitle(link: string): string {
   return pageById.get(link)?.title ?? link;
@@ -603,7 +620,9 @@ export const DEMO_HOME = {
   greeting: "Buenos días",
   phoneLine: "Nadie ha escrito nada hoy todavía. Empieza tú.",
   tabletLine: "Hoy es un buen día para una primera línea.",
-} as const;
+  /** The page "Continuar escribiendo" offers. */
+  resume: "walking",
+} as const satisfies { resume: DemoPageId } & Record<string, unknown>;
 
 const MONTHS = [
   "ene",

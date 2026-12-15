@@ -22,7 +22,7 @@ export default function Showcase() {
       <Reveal className="mt-16 md:mt-20">
         <ShowcaseStage
           note={
-            <p className="mt-6 max-w-md text-center text-sm text-balance text-fg-tertiary lg:max-w-none">
+            <p className="showcase-note mt-6 max-w-md text-center text-sm text-balance text-fg-tertiary lg:max-w-none">
               Cosmos, Turquesa, la tipografía Editorial y dos papeles vienen gratis. El resto llega con{" "}
               <a
                 href="#premium"
@@ -36,9 +36,12 @@ export default function Showcase() {
         />
       </Reveal>
 
-      {/* Without JavaScript the dock cannot act, so it is not offered. */}
+      {/* Without JavaScript the dock and the arrows cannot act, so they are
+          not offered, and the note closes up under the devices. */}
       <noscript>
-        <style>{"#personalizacion .showcase-dock{display:none}"}</style>
+        <style>
+          {"#personalizacion .showcase-dock,#personalizacion .showcase-step{display:none}#personalizacion .showcase-note{margin-top:0}"}
+        </style>
       </noscript>
     </Section>
   );

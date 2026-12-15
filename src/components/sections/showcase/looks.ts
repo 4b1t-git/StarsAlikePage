@@ -2,16 +2,18 @@ import { ACCENT_PALETTES, type AccentPaletteId } from "@/lib/accentPalettes";
 
 /**
  * What the personalization showcase can show. Every name is the app's own
- * (res/values/strings.xml): screens are the navigation sections that exist
- * today, `nav_home`, `diaries_title` and `gallery` (Tu historia exists too
- * but has no faithful render yet, so it is not offered); themes are
- * `theme_cosmos` and `theme_cream` (SurfaceTheme.kt).
+ * (res/values/strings.xml): the screens are Inicio (`nav_home`), an open
+ * notebook (`books_sheet_diary_word`, the demo account's "Kioto en otoño")
+ * and Constelación (`gallery`); Tu historia exists too but has no faithful
+ * render yet, so it is not offered. The themes are `theme_cosmos` and
+ * `theme_cream` (SurfaceTheme.kt). `nav` is the section each screen lights
+ * in the rail and the bottom bar.
  */
 
 export const SCREENS = [
-  { id: "inicio", label: "Inicio" },
-  { id: "cuadernos", label: "Cuadernos" },
-  { id: "constelacion", label: "Constelación" },
+  { id: "inicio", label: "Inicio", nav: 0 },
+  { id: "cuaderno", label: "Cuaderno", nav: 1 },
+  { id: "constelacion", label: "Constelación", nav: 2 },
 ] as const;
 
 export type ScreenId = (typeof SCREENS)[number]["id"];
