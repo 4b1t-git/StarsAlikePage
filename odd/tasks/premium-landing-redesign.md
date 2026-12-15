@@ -102,9 +102,9 @@ Section order and ids:
    3. `¿En qué dispositivos funciona?` `En teléfonos y tablets con Android 8.0 o superior. La interfaz se adapta a pantallas grandes.`
    4. `¿Necesito una cuenta?` `Sí. Inicias sesión con Google o con tu correo para que lo que escribes quede guardado y disponible en tus otros dispositivos.`
    5. `¿Funciona sin conexión?` `Necesitas conexión para iniciar sesión. Después puedes seguir escribiendo sin red y tus cambios se sincronizan cuando vuelve la conexión.`
-   6. `¿Quién puede ver mis notas?` `Tus notas no se publican en ningún sitio: no hay feed ni perfiles públicos. El contenido se cifra en tránsito y en reposo en servidores de Google. No usamos cifrado de extremo a extremo, así que el equipo técnico podría acceder al contenido si hiciera falta, por ejemplo para resolver un fallo que reportes.`
+   6. `¿Quién puede ver mis notas?` `Tus notas no se publican en ningún sitio: no hay feed ni perfiles públicos. El contenido se cifra en tránsito y en reposo en servidores de Google. No usamos cifrado de extremo a extremo, así que el equipo técnico podría acceder al contenido en casos contados, como resolver un fallo que reportes. Los explicamos en la política de privacidad.` (`política de privacidad` links to the `acceso` section of `/privacidad`)
    7. `¿Qué es la bóveda?` `Una protección por página. Las páginas en bóveda se muestran veladas y piden tu huella o el bloqueo del dispositivo para abrirse. Gratis puedes proteger hasta 3 páginas por cuaderno y con Premium no hay límite.`
-   8. `¿Puedo sacar mis notas de la app?` `Sí. Con Premium exportas cualquier página a PDF con su papel y su tipografía.`
+   8. `¿Puedo sacar mis notas de la app?` `Sí. Puedes enviar el texto de cualquier página a otra app y, con Premium, exportarla a PDF con su papel y su tipografía.`
    9. `¿En qué idiomas está?` `En español y en inglés.`
    10. `¿Cómo contacto con soporte?` `Escribe a starsalike.soporte@gmail.com.`
 9. **Final CTA**: heading `Empieza tu primer cuaderno hoy`, sub `Una línea basta.`, the same Play CTA and the same proof line as the hero.
@@ -124,7 +124,7 @@ Coded, app faithful renders inside refined device frames, with the content and f
 - JSON-LD: `MobileApplication` (name, operating system Android 8.0 or later, category, free offer; **no** `aggregateRating`) and `FAQPage` generated from the same FAQ data as the visible list.
 - Favicon and app icon from the real logo mark.
 - A branded `not-found` page with a way back.
-- `/privacidad` restyled to the new system (nav, footer, typography) with its legal text unchanged.
+- `/privacidad` restyled to the new system (nav, footer, typography), with the text of S11 and an index of its sections.
 - `sitemap.ts` must not emit a new `lastModified` on every build.
 
 ### S10 — Product imagery
@@ -143,17 +143,133 @@ Sources, read only, never modified: `/Users/4b1t/Documents/Projectos/StarsAlike-
 8. No screenshot appears twice on the page as a static image.
 9. Images and code replaced by this work are deleted.
 
+### S11 — Privacy policy text
+
+The legal text of `/privacidad`, requested by the user (L14). Transcribe it word for word into the policy data: headings, sentences and order. Each section gives its anchor id and heading. `**x**` is an emphasized lead; links are written as Markdown links. Date shown: `15 de diciembre de 2026` (ISO `2026-12-15`, also used by the sitemap). It describes the app as of v5.29. Version 2 (data on the phone without an account, Google Drive backup, sync only with Premium) needs a new text before it ships. Sources in L15.
+
+**`resumen` · En pocas palabras**
+
+- **No vendemos tus datos** ni los usamos para publicidad.
+- **Ninguna otra cuenta puede leer lo que escribes.** No hay perfiles públicos.
+- **No usamos cifrado de extremo a extremo.** Tu contenido viaja y se guarda cifrado, pero nuestro equipo técnico podría acceder a él en [tres casos concretos](#acceso).
+- **La app envía datos de uso**, nunca lo que escribes. Puedes desactivarlos en Ajustes.
+- **Puedes eliminar tu contenido o tu cuenta** [cuando quieras](#eliminar-cuenta), desde la app o por correo.
+
+**`alcance` · Alcance y responsable**
+
+Esta política explica qué datos tratan la aplicación Android Stars Alike y este sitio web, publicado en starsalike.com, y qué puedes decidir sobre ellos. El responsable del tratamiento es Stars Alike. Para consultas de privacidad puedes escribir a [starsalike.soporte@gmail.com](mailto:starsalike.soporte@gmail.com).
+
+**`datos` · Qué datos trata la aplicación**
+
+- **Cuenta:** tu correo, el nombre que muestras, un identificador de usuario y, si entras con Google o la añades, tu foto de perfil. Si entras con correo y contraseña, Firebase Authentication gestiona la contraseña y nosotros no podemos verla.
+- **Contenido:** cuadernos, páginas, etiquetas, enlaces, portadas, imágenes, logros y ajustes de apariencia. Al guardar una imagen, el servidor elimina sus metadatos, incluida la ubicación.
+- **Notas de voz:** si grabas una, el audio se guarda en la nube hasta que la borras. No lo transcribimos.
+- **Compras:** el producto, su vencimiento, el identificador de compra que emite Google Play y el correo verificado de tu cuenta. Google Play procesa el pago y nunca recibimos los datos de tu tarjeta.
+- **Uso de la app:** eventos como crear una página, usar el buscador o abrir la pantalla Premium, junto con tu identificador de usuario, tu dirección IP y datos técnicos como el modelo del teléfono y las versiones de Android y de la app. Nunca incluyen lo que escribes, tus títulos ni lo que buscas.
+- **Fallos:** si la app falla, un informe con el error, el modelo del teléfono, las versiones de Android y de la app y un identificador de instalación. No lo vinculamos a tu cuenta. Estos informes no se pueden desactivar.
+- **Registros del servidor:** la dirección IP y el identificador de usuario de las solicitudes que recibimos, y contadores de uso por cuenta que frenan abusos.
+- **Mensajes de soporte:** si nos escribes, tu correo y lo que nos cuentes.
+
+**`finalidad` · Para qué los usamos**
+
+- Crear tu cuenta, guardar lo que escribes y sincronizarlo entre tus dispositivos.
+- Verificar y restaurar tus compras, y evitar fraudes.
+- Proteger el servicio frente a abusos y corregir fallos.
+- Entender qué partes de la app se usan, para mejorarlas.
+- Responder a tus mensajes.
+
+No creamos perfiles publicitarios. Si vives en el Espacio Económico Europeo o en el Reino Unido, la base legal es prestarte el servicio que nos pides. Para la seguridad, la prevención de fraudes, la corrección de fallos y los datos de uso, es nuestro interés legítimo, y puedes oponerte escribiéndonos.
+
+**`acceso` · Quién puede ver tu contenido**
+
+Las reglas del servidor impiden que otra cuenta lea o cambie lo tuyo. Tu contenido se cifra en tránsito y en reposo en servidores de Google, y Firebase App Check añade una señal más para verificar que las solicitudes vienen de la app.
+
+No usamos cifrado de extremo a extremo: quien administra el servicio tiene la capacidad técnica de acceder al contenido. Solo lo haríamos para:
+
+- Resolver un problema técnico que nos hayas reportado y que no se pueda diagnosticar de otra forma.
+- Cumplir una obligación legal.
+- Investigar un problema de seguridad.
+
+El bloqueo de la app y la bóveda protegen el acceso desde tu teléfono con la huella, el rostro o el bloqueo del dispositivo. No añaden otro cifrado en el servidor. Android hace la comprobación y la app solo recibe el resultado, nunca tus datos biométricos.
+
+Ningún sistema es completamente infalible, por lo que revisamos y actualizamos las medidas de protección junto con la aplicación.
+
+**`proveedores` · Con quién los compartimos**
+
+Solo con los proveedores que hacen funcionar la app. Cada uno recibe lo que necesita para su parte.
+
+- **Google Firebase:** guarda tu cuenta, tu contenido, tus imágenes y tus notas de voz, ejecuta nuestras funciones de servidor, protege la app y recibe los informes de fallos.
+- **Google Play:** distribuye la app, procesa los pagos y nos confirma las compras. Para vincular una compra a tu cuenta le enviamos un código derivado de tu identificador.
+- **PostHog:** recibe los datos de uso de la app.
+- **Unsplash:** cuando buscas una portada, nuestro servidor le envía lo que buscas sin decirle quién eres. Tu teléfono descarga las fotos directamente de Unsplash, que recibe tu dirección IP.
+- **Google Fonts:** recibe tu dirección IP cuando la app descarga una tipografía.
+- **Sitios que enlazas:** si pegas la dirección de una imagen o de una página, tu teléfono la pide a ese sitio, que recibe tu dirección IP.
+
+Firebase y PostHog tratan estos datos en Estados Unidos. También podríamos entregar información si una ley o una autoridad competente nos obliga.
+
+**`permisos` · Permisos del teléfono**
+
+- **Micrófono:** para grabar notas de voz. Se pide la primera vez que grabas.
+- **Notificaciones:** para el aviso diario de escritura y el temporizador de Enfoque.
+
+La app no pide acceso a tu ubicación, tus contactos, tu cámara ni tu galería. Cuando añades una imagen, el selector de Android entrega solo la que eliges.
+
+**`telefono` · Qué queda en tu teléfono**
+
+Para funcionar sin conexión, la app guarda en el teléfono una copia de tus páginas, imágenes y notas de voz, incluidas las páginas en bóveda. También guarda tus preferencias, tus horas de aviso y tus sesiones de Enfoque. Nada de esto entra en la copia de seguridad de Android.
+
+Al cerrar sesión se borra la copia de tu contenido. Si quedan cambios sin sincronizar, el texto se conserva para no perderlos y se envía cuando vuelves a entrar.
+
+**`conservacion` · Cuánto tiempo los conservamos**
+
+- **Cuenta y contenido:** mientras mantengas la cuenta o hasta que los borres.
+- **Copias de seguridad de Google:** lo que borras puede tardar hasta 180 días en desaparecer por completo de sus sistemas.
+- **Informes de fallos:** 90 días.
+- **Registros del servidor:** 30 días.
+- **Registro de compras:** sin plazo, aunque elimines la cuenta. Sirve para evitar fraudes y para restaurar tu compra.
+- **Datos de uso:** eliminar la cuenta no los borra de PostHog. Escríbenos y los borraremos.
+
+**`eliminar-cuenta` · Eliminar tu cuenta o tu contenido**
+
+- **Desde la app:** Ajustes › Zona peligrosa › Eliminar cuenta. Te pediremos confirmar tu identidad.
+- **Sin la app:** escribe desde el correo de tu cuenta a [starsalike.soporte@gmail.com](mailto:starsalike.soporte@gmail.com?subject=Eliminaci%C3%B3n%20de%20cuenta) con el asunto «Eliminación de cuenta». Respondemos en un máximo de 30 días.
+- **Qué se borra:** tu cuenta, tu perfil, tus cuadernos, páginas, imágenes, notas de voz, logros y ajustes.
+- **Qué se conserva:** si compraste Premium, el registro de la compra, con tu identificador de usuario, el producto y tu correo verificado. También una marca con el identificador de la cuenta eliminada, que impide que una sesión antigua vuelva a escribir en ella.
+- **Solo tu contenido:** Ajustes › Zona peligrosa › Borrar toda mi actividad elimina lo que has guardado y mantiene tu cuenta activa.
+
+Eliminar la cuenta no cancela una suscripción Premium. Cancélala antes en Google Play.
+
+**`derechos` · Tus derechos**
+
+Vivas donde vivas, puedes pedirnos acceder a tus datos, corregirlos, borrarlos, recibir una copia u oponerte a un uso. Escribe desde el correo de tu cuenta a [starsalike.soporte@gmail.com](mailto:starsalike.soporte@gmail.com) y respondemos en un máximo de 30 días.
+
+En la app también puedes desactivar los datos de uso en Ajustes › La app › Compartir datos de uso, revisar los permisos desde Android, enviar el texto de una página a otra app y, con Premium, exportarla a PDF.
+
+Si crees que no hemos tratado bien tus datos, puedes reclamar ante la autoridad de protección de datos de tu país.
+
+**`menores` · Menores de edad**
+
+Stars Alike no está dirigida a menores de 13 años y no recopilamos sus datos de forma intencionada. Si sabes que un menor de esa edad nos ha dado datos personales, escríbenos y los eliminaremos.
+
+**`sitio` · Este sitio web**
+
+Este sitio es estático y no incorpora analítica, cookies de seguimiento ni perfilado. Lo aloja GitHub Pages: GitHub puede registrar la dirección IP y datos técnicos de la solicitud para servir las páginas y proteger el servicio.
+
+**`cambios` · Cambios en esta política**
+
+Podemos actualizar esta política cuando cambien las funciones, los proveedores o la ley. Publicaremos aquí la nueva fecha y, si el cambio es importante, avisaremos dentro de la aplicación.
+
 ## Tasks
 
 - [x] T1 — Foundation, navigation, hero, footer (S2, S3, S4, S5, S6.1, S6.10). Route: delegated (user instruction: Opus agents write all code). Commits: `8f8370f` (dependency), `00322a2` (foundation). Evidence: lint, tsc, build exit 0; screenshots reviewed at 390 and 1440.
 - [x] T2 — Tagline reveal, benefits, how it works (S4, S5, S6.2 to S6.4, S7). Route: delegated. Commit: recorded in L9. Evidence: lint, tsc, build exit 0; screenshots reviewed at 390 and 1440.
 - [x] T3 — Personalization showcase and plans (S4, S5, S6.5, S6.6, S7, S8). Route: delegated. Commit: recorded in L10. Evidence: lint, tsc, build exit 0; screenshots reviewed at 390 and 1440.
-- [ ] T4 — Trust, FAQ, final CTA, not found, privacy restyle, SEO (S4, S5, S6.7 to S6.9, S7, S9). Route: delegated. Commit: pending
+- [ ] T4 — Trust, FAQ, final CTA, not found, privacy page and its new text, SEO (S4, S5, S6.7 to S6.9, S7, S9, S11). Route: delegated. Commit: pending
 - [ ] T5 — Product imagery for the hero and the benefits (S4, S5, S6.1, S6.3, S7, S10 items 1 to 4 and 6 to 9). Route: delegated. Commit: pending
 - [ ] T6 — Showcase on the demo content (S4, S5, S7, S8, S10 items 5 to 9). Route: delegated. Commit: pending
 - [ ] T7 — Whole page polish and QA against both skill checklists at 390, 834, 1440 px (all S#; polish notes in L7, L9, L10). Route: delegated. Commit: pending
 
-Tasks run one after another in the same worktree so each writer sees the previous work and can run the dev server alone. The parent owns git.
+Tasks run one after another in the same worktree so each writer sees the previous work and can run the dev server alone, except T4 and T5, which run at the same time in separate worktrees (L14). The parent owns git.
 
 ## Log
 
@@ -167,6 +283,8 @@ Tasks run one after another in the same worktree so each writer sees the previou
 - L9 (2026-12-14, T2 handoff): T2 committed as `feat(landing): add tagline reveal, benefits and how it works` (the commit after `00322a2`). New primitives: `ui/Kbd` (inline key hint in Geist Mono), `ui/ScrollWords` (word by word scroll reveal; `breakPhrasesFrom`), `sections/benefits/Keycap`. New tokens `shadow-key`, `shadow-glow`, `animate-seal-pulse`. Animation hooks that run only under a parent `Reveal`: `data-draw`, `data-light` (with `--light-delay`), `data-lift`. `ConstellationMockup` labels now say Cuaderno/CUADERNOS (the app retired Diario/DIARIOS); other mockups still need the same check. Decision: the real editor screenshot keeps its `Compartir` item (it is the Android share sheet of the real app, not the retired pairing feature); no copy mentions sharing. Polish notes for T5: the editor screenshot shows an empty page and the Lavanda accent, so it undersells the editor and clashes with the Turquesa system (fill it with a written page in app typography inside the device render and recolor the accent); scrollspy keeps `Funciones` highlighted while `Cómo funciona` fills the screen at 1440; toolbar lift in the editor scene is too subtle; fingerprint pulse should tie to the reveal instead of looping.
 - L10 (2026-12-15, T3 handoff): T3 committed as `feat(landing): add personalization showcase and plans` (the commit after `3875062`). Showcase lives in `sections/showcase/` (`looks.ts`, `ShowcaseStage`, `ShowcaseControls`), `ui/ScaledCanvas` scales the coded mockups. Screens verified against the app at `9d940f31` (v5.29): Inicio, Cuadernos, Constelación, Tu historia, Ajustes exist; Calendario, reminders and the Compartidos tab do not. Typeface and paper controls were not added, so the section sub says `Prueba aquí los temas y los colores.` `ProofLine` gained an optional `points` prop. Polish notes for T5: (a) on Plans the two cards are centered and inset while the heading aligns to the container, so their left edges do not match; (b) stars inside the device renders are larger and blurrier than in the real app captures and cross the text, most visibly in Crema where they read as specks; (c) `tablet-inicio-hero.webp` and `phone-inicio-hero.webp` still show the retired labels `DIARIOS` and `ÚLTIMOS DIARIOS`; (d) the tablet constellation names two notebooks that no other screen lists; (e) without JavaScript there is an empty gap where the showcase dock would be.
 - L11 (2026-12-15, correction, evidence): the first draft of S6.7 and S6.8 question 6 said the privacy policy explains who can access the content. It does not: neither the site page `/privacidad` (1 September 2026) nor the policy the app opens (Notion, 22 October 2026) says so; only an unpublished draft does (Notion "Privacidad y cumplimiento"). Copy rewritten to state the facts directly. Settings labels verified in the app `strings.xml`: `Compartir datos de uso` (819), `Borrar toda mi actividad` (300), `Eliminar cuenta` (311).
-- L12 (2026-12-15, open, for the user): the legal text of `/privacidad` is out of date. It describes dictation, shared notebooks and presence, which the app retired, and omits PostHog usage analytics and voice notes. Rewriting legal text is the user's decision; T4 restyles the page with the wording unchanged.
+- L12 (2026-12-15, open, for the user): the legal text of `/privacidad` is out of date. It describes dictation, shared notebooks and presence, which the app retired, and omits PostHog usage analytics and voice notes. Rewriting legal text is the user's decision; T4 restyles the page with the wording unchanged. Resolved by L14.
+- L14 (2026-12-15, user, verbatim): "continua con las imágenes" and, right after, "actualiza la politica de privacidad". Decisions: S11 holds the new legal text and T4 transcribes it. T5 runs in parallel with T4 in its own worktree (`StarsAlikePage-worktrees/landing-imagery`, branch `premium-landing-imagery`, based on `54f5f4d`), because their files do not overlap apart from four image names; the parent merges that branch locally.
+- L15 (2026-12-15, evidence for S11, app repository at `9d940f31` unless noted): account fields `LoginScreen.kt:165-238,618-640`, `ProfileRepository.kt:24,42`; images re-encoded without metadata `functions/media.js:162-195`; voice notes `AudioNotes.kt:88-137`, no transcription code; purchase ledger with UID, product and verified email kept after deletion `functions/purchaseLedger.js:66-68`, `functions/accountDeletion.js`; usage events, on by default, opt out, US host `data/Analytics.kt`; Crashlytics without `setUserId` and without a switch; owner only rules `firestore.rules`, `storage.rules:16-35`; Firestore `nam5` (`firebase.json:4`), functions `us-central1`; Unsplash proxy without UID `functions/unsplash.js:297`; pasted links `ImageUrlResolver.kt`; sign out clears the local copy unless writes are pending `FirestoreLocalCache.kt`, `AppActivity.kt:93`; `allowBackup="false"`; Settings groups `SettingsScreen.kt:1028,1083,2696-2733`; plain text share without Premium `BookDetailScreen.kt:1703`; the server never cancels a subscription. From Notion ("Inventario de datos para la política de privacidad", "Privacidad y cumplimiento", "Producto sólo personal"): the three access cases, server logs with IP and UID for 30 days, the deletion text and its 30 day answer, shared notebook data deleted from production on 2026-10-08. From public documentation: Crashlytics 90 days (firebase.google.com/support/privacy), deletion within 180 days (docs.cloud.google.com/docs/security/deletion; the Notion inventory says about 90, which is wrong). Age 13 comes from the policy the app opens today. Open, for the user: the legal name and postal address of the responsible party are unknown and were not invented; the legal basis wording needs a legal review; the app still opens the older Notion policy; Garrigues reports that Chile's Ley 21.719 was postponed to 15 October 2027 by Ley 21.855 (the official text could not be read), so S11 names no law.
 - L13 (2026-12-15, evidence and decision): found current Spanish captures of the app with a demo account, taken 2026-11-26 (app HEAD `9d940f31`, v5.29, 2026-11-27). Compared with them, the landing is out of date or inaccurate: the hero and devices images show the owner's own avatar and notes, the retired `DIARIOS` labels, a Premium typeface and a retired calendar tab; the editor image is an empty page with the Lavanda accent; the coded constellation draws circles where the app draws four point stars (`GraphViewScreen.kt:2070`); the coded phone screens keep the calendar tab, `Tu constelación` and a cartoon avatar; text on paper uses Inter where the app uses its serif; the covers look generated. S10 added, S8 screens changed, and the former T5 split into T5 (imagery), T6 (showcase) and T7 (polish). Polish notes that said "T5" now belong to T7, except the ones S10 resolves.
 - L5 (2026-12-14, decision): test first exception. The repo has no test runner and the change is presentational; adding a framework was not requested. Proof is lint, typecheck, static build and visual review.
