@@ -196,9 +196,103 @@
 }
 
 /* ==========================================================================
+   1b. SECTION MOTION AND DEPTH (added with tagline, benefits, how it works)
+   Additive only: nothing in section 1 is redefined. Every hidden or muted
+   state below is keyed on JavaScript having booted (`data-reveal-ready`,
+   `data-armed`) and on motion being allowed, so the page reads complete
+   without JavaScript and with prefers-reduced-motion. Only opacity,
+   transform and filter animate.
+
+   Tokens      shadow-key (Keycap) · shadow-glow (a lit accent mark)
+               animate-seal-pulse (VaultVignette fingerprint ring)
+   Hooks       [data-scroll-words] ScrollWords: words muted to 30% until lit
+               [data-draw]  a hairline grows from its origin on reveal
+               [data-light] a mark switches on after --light-delay on reveal
+               [data-lift]  a layer rises from flush to lifted on reveal
+   The last three follow the nearest <Reveal> ancestor (data-reveal).
+   ========================================================================== */
+
+@theme {
+  /* A key cap's skirt and drop, lit from above like every other shadow. */
+  --shadow-key:
+    0 1px 0 0 rgb(255 255 255 / 0.05), 0 6px 0 -1px #181818,
+    0 24px 40px -16px rgb(0 0 0 / 0.95);
+  /* Soft accent halo for a mark that is on (fingerprint seal, step nodes). */
+  --shadow-glow: 0 0 0 4px rgb(64 224 208 / 0.06), 0 0 32px -4px rgb(64 224 208 / 0.35);
+
+  --animate-seal-pulse: seal-pulse 3200ms var(--ease-fluid) infinite;
+
+  @keyframes seal-pulse {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.8);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(1.15);
+    }
+  }
+}
+
+@layer components {
+  /* Lifted layer at rest (EditorScene toolbar): one light source, above. */
+  [data-lift] {
+    filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.85)) drop-shadow(0 2px 4px rgb(0 0 0 / 0.6));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scroll-words][data-armed] [data-word] {
+      opacity: 0.3;
+      transition: opacity 700ms var(--ease-fluid);
+    }
+    [data-scroll-words][data-armed] [data-word][data-lit] {
+      opacity: 1;
+    }
+    [data-scroll-words][data-instant] [data-word] {
+      transition: none;
+    }
+
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-draw] {
+      transform: scaleY(0);
+    }
+    @media (width >= 64rem) {
+      :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-draw] {
+        transform: scaleX(0);
+      }
+    }
+    [data-reveal][data-revealed] [data-draw] {
+      transition: transform 1800ms var(--ease-fluid) 240ms;
+    }
+
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-light] {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    [data-reveal][data-revealed] [data-light] {
+      transition-property: opacity, transform;
+      transition-duration: 700ms;
+      transition-timing-function: var(--ease-fluid);
+      transition-delay: var(--light-delay, 0ms);
+    }
+
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-lift] {
+      transform: scale(0.893);
+      filter: drop-shadow(0 0 0 rgb(0 0 0 / 0)) drop-shadow(0 0 0 rgb(0 0 0 / 0));
+    }
+    [data-reveal][data-revealed] [data-lift] {
+      transition-property: transform, filter;
+      transition-duration: 1000ms;
+      transition-timing-function: var(--ease-fluid);
+      transition-delay: 640ms;
+    }
+  }
+}
+
+/* ==========================================================================
    2. DEVICE RENDERS ONLY (app depiction)
    Everything below exists for the app-faithful mockups (HomeMockup, AppMockup,
-   ConstellationMockup, HistoryMockup, PhoneShowcase, EditorMockup,
+   ConstellationMockup, HistoryMockup, PhoneShowcase,
    ThemeCarousel, NavRail, TabletFrame, MockupStarfield, MockupAccentMask).
    Per S4's exemption these keep the app's own fonts, italics, colors, Crema
    theme and accent palettes. Page chrome must never use these tokens.

@@ -20,11 +20,11 @@ const NODES: GraphNode[] = [
   { id: "history", label: "Historias", x: 616, y: 284, radius: 10, color: "#c9d94d" },
   { id: "city", label: "Viaje a la Ciudad", x: 570, y: 356, radius: 8, color: "#7999ec" },
   { id: "forgotten", label: "Inolvidable", x: 913, y: 309, radius: 10, color: "#70bce9" },
-  { id: "mods", label: "mods mine", x: 458, y: 500, radius: 10, color: "#7ed6ce" },
-  { id: "app", label: "Aplicación", x: 604, y: 498, radius: 11, color: "#7541d1" },
-  { id: "fix", label: "Arreglar app", x: 747, y: 520, radius: 11, color: "#70d2cb" },
+  { id: "mods", label: "Mi vida", x: 458, y: 500, radius: 10, color: "#7ed6ce" },
+  { id: "app", label: "Proyectos", x: 604, y: 498, radius: 11, color: "#7541d1" },
+  { id: "fix", label: "Viaje al campo", x: 747, y: 520, radius: 11, color: "#70d2cb" },
   { id: "math", label: "Matemáticas", x: 837, y: 430, radius: 9, color: "#c46b83" },
-  { id: "photo", label: "Proyectos de Fotografía", x: 920, y: 500, radius: 8, color: "#df9457" },
+  { id: "photo", label: "Fotografía", x: 920, y: 500, radius: 8, color: "#df9457" },
   { id: "shop", label: "Compras", x: 618, y: 636, radius: 10, color: "#d796d4" },
 ];
 
@@ -132,7 +132,7 @@ export default function ConstellationMockup({ active }: { active: boolean }) {
           <p className="mt-[16px] font-[family-name:var(--font-serif)] text-[15px] font-semibold italic text-mockup-ink-ghost">Así se ve una mente conectada.</p>
 
           <div className="mt-[24px] flex items-center">
-            {[["10", "DIARIOS"], ["41", "PÁGINAS"], ["3", "ETIQUETAS"]].map(([value, label], index) => (
+            {[["10", "CUADERNOS"], ["41", "PÁGINAS"], ["3", "ETIQUETAS"]].map(([value, label], index) => (
               <span key={label} className="flex items-center">
                 {index > 0 && <span className="mx-[15px] h-[28px] w-px bg-mockup-panel" />}
                 <span className="text-center">
@@ -159,7 +159,7 @@ export default function ConstellationMockup({ active }: { active: boolean }) {
 
         <div className="absolute bottom-[28px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-[22px] rounded-full border border-mockup-hairline bg-cosmos-void/85 px-[22px] py-[11px] backdrop-blur-md">
           {[
-            ["bg-gradient-to-br from-[#7d67e8] via-[#7ed6ce] to-[#e59bcf]", "Diario"],
+            ["bg-gradient-to-br from-[#7d67e8] via-[#7ed6ce] to-[#e59bcf]", "Cuaderno"],
             ["bg-star", "Página"],
             ["bg-[#e4ad59]", "#etiqueta"],
           ].map(([color, label]) => (
