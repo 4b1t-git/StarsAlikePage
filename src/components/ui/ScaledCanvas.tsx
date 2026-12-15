@@ -1,22 +1,27 @@
-"use client";
-
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cx } from "./cx";
 
 /**
- * ScaledCanvas: lays out device-render content on a fixed design canvas
- * (for example the app's 1280 x 800 tablet or 360 x 760 phone layout) and
- * scales it uniformly to the width of its positioned parent, so every
- * mockup keeps the app's proportions at any frame size. Absolute positions
- * inside use design pixels.
+ * ScaledCanvas: lays out device-render content on a fixed design canvas (the
+ * app's own dp, such as a 960 x 600 tablet or a 411 x 923 phone) and scales
+ * it uniformly to the width of its positioned parent, so every mockup keeps
+ * the app's proportions at any frame size. Positions and font sizes inside
+ * are written in design pixels, one per dp.
  *
  *   <div className="absolute inset-0">
- *     <ScaledCanvas width={1280} height={800}>…app layout…</ScaledCanvas>
+ *     <ScaledCanvas width={960} height={600}>…app layout…</ScaledCanvas>
  *   </div>
  *
- * It fills its parent (`absolute inset-0`), measures once before paint and
- * again on resize, and stays hidden until it has a scale, so it never shows
- * a full size flash. Device renders only: page chrome never uses this.
+ * To change the canvas with the viewport, leave the props out and set the two
+ * variables with responsive classes. The content is laid out again at the new
+ * width, so text wraps as it would on that screen:
+ *
+ *   <ScaledCanvas className="[--canvas-width:404] [--canvas-height:700]
+ *     md:[--canvas-width:720] md:[--canvas-height:620]">
+ *
+ * The scale is pure CSS (`.scaled-canvas` in globals.css), so renders are
+ * complete without JavaScript and never flash at full size. Device renders
+ * only: page chrome never uses this.
  */
 export default function ScaledCanvas({
   width,
@@ -24,40 +29,19 @@ export default function ScaledCanvas({
   className,
   children,
 }: {
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
   className?: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
-
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const measure = () => {
-      const measured = element.clientWidth;
-      if (measured) setScale(measured / width);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [width]);
+  const size = {
+    ...(width ? { "--canvas-width": width } : null),
+    ...(height ? { "--canvas-height": height } : null),
+  } as CSSProperties;
 
   return (
-    <div ref={ref} className={cx("absolute inset-0", className)}>
-      <div
-        className="absolute top-0 left-0 origin-top-left"
-        style={{
-          width,
-          height,
-          transform: `scale(${scale})`,
-          visibility: scale ? "visible" : "hidden",
-        }}
-      >
-        {children}
-      </div>
+    <div className={cx("scaled-canvas absolute inset-0", className)} style={size}>
+      <div className="scaled-canvas-plane">{children}</div>
     </div>
   );
 }

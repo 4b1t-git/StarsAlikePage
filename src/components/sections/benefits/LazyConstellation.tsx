@@ -46,7 +46,7 @@ export default function LazyConstellation() {
           src={POSTER_SRC}
           alt=""
           fill
-          sizes="(min-width: 1280px) 760px, 90vw"
+          sizes="(min-width: 1280px) 800px, 92vw"
           className="object-cover"
         />
       </noscript>

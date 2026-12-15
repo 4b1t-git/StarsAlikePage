@@ -8,18 +8,23 @@ import ProofLine from "@/components/ui/ProofLine";
 import { PhoneFrame, TabletFrame } from "@/components/ui/DeviceFrame";
 
 /*
- * Hero (S6 item 1). Server rendered and finished without client JavaScript:
- * the entrance is pure CSS and both device images are real app captures
- * (Inicio, with the app's default Turquesa accent). The tablet capture is the
- * LCP candidate: 150 KB, intrinsic size, high fetch priority.
+ * Hero (S6 item 1, S10.1). Server rendered and finished without client
+ * JavaScript: the entrance is pure CSS and both device images are real app
+ * captures of the demo account. The tablet shows the open notebook `Kioto en
+ * otoño` (its cover photo and its pages); the phone shows Inicio (`Buenos
+ * días, Alex`). The tablet capture is the LCP candidate: 180 KB, intrinsic
+ * size, high fetch priority.
  *
- * Composition: below `lg` the phone overlaps the tablet's lower right corner;
- * from `lg` it stands beside the headline and drops over the tablet's top
- * right, so the product reads as layered depth rather than a flat screenshot.
+ * Composition. From `lg` the phone stands beside the headline, whole within
+ * the first screen at 1440 x 900, and drops over the top right of the tablet,
+ * which rises from below with the photo of Kyoto already in view. Below `lg`
+ * the tablet follows the copy and the phone overlaps it on the right; on
+ * phones the tablet runs off the right edge, so the photo stays clear on the
+ * left and the phone leads at a readable size.
  */
 
-const TABLET_SRC = asset("/mockups/tablet-inicio-hero.webp");
-const PHONE_SRC = asset("/mockups/phone-inicio-hero.webp");
+const TABLET_SRC = asset("/mockups/tablet-cuaderno.webp");
+const PHONE_SRC = asset("/mockups/phone-inicio.webp");
 
 export default function Hero() {
   return (
@@ -57,17 +62,17 @@ export default function Hero() {
           <ProofLine className="mt-6 animate-hero-rise [--rise-delay:320ms]" />
         </div>
 
-        <div className="pointer-events-none relative mt-16 pb-[36%] select-none md:mt-20 md:pb-[20%] lg:static lg:pb-0">
+        <div className="pointer-events-none relative mt-14 pb-[46%] select-none md:mt-20 md:pb-[21%] lg:static lg:mt-14 lg:pb-0">
           <TabletFrame
-            aspect="1920 / 1088"
-            className="w-[92%] animate-hero-rise-slow [--rise-delay:240ms] md:w-[88%] lg:w-[86%]"
+            aspect="1920 / 1200"
+            className="w-[128%] max-w-none animate-hero-rise-slow [--rise-delay:240ms] md:w-[86%] lg:w-[84%]"
           >
             <Image
               src={TABLET_SRC}
-              alt="Inicio de Stars Alike en una tablet: tus últimos cuadernos con sus portadas, la página que estabas escribiendo y el modo enfoque."
+              alt="El cuaderno Kioto en otoño abierto en una tablet: su foto de portada, con un templo dorado entre arces rojos, y sus tres páginas, entre ellas Lo que aprendí caminando."
               width={1920}
-              height={1088}
-              sizes="(min-width: 1280px) 1046px, 90vw"
+              height={1200}
+              sizes="(min-width: 1280px) 1052px, (min-width: 768px) 86vw, 128vw"
               loading="eager"
               fetchPriority="high"
               className="block h-auto w-full"
@@ -75,15 +80,16 @@ export default function Hero() {
           </TabletFrame>
 
           <PhoneFrame
-            aspect="600 / 1168"
-            className="absolute top-[28%] right-0 z-10 w-[34%] animate-hero-rise-slow [--rise-delay:400ms] md:top-[27%] md:w-[28%] lg:top-24 lg:right-8 lg:w-[21%]"
+            aspect="1080 / 2424"
+            depth="front"
+            className="absolute top-10 right-0 z-10 w-[52%] animate-hero-rise-slow [--rise-delay:400ms] md:top-16 md:w-[30%] lg:top-6 lg:w-[23%]"
           >
             <Image
               src={PHONE_SRC}
-              alt="Inicio de Stars Alike en un teléfono, con tus cuadernos recientes y la página en curso."
-              width={600}
-              height={1168}
-              sizes="(min-width: 1024px) 270px, 30vw"
+              alt="Inicio de Stars Alike en un teléfono: Buenos días, Alex, las cifras de la cuenta, los últimos cuadernos y la página para seguir escribiendo."
+              width={720}
+              height={1616}
+              sizes="(min-width: 1024px) 288px, (min-width: 768px) 30vw, 52vw"
               loading="eager"
               className="block h-auto w-full"
             />
