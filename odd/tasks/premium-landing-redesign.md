@@ -73,14 +73,14 @@ Section order and ids:
    - Sub: `Stars Alike es una app de notas para Android. Escribe en páginas limpias, enlaza tus ideas y míralas crecer como una constelación.`
    - CTA: `Descargar en Google Play` (Play logo, links to `PLAY_STORE_URL`)
    - Proof line under the CTA: `Gratis para escribir sin límite` · `Android 8.0 o superior` · `Teléfono y tablet`
-   - Visual: the real tablet screenshot with the real phone screenshot overlapping it, in refined device frames. H1 and sub capped at 680 px.
+   - Visual: the real tablet screenshot with the real phone screenshot overlapping it, in refined device frames (captures in S10.1). H1 and sub capped at 680 px.
 2. **Tagline reveal** (skill B11, mandatory): large type, words activate one at a time from about 30% opacity as they cross a trigger line.
    - `Lo que no escribes se queda dando vueltas. En una página se ordena y lo puedes mirar con calma.`
 3. **Benefits** `#funciones`: heading `Hecho para escribir, enlazar y volver`. Four rows in a two column zig zag (never three equal cards), each with a product visual:
-   - **Escribe sin distracciones**: `Un editor por bloques con títulos, listas, citas, casillas, código e imágenes. Escribe / para insertar un bloque sin soltar el teclado.` Visual: real editor screenshot.
-   - **Cada página se vuelve una estrella**: `Enlaza páginas con [[ y míralas formar constelaciones. Cada cuaderno brilla con sus páginas alrededor.` Visual: constellation render.
+   - **Escribe sin distracciones**: `Un editor por bloques con títulos, listas, citas, casillas, código e imágenes. Escribe / para insertar un bloque sin soltar el teclado.` Visual: S10.2.
+   - **Cada página se vuelve una estrella**: `Enlaza páginas con [[ y míralas formar constelaciones. Cada cuaderno brilla con sus páginas alrededor.` Visual: S10.3.
    - **Solo para ti**: `Guarda en la bóveda las páginas que no quieres a la vista y ábrelas con tu huella o el bloqueo de tu dispositivo. También puedes bloquear la app completa. No hay feed público.` Visual: an abstract designed vignette (not a fake screenshot).
-   - **Del teléfono a tu tablet**: `Inicia sesión y tu cuaderno te sigue. Empieza una idea en el teléfono y termínala en la tablet, con un indicador que te dice cuándo quedó guardada.` Visual: phone and tablet real screenshots.
+   - **Del teléfono a tu tablet**: `Inicia sesión y tu cuaderno te sigue. Empieza una idea en el teléfono y termínala en la tablet, con un indicador que te dice cuándo quedó guardada.` Visual: S10.4.
    - Closing row `También incluye`: `Modo enfoque con Pomodoro`, `Widget Continuar escribiendo`, `Etiquetas`, `Logros`. Names only, no tier claims.
 4. **How it works** `#como-funciona`: heading `Tres pasos y ya estás escribiendo`
    - 1 `Crea tu primer cuaderno`: `Instala la app, inicia sesión con Google o con tu correo y escribe una línea. Con eso ya tienes tu primera página.`
@@ -116,7 +116,7 @@ No sharing, couples, collaboration, comments or "toque social". No dictation or 
 
 ### S8 — Personalization showcase
 
-Reuse the existing app faithful coded mockups (`HomeMockup`, `AppMockup`, `ConstellationMockup`, `PhoneShowcase`, and others still accurate) inside refined device frames. Controls with real in app names: accent (Turquesa, Rosa, Aurora, Solar, Lavanda, Coral, Hielo), theme (Cosmos, Crema), and screen. The accent and theme apply to the device render only, scoped by CSS variables on the showcase container; remove the page wide accent cycling. Controls are real buttons with `aria-pressed`, visible focus, keyboard operable, arrows available on touch and pointer. Do not animate `width`/`height`. Show only screens that exist in the current app (S7).
+Coded, app faithful renders inside refined device frames, with the content and fidelity rules of S10. Screens: `Inicio`, `Cuaderno` (the open notebook `Kioto en otoño`), `Constelación`. Controls with real in app names: accent (Turquesa, Rosa, Aurora, Solar, Lavanda, Coral, Hielo), theme (Cosmos, Crema), and screen. The accent and theme apply to the device render only, scoped by CSS variables on the showcase container; remove the page wide accent cycling. Controls are real buttons with `aria-pressed`, visible focus, keyboard operable, arrows available on touch and pointer. Do not animate `width`/`height`. Show only screens that exist in the current app (S7).
 
 ### S9 — SEO, metadata and ship items
 
@@ -127,13 +127,31 @@ Reuse the existing app faithful coded mockups (`HomeMockup`, `AppMockup`, `Const
 - `/privacidad` restyled to the new system (nav, footer, typography) with its legal text unchanged.
 - `sitemap.ts` must not emit a new `lastModified` on every build.
 
+### S10 — Product imagery
+
+Every device render on the page shows the current app (v5.29) with **the same demo account**, so the visitor follows one person's notebooks from the hero to the last section. The captures were made for the Play listing with a demo account (`Alex`, no personal data, free licensed photos).
+
+Sources, read only, never modified: `/Users/4b1t/Documents/Projectos/StarsAlike-store-screenshots/assets/ui/*.png` (Spanish; phone 1080 x 2424, tablet 1920 x 1200) and the demo content in `demo/seed_es.py` of the same folder. `assets/en/ui` may be used as a layout reference only. Never use `assets/archive-*` or `assets/raw` (the owner's account) and never open any other file in `demo/`. Download nothing.
+
+1. Hero: tablet `tablet_kioto.png` with phone `home_dark.png`.
+2. `Escribe sin distracciones`: a close up of the editor, cropped in so its text is readable: the page `Lo que aprendí caminando` on paper, with its tags and its internal link, the app's toolbar, and the `/` menu open with the app's real command names and look.
+3. `Cada página se vuelve una estrella`: the constellation with nodes drawn as four point stars, as the app draws them (`sparklePath`, `GraphStarPinch`), with the demo notebooks, tags and hues of `constellation.png`. No placeholder labels such as `Página 1`.
+4. `Del teléfono a tu tablet`: the same page open on both devices: `editor.png` on the phone, with its cloud indicator, and the tablet editor showing that same page.
+5. Showcase (S8): the three screens in both themes and all seven accents.
+6. Fidelity, for every coded render: monogram avatar `AL`; the fourth tab is `Tu historia` (a line with nodes, not a calendar); greeting `Buenos días, Alex`; text on paper in the app's serif; star size and density measured from the captures; paper texture as subtle as in the captures; the phone constellation header reads `Constelación` alone, without `Tu` and without the cozy line; figures 14 notebooks, 544 words, 39 pages, 8 tags.
+7. No generated looking covers. Photos come from the captures.
+8. No screenshot appears twice on the page as a static image.
+9. Images and code replaced by this work are deleted.
+
 ## Tasks
 
 - [x] T1 — Foundation, navigation, hero, footer (S2, S3, S4, S5, S6.1, S6.10). Route: delegated (user instruction: Opus agents write all code). Commits: `8f8370f` (dependency), `00322a2` (foundation). Evidence: lint, tsc, build exit 0; screenshots reviewed at 390 and 1440.
 - [x] T2 — Tagline reveal, benefits, how it works (S4, S5, S6.2 to S6.4, S7). Route: delegated. Commit: recorded in L9. Evidence: lint, tsc, build exit 0; screenshots reviewed at 390 and 1440.
 - [x] T3 — Personalization showcase and plans (S4, S5, S6.5, S6.6, S7, S8). Route: delegated. Commit: recorded in L10. Evidence: lint, tsc, build exit 0; screenshots reviewed at 390 and 1440.
 - [ ] T4 — Trust, FAQ, final CTA, not found, privacy restyle, SEO (S4, S5, S6.7 to S6.9, S7, S9). Route: delegated. Commit: pending
-- [ ] T5 — Whole page polish and QA against both skill checklists at 390, 834, 1440 px (all S#). Route: delegated. Commit: pending
+- [ ] T5 — Product imagery for the hero and the benefits (S4, S5, S6.1, S6.3, S7, S10 items 1 to 4 and 6 to 9). Route: delegated. Commit: pending
+- [ ] T6 — Showcase on the demo content (S4, S5, S7, S8, S10 items 5 to 9). Route: delegated. Commit: pending
+- [ ] T7 — Whole page polish and QA against both skill checklists at 390, 834, 1440 px (all S#; polish notes in L7, L9, L10). Route: delegated. Commit: pending
 
 Tasks run one after another in the same worktree so each writer sees the previous work and can run the dev server alone. The parent owns git.
 
@@ -150,4 +168,5 @@ Tasks run one after another in the same worktree so each writer sees the previou
 - L10 (2026-12-15, T3 handoff): T3 committed as `feat(landing): add personalization showcase and plans` (the commit after `3875062`). Showcase lives in `sections/showcase/` (`looks.ts`, `ShowcaseStage`, `ShowcaseControls`), `ui/ScaledCanvas` scales the coded mockups. Screens verified against the app at `9d940f31` (v5.29): Inicio, Cuadernos, Constelación, Tu historia, Ajustes exist; Calendario, reminders and the Compartidos tab do not. Typeface and paper controls were not added, so the section sub says `Prueba aquí los temas y los colores.` `ProofLine` gained an optional `points` prop. Polish notes for T5: (a) on Plans the two cards are centered and inset while the heading aligns to the container, so their left edges do not match; (b) stars inside the device renders are larger and blurrier than in the real app captures and cross the text, most visibly in Crema where they read as specks; (c) `tablet-inicio-hero.webp` and `phone-inicio-hero.webp` still show the retired labels `DIARIOS` and `ÚLTIMOS DIARIOS`; (d) the tablet constellation names two notebooks that no other screen lists; (e) without JavaScript there is an empty gap where the showcase dock would be.
 - L11 (2026-12-15, correction, evidence): the first draft of S6.7 and S6.8 question 6 said the privacy policy explains who can access the content. It does not: neither the site page `/privacidad` (1 September 2026) nor the policy the app opens (Notion, 22 October 2026) says so; only an unpublished draft does (Notion "Privacidad y cumplimiento"). Copy rewritten to state the facts directly. Settings labels verified in the app `strings.xml`: `Compartir datos de uso` (819), `Borrar toda mi actividad` (300), `Eliminar cuenta` (311).
 - L12 (2026-12-15, open, for the user): the legal text of `/privacidad` is out of date. It describes dictation, shared notebooks and presence, which the app retired, and omits PostHog usage analytics and voice notes. Rewriting legal text is the user's decision; T4 restyles the page with the wording unchanged.
+- L13 (2026-12-15, evidence and decision): found current Spanish captures of the app with a demo account, taken 2026-11-26 (app HEAD `9d940f31`, v5.29, 2026-11-27). Compared with them, the landing is out of date or inaccurate: the hero and devices images show the owner's own avatar and notes, the retired `DIARIOS` labels, a Premium typeface and a retired calendar tab; the editor image is an empty page with the Lavanda accent; the coded constellation draws circles where the app draws four point stars (`GraphViewScreen.kt:2070`); the coded phone screens keep the calendar tab, `Tu constelación` and a cartoon avatar; text on paper uses Inter where the app uses its serif; the covers look generated. S10 added, S8 screens changed, and the former T5 split into T5 (imagery), T6 (showcase) and T7 (polish). Polish notes that said "T5" now belong to T7, except the ones S10 resolves.
 - L5 (2026-12-14, decision): test first exception. The repo has no test runner and the change is presentational; adding a framework was not requested. Proof is lint, typecheck, static build and visual review.
