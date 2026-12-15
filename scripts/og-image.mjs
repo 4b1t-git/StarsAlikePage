@@ -13,8 +13,10 @@
  *
  *   PLAYWRIGHT=/path/to/node_modules/playwright node scripts/og-image.mjs
  *
- * Needs Node 22.18 or newer, which reads the TypeScript geometry directly, and
- * sharp, which Next.js installs along with the Geist file used here.
+ * Needs Node 22.18 or newer, which reads the TypeScript geometry directly,
+ * sharp, which Next.js installs, and a network connection: Geist comes from
+ * Google Fonts, the same source as the site's own (next/font/google). The
+ * script stops if the font did not load, rather than draw a fallback face.
  */
 
 import { readFile, writeFile } from "node:fs/promises";
@@ -23,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import {
   DOTS,
+  dotRadius,
   MARK_BOX,
   PAGE_LEFT,
   PAGE_RIGHT,
@@ -43,10 +46,7 @@ const root = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const embed = async (path, type) =>
   `data:${type};base64,${(await readFile(root(path))).toString("base64")}`;
 
-const geist = await embed(
-  "node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
-  "font/woff2",
-);
+const GEIST = "https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=block";
 const notebook = await embed("public/mockups/tablet-cuaderno.webp", "image/webp");
 
 /** The logo, with the stroke weight the navigation uses at small sizes. */
@@ -62,7 +62,7 @@ function mark(weight) {
         <path d="${SPARKLE_LEFT}" stroke-width="${STROKE_SPARKLE_LEFT * weight}"/>
         <path d="${SPARKLE_RIGHT}" stroke-width="${STROKE_SPARKLE_RIGHT * weight}"/>
       </g>
-      ${DOTS.map((dot) => `<circle cx="${dot.cx}" cy="${dot.cy}" r="${dot.r * 1.5}" fill="#fff" stroke="none"/>`).join("")}
+      ${DOTS.map((dot) => `<circle cx="${dot.cx}" cy="${dot.cy}" r="${dotRadius(dot, weight)}" fill="#fff" stroke="none"/>`).join("")}
     </svg>`;
 }
 
@@ -77,8 +77,8 @@ const SKY = [
 const html = `<!doctype html>
 <html lang="es">
 <meta charset="utf-8">
+<link rel="stylesheet" href="${GEIST}">
 <style>
-  @font-face { font-family: Geist; src: url("${geist}") format("woff2"); font-weight: 100 900; }
   * { box-sizing: border-box; margin: 0; }
   body {
     position: relative; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden;
@@ -116,8 +116,16 @@ try {
     viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: 2,
   });
-  await page.setContent(html);
-  await page.evaluate(() => document.fonts.ready);
+  await page.setContent(html, { waitUntil: "networkidle" });
+  // fonts.check() also passes when no Geist face exists at all, so look for
+  // a loaded face by name instead.
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].some(
+      (face) => face.family.replaceAll('"', "") === "Geist" && face.status === "loaded",
+    );
+  });
+  if (!loaded) throw new Error(`Geist did not load from ${GEIST}; check the connection.`);
   const drawing = await page.screenshot();
   const file = root("src/app/opengraph-image.png");
   const { size } = await sharp(drawing)

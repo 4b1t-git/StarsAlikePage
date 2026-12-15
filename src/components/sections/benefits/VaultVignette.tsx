@@ -62,11 +62,14 @@ export default function VaultVignette() {
         </div>
       </div>
 
-      {/* Fingerprint seal, centred on the visible part of the front page. */}
+      {/* Fingerprint seal, centred on the visible part of the front page. The
+          outer ring pulses twice when the scene is revealed (data-seal-pulse,
+          globals.css), then rests; still, it stays drawn. */}
       <div className="absolute top-[60%] left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center">
         <span
           aria-hidden="true"
-          className="absolute size-24 animate-seal-pulse rounded-full ring-1 ring-accent/40 md:size-40"
+          data-seal-pulse=""
+          className="absolute size-24 rounded-full ring-1 ring-accent/40 md:size-40"
         />
         <span
           aria-hidden="true"

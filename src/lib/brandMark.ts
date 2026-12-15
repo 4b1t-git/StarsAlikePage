@@ -40,3 +40,13 @@ export const DOTS = [
   { cx: 118.5, cy: 215.5, r: 4.55 },
   { cx: 312.5, cy: 215.5, r: 4.55 },
 ] as const;
+
+/**
+ * Radius of a dot drawn at stroke `weight`. Dots thicken with the strokes up
+ * to 1.6 times, then stop: past that they would read as eyes, not sparks.
+ * Shared by BrandMark, scripts/brand-icons.mjs and scripts/og-image.mjs, so
+ * every logo has the same dots at the same weight.
+ */
+export function dotRadius(dot: (typeof DOTS)[number], weight: number): number {
+  return dot.r * Math.min(weight, 1.6);
+}

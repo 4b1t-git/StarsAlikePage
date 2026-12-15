@@ -66,9 +66,9 @@ export default function PhoneConstellation({ active, starCount }: { active: bool
         <p className="absolute top-[83px] left-[14px] font-pixel text-[12px] leading-[14px] tracking-[0.145em] whitespace-pre text-star">
           {"NODOS  ·  VÍNCULOS"}
         </p>
-        <h2 className="absolute top-[105px] left-[14px] font-serif text-[33px] leading-[40px] font-light tracking-[-0.3px] text-mockup-ink">
+        <p className="absolute top-[105px] left-[14px] font-serif text-[33px] leading-[40px] font-light tracking-[-0.3px] text-mockup-ink">
           Constelación
-        </h2>
+        </p>
         <div className="absolute top-[78px] right-[14px] flex gap-[6.5px]">
           <ToolButton d={GRAPH_ICON.tag} selected />
           <ToolButton d={GRAPH_ICON.workspaces} />

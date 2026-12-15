@@ -1,22 +1,41 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FOOTER_ID } from "@/lib/site";
+
+/**
+ * Where a section counts as "being read", as an IntersectionObserver
+ * rootMargin. The section being read is the first one, in page order, that
+ * crosses it.
+ *
+ * READING_ZONE suits a document of short sections (the privacy policy): the
+ * band between the island's landing line (anchors land at 96px, see
+ * scroll-padding-top) and 40% of the viewport, so a short section still
+ * registers right after a jump to it.
+ *
+ * READING_LINE suits a page of tall sections (the home page): a thin line at
+ * a third of the viewport. A section is marked once its content reaches the
+ * middle of the reader's view, not while the previous section's last empty
+ * padding still lingers under the navigation.
+ */
+const READING_ZONE = "-112px 0px -60% 0px";
+export const READING_LINE = "-33% 0px -66% 0px";
 
 /**
  * useScrollspy: id of the section being read, or null. Shared by the
  * navigation island (SiteHeader) and the policy index (PolicyIndex).
  *
- * The section being read is the first one, in page order, inside the zone
- * between the island's landing line (anchors land at 96px, see
- * scroll-padding-top) and 40% of the viewport, so short sections still
- * register right after a navigation jump. The last sections of a page may be
- * unable to scroll that high: once the footer shows whole, the section named
- * in the address wins if it is on screen, so the link a reader just followed
- * is the one that is marked.
+ * The last sections of a page may be unable to scroll as high as the reading
+ * zone: once the site footer (FOOTER_ID) shows whole, the section named in the
+ * address wins if it is on screen, so the link a reader just followed is the
+ * one that is marked.
  *
- *   const reading = useScrollspy("main section[id]");
+ *   const reading = useScrollspy("main section[id]", READING_LINE);
  */
-export default function useScrollspy(selector: string): string | null {
+export default function useScrollspy(
+  selector: string,
+  rootMargin: string = READING_ZONE,
+): string | null {
   const [reading, setReading] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,7 +64,7 @@ export default function useScrollspy(selector: string): string | null {
         }
         update();
       },
-      { rootMargin: "-112px 0px -60% 0px", threshold: 0 },
+      { rootMargin, threshold: 0 },
     );
     sections.forEach((section) => zone.observe(section));
 
@@ -56,7 +75,7 @@ export default function useScrollspy(selector: string): string | null {
       },
       { threshold: [0, 0.95] },
     );
-    const footer = document.querySelector("body > footer");
+    const footer = document.getElementById(FOOTER_ID);
     if (footer) end.observe(footer);
 
     window.addEventListener("hashchange", update);
@@ -65,7 +84,7 @@ export default function useScrollspy(selector: string): string | null {
       end.disconnect();
       window.removeEventListener("hashchange", update);
     };
-  }, [selector]);
+  }, [selector, rootMargin]);
 
   return reading;
 }

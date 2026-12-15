@@ -1,5 +1,6 @@
 import {
   DOTS,
+  dotRadius,
   MARK_BOX,
   PAGE_LEFT,
   PAGE_RIGHT,
@@ -56,7 +57,7 @@ export function BrandMark({
           key={dot.cx}
           cx={dot.cx}
           cy={dot.cy}
-          r={dot.r * Math.min(weight, 1.6)}
+          r={dotRadius(dot, weight)}
           fill="currentColor"
           stroke="none"
         />

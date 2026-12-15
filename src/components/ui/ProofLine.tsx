@@ -10,10 +10,12 @@ export const PROOF_POINTS = [
 
 /**
  * ProofLine: the reassurance line placed directly under a PlayStoreButton.
- * Each fact carries its own check mark, so the line wraps cleanly on narrow
- * screens instead of leaving stray separators. Use `align="center"` when the
- * button above is centered. `points` swaps in another set of reassurance
- * facts with the same look (Plans uses it under the Premium note).
+ * Each fact carries its own check mark. On phones the facts stack, one per
+ * line with their checks in one column, so the list never breaks into a
+ * ragged one-then-two; from `sm` they sit in a row. Use `align="center"` when
+ * the button above is centered: the stacked list then centers as a block.
+ * `points` swaps in another set of reassurance facts with the same look (Plans
+ * uses it under each plan).
  *
  *   <PlayStoreButton />
  *   <ProofLine className="mt-6" />
@@ -30,8 +32,8 @@ export default function ProofLine({
   return (
     <ul
       className={cx(
-        "flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-secondary",
-        align === "center" && "justify-center",
+        "flex flex-col gap-2 text-sm text-fg-secondary sm:flex-row sm:flex-wrap sm:gap-x-6",
+        align === "center" && "mx-auto w-fit sm:w-auto sm:justify-center",
         className,
       )}
     >

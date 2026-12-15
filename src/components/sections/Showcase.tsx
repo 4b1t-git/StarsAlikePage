@@ -1,5 +1,6 @@
 import Reveal from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
+import TextLink from "@/components/ui/TextLink";
 import ShowcaseStage from "./showcase/ShowcaseStage";
 
 /**
@@ -24,13 +25,7 @@ export default function Showcase() {
           note={
             <p className="showcase-note mt-6 max-w-md text-center text-sm text-balance text-fg-tertiary lg:max-w-none">
               Cosmos, Turquesa, la tipografía Editorial y dos papeles vienen gratis. El resto llega con{" "}
-              <a
-                href="#premium"
-                className="text-fg-secondary underline decoration-line-strong underline-offset-4 transition-colors duration-300 ease-fluid hover:text-fg"
-              >
-                Premium
-              </a>
-              .
+              <TextLink href="#premium">Premium</TextLink>.
             </p>
           }
         />

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { asset } from "@/lib/assets";
-import { SUPPORT_MAILTO } from "@/lib/site";
+import { FOOTER_ID, SUPPORT_MAILTO } from "@/lib/site";
 import { BrandLogo } from "@/components/ui/BrandMark";
 import Container from "@/components/ui/Container";
 import { cx } from "@/components/ui/cx";
@@ -17,7 +17,7 @@ export default function SiteFooter({ current }: { current?: "privacidad" }) {
   const onPrivacy = current === "privacidad";
 
   return (
-    <footer className="pt-16 pb-12">
+    <footer id={FOOTER_ID} className="pt-8 pb-12">
       <Container>
         <div aria-hidden="true" className="h-px w-full bg-line" />
         <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-center md:justify-between">

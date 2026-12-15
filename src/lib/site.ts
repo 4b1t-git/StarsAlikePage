@@ -32,6 +32,10 @@ export const PLAY_STORE_URL =
   process.env.NEXT_PUBLIC_PLAY_STORE_URL ??
   "https://play.google.com/store/apps/details?id=com.starsalike";
 
+/** Id of the site footer (SiteFooter). The scrollspy watches it to tell when a
+ * reader has reached the end of a page. */
+export const FOOTER_ID = "pie";
+
 /** Support inbox, the same address the app shows in Ajustes, Contacto. */
 export const SUPPORT_EMAIL = "starsalike.soporte@gmail.com";
 export const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}`;

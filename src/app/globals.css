@@ -61,7 +61,7 @@
   --animate-hero-rise: hero-rise 1100ms var(--ease-fluid) var(--rise-delay, 0ms) both;
   --animate-hero-rise-slow: hero-rise-slow 1600ms var(--ease-fluid) var(--rise-delay, 0ms)
     both;
-  --animate-star-twinkle: star-twinkle 5s ease-in-out infinite;
+  --animate-star-twinkle: star-twinkle 5s var(--ease-fluid) infinite;
 
   @keyframes hero-rise {
     from {
@@ -204,13 +204,13 @@
    transform and filter animate.
 
    Tokens      shadow-key (Keycap) · shadow-glow (a lit accent mark)
-               animate-seal-pulse (VaultVignette fingerprint ring)
    Hooks       [data-scroll-words] ScrollWords: words muted to 30% until lit
                [data-draw]  a hairline grows from its origin on reveal
                [data-light] a mark switches on after --light-delay on reveal
                [data-press] a Keycap is pressed once on reveal
                [data-slash] the editor scene types `/` and opens its menu
-   The last four follow the nearest <Reveal> ancestor (data-reveal).
+               [data-seal-pulse] the vault's fingerprint ring pulses twice
+   The last five follow the nearest <Reveal> ancestor (data-reveal).
    ========================================================================== */
 
 @theme {
@@ -220,19 +220,19 @@
     0 24px 40px -16px rgb(0 0 0 / 0.95);
   /* Soft accent halo for a mark that is on (fingerprint seal, step nodes). */
   --shadow-glow: 0 0 0 4px rgb(64 224 208 / 0.06), 0 0 32px -4px rgb(64 224 208 / 0.35);
+}
 
-  --animate-seal-pulse: seal-pulse 3200ms var(--ease-fluid) infinite;
-
-  @keyframes seal-pulse {
-    0% {
-      opacity: 0.9;
-      transform: scale(0.8);
-    }
-    70%,
-    100% {
-      opacity: 0;
-      transform: scale(1.15);
-    }
+/* Fingerprint ring sent out from the seal (data-seal-pulse). Outside @theme:
+   no utility uses it. */
+@keyframes seal-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
   }
 }
 
@@ -294,6 +294,12 @@
       animation: key-press 700ms var(--ease-fluid) 1100ms both;
     }
 
+    /* The seal answers the reveal: two rings go out from the fingerprint,
+       then it rests with its inner ring only. Still, the ring stays drawn. */
+    [data-reveal][data-revealed] [data-seal-pulse] {
+      animation: seal-pulse 3200ms var(--ease-fluid) 900ms 2 both;
+    }
+
     :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-slash="hint"] {
       opacity: 1;
     }
@@ -326,7 +332,10 @@
 
 @layer components {
   /* Usage data switch (sections/trust/SettingsScreen.tsx), at rest: off. Before
-     its reveal it is on, the app's default, then it slides off once. */
+     its reveal it is on, the app's default, then it slides off once. The
+     switch sets --thumb-travel (from the off dot to the on disc) and
+     --thumb-grow (the disc's radius over the dot's) from its own geometry, so
+     each thumb can stand in the other's place. */
   [data-switch] {
     transform-box: fill-box;
     transform-origin: center;
@@ -335,7 +344,7 @@
     opacity: 0;
   }
   [data-switch="on-thumb"] {
-    transform: translateX(-20px) scale(0.636);
+    transform: translateX(calc(-1 * var(--thumb-travel))) scale(calc(1 / var(--thumb-grow)));
   }
 
   /* Closing mark (sections/final/ClosingMark.tsx), at rest: finished, its star
@@ -350,32 +359,22 @@
   [data-mark="page-right"] {
     transform-origin: left;
   }
+  /* The star's own light: a soft fill held close to its outline, so it reads
+     as the star lit, never as a halo washing the background. */
   [data-mark="glow"] {
-    opacity: 0.34;
-    filter: blur(26px);
+    opacity: 0.3;
+    filter: blur(10px);
   }
 
-  /* FAQ constellation (ui/BookConstellation.tsx): a star is lit while the
-     question with its number is open. */
+  /* FAQ constellation (ui/BookConstellation.tsx): a star rests unlit. The FAQ
+     writes the rule that lights star n while question n is open
+     (sections/Faq.tsx), from the list itself. */
   [data-star-light] {
     opacity: 0;
     transform: scale(0.6);
     transform-box: fill-box;
     transform-origin: center;
     filter: drop-shadow(0 0 6px rgb(64 224 208 / 0.55));
-  }
-  #preguntas:has(.faq-list > :nth-child(1) > [open]) [data-star="1"] > [data-star-light],
-  #preguntas:has(.faq-list > :nth-child(2) > [open]) [data-star="2"] > [data-star-light],
-  #preguntas:has(.faq-list > :nth-child(3) > [open]) [data-star="3"] > [data-star-light],
-  #preguntas:has(.faq-list > :nth-child(4) > [open]) [data-star="4"] > [data-star-light],
-  #preguntas:has(.faq-list > :nth-child(5) > [open]) [data-star="5"] > [data-star-light],
-  #preguntas:has(.faq-list > :nth-child(6) > [open]) [data-star="6"] > [data-star-light],
-  #preguntas:has(.faq-list > :nth-child(7) > [open]) [data-star="7"] > [data-star-light],
-  #preguntas:has(.faq-list > :nth-child(8) > [open]) [data-star="8"] > [data-star-light],
-  #preguntas:has(.faq-list > :nth-child(9) > [open]) [data-star="9"] > [data-star-light],
-  #preguntas:has(.faq-list > :nth-child(10) > [open]) [data-star="10"] > [data-star-light] {
-    opacity: 1;
-    transform: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -394,7 +393,7 @@
       opacity: 0;
     }
     :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-switch="off-thumb"] {
-      transform: translateX(20px) scale(1.571);
+      transform: translateX(var(--thumb-travel)) scale(var(--thumb-grow));
     }
     [data-reveal][data-revealed] [data-switch] {
       transition: opacity 700ms var(--ease-fluid) 1600ms, transform 700ms var(--ease-fluid) 1600ms;
@@ -468,22 +467,17 @@
   /* `font-pixel`: the app's stamp face (VT323), set per render below. */
   --font-pixel: var(--font-vt323), monospace;
   --color-star: #40e0d0;
-  --color-star-dim: #40e0d0cc;
   --color-star-soft: #40e0d055;
   --color-star-ghost: #40e0d015;
 }
 
 @theme inline {
   --color-cosmos-void: var(--surface-void);
-  --color-cosmos-deep: var(--surface-deep);
   --color-cosmos-dust: var(--surface-dust);
-  --color-cosmos-smoke: var(--surface-smoke);
-  --color-cosmos-fog: var(--surface-fog);
   --color-mockup-ink: var(--surface-ink);
   --color-mockup-ink-soft: var(--surface-ink-soft);
   --color-mockup-ink-ghost: var(--surface-ink-ghost);
   --color-mockup-hairline: var(--surface-hairline);
-  --color-mockup-panel: var(--surface-panel);
   /* The phone's bottom bar (avatar and section pill), over the screen. */
   --color-mockup-nav: var(--surface-nav);
   /* A raised panel on the ground: Inicio's Modo enfoque card. */
@@ -493,34 +487,22 @@
 
   --color-paper-bright: var(--surface-paper-bright);
   --color-paper-soft: var(--surface-paper-soft);
-  --color-paper-edge: #d4ccb0;
   --color-paper-rule: #b8ae8f;
   --color-paper-ink: #26241c;
   --color-paper-ink-soft: #4a4738;
 
-  --color-tag-love: #d68f94;
   --color-tag-dream: #9d8fc2;
-  --color-tag-work: #7ba890;
-  --color-tag-idea: #d6b57a;
-  --color-tag-place: #8fb2c2;
-  --color-tag-night: #6c7aa6;
-  --color-tag-diary: #c2a68f;
 }
 
 :root {
-  --color-star-dim: color-mix(in srgb, var(--color-star) 80%, transparent);
   --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
   --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
   --surface-void: #050505;
-  --surface-deep: #0a0a0a;
   --surface-dust: #141414;
-  --surface-smoke: #1c1c1c;
-  --surface-fog: #2a2a2a;
   --surface-ink: #ffffff;
   --surface-ink-soft: rgba(255, 255, 255, 0.7);
   --surface-ink-ghost: rgba(255, 255, 255, 0.4);
   --surface-hairline: rgba(255, 255, 255, 0.1);
-  --surface-panel: rgba(255, 255, 255, 0.05);
   --surface-nav: rgb(20 20 31 / 0.94);
   --surface-raised: #17151c;
   --surface-paper-bright: #f1ecd9;
@@ -537,7 +519,6 @@
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   /* Re-derived here so a --color-star set on any ancestor recolors the render. */
-  --color-star-dim: color-mix(in srgb, var(--color-star) 80%, transparent);
   --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
   --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
   font-family: var(--font-sans);
@@ -556,15 +537,11 @@
    resets (SurfaceTheme.kt, Cosmos). Same values as the :root defaults. */
 .mockup-cosmos {
   --surface-void: #050505;
-  --surface-deep: #0a0a0a;
   --surface-dust: #141414;
-  --surface-smoke: #1c1c1c;
-  --surface-fog: #2a2a2a;
   --surface-ink: #ffffff;
   --surface-ink-soft: rgba(255, 255, 255, 0.7);
   --surface-ink-ghost: rgba(255, 255, 255, 0.4);
   --surface-hairline: rgba(255, 255, 255, 0.1);
-  --surface-panel: rgba(255, 255, 255, 0.05);
   --surface-nav: rgb(20 20 31 / 0.94);
   --surface-raised: #17151c;
   --surface-paper-bright: #f1ecd9;
@@ -575,15 +552,11 @@
 /* Crema surface theme for device renders (SurfaceTheme.kt, Cream). */
 .mockup-cream {
   --surface-void: #f0ead6;
-  --surface-deep: #eae3cd;
   --surface-dust: #e7dec8;
-  --surface-smoke: #f6f1e3;
-  --surface-fog: #fbf7ee;
   --surface-ink: #211e16;
   --surface-ink-soft: #5a5443;
   --surface-ink-ghost: #8a8472;
   --surface-hairline: rgba(33, 30, 22, 0.13);
-  --surface-panel: rgba(33, 30, 22, 0.05);
   --surface-nav: rgb(251 247 238 / 0.94);
   --surface-raised: #f7f2e4;
   --surface-paper-bright: #f9f2df;
@@ -595,7 +568,6 @@
    element, so a nested render can carry a different accent than its parent
    (the outgoing layer of a showcase cross fade). */
 .accent-scope {
-  --color-star-dim: color-mix(in srgb, var(--color-star) 80%, transparent);
   --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
   --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
 }

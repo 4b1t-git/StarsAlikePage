@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import {
   DOTS,
+  dotRadius,
   MARK_BOX,
   PAGE_LEFT,
   PAGE_RIGHT,
@@ -60,7 +61,7 @@ function starIcon(stroke) {
 function fullMarkIcon(weight) {
   const pages = [...PAGE_LEFT, ...PAGE_RIGHT].map((d) => `<path d="${d}"/>`).join("");
   const dots = DOTS.map(
-    (dot) => `<circle cx="${dot.cx}" cy="${dot.cy}" r="${dot.r * weight}" fill="${INK}"/>`,
+    (dot) => `<circle cx="${dot.cx}" cy="${dot.cy}" r="${dotRadius(dot, weight)}" fill="${INK}"/>`,
   ).join("");
   const mark = [
     `<g fill="none" stroke="${INK}" stroke-width="${STROKE * weight}" stroke-linecap="round" stroke-linejoin="round">${pages}</g>`,

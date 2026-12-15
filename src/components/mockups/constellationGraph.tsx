@@ -137,7 +137,7 @@ export function buildGraph(positions: GraphPositions, camera: GraphCamera): Grap
 }
 
 /** The four point star the app draws for a node, as SVG path data. */
-export function sparkle(x: number, y: number, tip: number): string {
+function sparkle(x: number, y: number, tip: number): string {
   const p = tip * PINCH;
   const r = (value: number) => Math.round(value * 100) / 100;
   return (

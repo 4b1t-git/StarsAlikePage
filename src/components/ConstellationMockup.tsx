@@ -112,9 +112,9 @@ export default function ConstellationMockup({
           <p className="font-pixel text-[12px] leading-[14px] tracking-[3px] whitespace-pre text-star">
             {"NODOS  ·  VÍNCULOS"}
           </p>
-          <h1 className="mt-[14px] font-serif text-[38px] leading-[44px] font-light tracking-[-0.4px] text-mockup-ink">
+          <p className="mt-[14px] font-serif text-[38px] leading-[44px] font-light tracking-[-0.4px] text-mockup-ink">
             Tu <span className="text-star italic">constelación</span>
-          </h1>
+          </p>
           <p className="mt-[6px] font-serif text-[14px] leading-[20px] text-mockup-ink/70 italic">
             Así se ve una mente conectada.
           </p>

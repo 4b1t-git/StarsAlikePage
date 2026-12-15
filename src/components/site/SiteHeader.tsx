@@ -5,7 +5,7 @@ import { asset } from "@/lib/assets";
 import { BrandLogo } from "@/components/ui/BrandMark";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
 import { cx } from "@/components/ui/cx";
-import useScrollspy from "./useScrollspy";
+import useScrollspy, { READING_LINE } from "./useScrollspy";
 
 /**
  * SiteHeader: skip link plus the floating glass navigation island (S4).
@@ -20,7 +20,7 @@ import useScrollspy from "./useScrollspy";
  * it tracks: every `main section[id]`; only the ids in NAV_LINKS highlight.
  */
 
-export const NAV_LINKS = [
+const NAV_LINKS = [
   { id: "funciones", label: "Funciones" },
   { id: "como-funciona", label: "Cómo funciona" },
   { id: "premium", label: "Premium" },
@@ -51,7 +51,7 @@ function useScrolled(sentinel: RefObject<HTMLDivElement | null>) {
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const active = useScrollspy("main section[id]");
+  const active = useScrollspy("main section[id]", READING_LINE);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const scrolled = useScrolled(sentinelRef);
   const islandRef = useRef<HTMLElement>(null);
@@ -229,26 +229,38 @@ export default function SiteHeader() {
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
+        {/* The current section wears the island's own pill, so the menu and
+            the desktop links mark it the same way. */}
         <nav aria-label="Menú" className="mt-8">
-          <ul className="flex flex-col gap-2">
-            {NAV_LINKS.map((link, index) => (
-              <li key={link.id}>
-                <a
-                  href={asset(`/#${link.id}`)}
-                  onClick={close}
-                  aria-current={active === link.id ? "true" : undefined}
-                  className={cx(
-                    "block py-2 text-3xl font-semibold tracking-tight",
-                    "transition-[translate,opacity,color] duration-700 ease-fluid",
-                    open ? OVERLAY_DELAYS[index] : "delay-0",
-                    active === link.id ? "text-fg" : "text-fg-secondary hover:text-fg",
-                    open ? "translate-y-0 opacity-100" : "translate-y-12 opacity-0",
-                  )}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+          <ul className="flex flex-col items-start gap-2">
+            {NAV_LINKS.map((link, index) => {
+              const current = active === link.id;
+              return (
+                <li key={link.id}>
+                  <a
+                    href={asset(`/#${link.id}`)}
+                    onClick={close}
+                    aria-current={current ? "true" : undefined}
+                    className={cx(
+                      "relative -mx-4 block rounded-full px-4 py-2 text-3xl font-semibold tracking-tight",
+                      "transition-[translate,opacity,color] duration-700 ease-fluid",
+                      open ? OVERLAY_DELAYS[index] : "delay-0",
+                      current ? "text-fg" : "text-fg-secondary hover:text-fg",
+                      open ? "translate-y-0 opacity-100" : "translate-y-12 opacity-0",
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cx(
+                        "absolute inset-0 rounded-full bg-white/8 transition-opacity duration-700 ease-fluid",
+                        current ? "opacity-100" : "opacity-0",
+                      )}
+                    />
+                    <span className="relative">{link.label}</span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 

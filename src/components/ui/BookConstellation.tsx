@@ -10,9 +10,10 @@ import { cx } from "./cx";
  *   <BookConstellation missing={4} />   // one star is gone (404 page)
  *
  * Every star carries `data-star="1"` to `"10"` and a `data-star-light` layer
- * that rests unlit, over a dim white star. The FAQ switches each one on while
- * its question is open (globals.css, section 1c). With `missing`, the other
- * stars shine in full white, so the empty place is what stands out.
+ * that rests unlit (globals.css, section 1c), over a dim white star. The FAQ
+ * switches each one on while its question is open (sections/Faq.tsx). With
+ * `missing`, the other stars shine in full white, so the empty place is what
+ * stands out.
  */
 const STARS = [
   { x: 166, y: 62, r: 22 },
@@ -26,6 +27,9 @@ const STARS = [
   { x: 208, y: 150, r: 7 },
   { x: 252, y: 44, r: 8 },
 ] as const;
+
+/** How many stars the constellation has, numbered 1 to this. */
+export const CONSTELLATION_STARS = STARS.length;
 
 /** Pairs of star numbers: the book's outline, its spine, and the rise. */
 const LINES = [

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { fourPointStar } from "@/lib/star";
 
 /*
@@ -182,13 +182,32 @@ function Row({
 
 /** SettingsSwitch.kt: 48 by 28dp. Off is an outline holding a small dot; on
  *  fills with the accent and the dot grows into a disc carrying a star. */
+const SWITCH = { width: 48, height: 28, offX: 14, onX: 34, offR: 7, onR: 11 } as const;
+
+/** What the slide animation needs (globals.css, `data-switch`): how far a
+ *  thumb travels between the two ends, and how much the disc outgrows the dot. */
+const SWITCH_MOTION = {
+  "--thumb-travel": `${SWITCH.onX - SWITCH.offX}px`,
+  "--thumb-grow": SWITCH.onR / SWITCH.offR,
+} as CSSProperties;
+
 function UsageSwitch({ y }: { y: number }) {
+  const middle = SWITCH.height / 2;
   return (
-    <g transform={`translate(${CARD_END - 14 - 48} ${y - 14})`}>
-      <rect data-switch="on-track" width={48} height={28} rx={14} fill="#40E0D0" />
+    <g
+      transform={`translate(${CARD_END - 14 - SWITCH.width} ${y - middle})`}
+      style={SWITCH_MOTION}
+    >
+      <rect
+        data-switch="on-track"
+        width={SWITCH.width}
+        height={SWITCH.height}
+        rx={middle}
+        fill="#40E0D0"
+      />
       <g data-switch="on-thumb">
-        <circle cx={34} cy={14} r={11} fill="#050505" />
-        <path d={fourPointStar(34, 14, 5, 0.18)} fill="#40E0D0" />
+        <circle cx={SWITCH.onX} cy={middle} r={SWITCH.onR} fill="#050505" />
+        <path d={fourPointStar(SWITCH.onX, middle, 5, 0.18)} fill="#40E0D0" />
       </g>
       <rect
         data-switch="off-track"
@@ -202,7 +221,14 @@ function UsageSwitch({ y }: { y: number }) {
         strokeOpacity={0.32}
         strokeWidth={1.5}
       />
-      <circle data-switch="off-thumb" cx={14} cy={14} r={7} fill={INK} fillOpacity={0.55} />
+      <circle
+        data-switch="off-thumb"
+        cx={SWITCH.offX}
+        cy={middle}
+        r={SWITCH.offR}
+        fill={INK}
+        fillOpacity={0.55}
+      />
     </g>
   );
 }

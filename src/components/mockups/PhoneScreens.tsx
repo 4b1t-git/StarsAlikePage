@@ -97,9 +97,9 @@ export function PhoneNotebook({ active }: { active: boolean }) {
       <PhotoButton className="top-[66px] left-[12px]">
         <AppIcon d={ICON.back} size={22} />
       </PhotoButton>
-      <h2 className="absolute top-[168px] left-[21px] font-serif text-[30px] leading-[38px] text-white">
+      <p className="absolute top-[168px] left-[21px] font-serif text-[30px] leading-[38px] text-white">
         {notebook.title}
-      </h2>
+      </p>
       <NotebookStamp count={notebook.pages.length} className="absolute top-[220px] left-[18px]" />
 
       <div className="absolute inset-x-0 top-[250px] bottom-0 rounded-t-[16px] bg-cosmos-void">

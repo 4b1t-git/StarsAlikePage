@@ -160,15 +160,17 @@ export function DateStamp({ className }: { className?: string }) {
   );
 }
 
-/** "Buenos días, Alex" in light Fraunces, the name in the accent's italic. */
+/** "Buenos días, Alex" in light Fraunces, the name in the accent's italic.
+ *  A paragraph, not a heading: the page has one h1 and a render's titles
+ *  are part of a picture. */
 export function Greeting({ className }: { className?: string }) {
   return (
-    <h1 className={cx("font-serif font-light tracking-[-0.01em] text-mockup-ink", className)}>
+    <p className={cx("font-serif font-light tracking-[-0.01em] text-mockup-ink", className)}>
       {DEMO_HOME.greeting.split(" ")[0]}{" "}
       <span className="text-star italic">
         {DEMO_HOME.greeting.split(" ").slice(1).join(" ")}, {DEMO_ACCOUNT.name}
       </span>
-    </h1>
+    </p>
   );
 }
 
@@ -201,7 +203,7 @@ export function Figure({ value, label, gap }: { value: number; label: string; ga
 }
 
 /** The paragraphs of a page, links in the accent and underlined. */
-export function PageText({ page, className, gap = 0 }: { page: DemoPage; className?: string; gap?: number }) {
+function PageText({ page, className, gap = 0 }: { page: DemoPage; className?: string; gap?: number }) {
   return (
     <div className={className}>
       {page.paragraphs.map((runs, index) => (

@@ -126,9 +126,9 @@ export function TabletNotebook({ active }: { active: boolean }) {
         <PhotoButton className="top-[15px] left-[286px]">
           <HubIcon size={20} />
         </PhotoButton>
-        <h2 className="absolute top-[455px] left-[23px] font-serif text-[29px] leading-[38px] whitespace-nowrap text-white">
+        <p className="absolute top-[455px] left-[23px] font-serif text-[29px] leading-[38px] whitespace-nowrap text-white">
           {title} <span className="text-star italic">{accent}</span>
-        </h2>
+        </p>
         <NotebookStamp count={notebook.pages.length} className="absolute top-[505px] left-[20px]" />
       </div>
 

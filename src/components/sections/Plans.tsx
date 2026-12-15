@@ -9,7 +9,8 @@ import { cx } from "@/components/ui/cx";
 /**
  * Plans (S6 item 6): Gratis and Premium side by side, as an honest
  * comparison whose message is that writing is free. Two columns of equal
- * height; Premium stands out through color and weight only. From `lg` the
+ * height across the page grid; Premium stands out through color and weight
+ * only. From `lg` the
  * columns share four grid rows (subgrid), so both lists start at the same
  * height and the footers (the Play button and the plan note, then the two
  * reassurance lines) sit on the same lines. No prices anywhere: Google Play
@@ -114,13 +115,23 @@ function Plan({
 export default function Plans() {
   return (
     <Section id="premium" labelledBy="premium-titulo">
+      {/* One sentence per line: the promise, then what Premium adds. "lo
+          hace" is held together, so a narrow screen breaks after the verb
+          instead of stranding "lo". */}
       <SectionHeader
         titleId="premium-titulo"
         eyebrow="Planes"
-        title="Escribir es gratis. Premium lo hace más tuyo."
+        title={
+          <>
+            <span className="block">Escribir es gratis.</span>{" "}
+            <span className="block">Premium lo{" "}hace más tuyo.</span>
+          </>
+        }
       />
 
-      <Reveal className="mx-auto mt-16 grid max-w-5xl gap-6 md:mt-20 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto_auto] lg:gap-x-8 lg:gap-y-0">
+      {/* The cards share the page grid, so their edges line up with the
+          heading above and every other section. */}
+      <Reveal className="mt-16 grid gap-6 md:mt-20 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto_auto] lg:gap-x-8 lg:gap-y-0">
         <Plan
           name="Gratis"
           icon={<Feather className="size-5" />}

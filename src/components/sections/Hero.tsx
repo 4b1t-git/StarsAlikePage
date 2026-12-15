@@ -1,10 +1,10 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { asset } from "@/lib/assets";
 import Container from "@/components/ui/Container";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
 import ProofLine from "@/components/ui/ProofLine";
+import Starfield from "@/components/ui/Starfield";
 import { PhoneFrame, TabletFrame } from "@/components/ui/DeviceFrame";
 
 /*
@@ -33,7 +33,14 @@ export default function Hero() {
       aria-labelledby="inicio-titulo"
       className="relative overflow-x-clip pt-24 pb-20 md:pb-24"
     >
-      <HeroStarfield />
+      {/* A sparse sky behind the copy: imagery, not a backdrop. It gathers
+          near the top and is gone before the devices. */}
+      <Starfield
+        seed={20260214}
+        count={72}
+        gather="top"
+        className="absolute inset-x-0 top-0 h-[min(100%,56rem)]"
+      />
 
       <Container className="relative">
         <div className="relative z-10 mt-8 max-w-hero md:mt-16 lg:mt-20">
@@ -62,7 +69,7 @@ export default function Hero() {
           <ProofLine className="mt-6 animate-hero-rise [--rise-delay:320ms]" />
         </div>
 
-        <div className="pointer-events-none relative mt-14 pb-[46%] select-none md:mt-20 md:pb-[21%] lg:static lg:mt-14 lg:pb-0">
+        <div className="pointer-events-none relative mt-12 pb-[46%] select-none md:mt-20 md:pb-[21%] lg:static lg:mt-12 lg:pb-0">
           <TabletFrame
             aspect="1920 / 1200"
             className="w-[128%] max-w-none animate-hero-rise-slow [--rise-delay:240ms] md:w-[86%] lg:w-[84%]"
@@ -97,62 +104,5 @@ export default function Hero() {
         </div>
       </Container>
     </section>
-  );
-}
-
-/* A sparse, static starfield behind the hero copy: imagery, not a backdrop.
-   Deterministic so server and client markup match; a few stars twinkle. */
-type Star = { x: number; y: number; r: number; o: number; twinkle: number | null };
-
-function seeded(seed: number) {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const STARS: Star[] = (() => {
-  const random = seeded(20260214);
-  return Array.from({ length: 72 }, (_, index) => {
-    const bright = random() > 0.86;
-    return {
-      x: Math.round(random() * 10000) / 100,
-      y: Math.round(Math.pow(random(), 1.35) * 7000) / 100,
-      r: bright ? 1.1 : 0.5 + Math.round(random() * 40) / 100,
-      o: bright ? 0.7 : 0.18 + Math.round(random() * 30) / 100,
-      twinkle: index % 6 === 0 ? Math.round(random() * 5000) : null,
-    };
-  });
-})();
-
-function HeroStarfield() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[min(100%,56rem)] w-full text-fg"
-    >
-      {STARS.map((star, index) => (
-        <circle
-          key={index}
-          cx={`${star.x}%`}
-          cy={`${star.y}%`}
-          r={star.r}
-          fill="currentColor"
-          opacity={star.o}
-          className={star.twinkle === null ? undefined : "animate-star-twinkle"}
-          style={
-            star.twinkle === null
-              ? undefined
-              : ({
-                  "--star-opacity": star.o,
-                  animationDelay: `${star.twinkle}ms`,
-                } as CSSProperties)
-          }
-        />
-      ))}
-    </svg>
   );
 }
