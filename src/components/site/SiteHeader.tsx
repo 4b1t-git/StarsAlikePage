@@ -5,6 +5,7 @@ import { asset } from "@/lib/assets";
 import { BrandLogo } from "@/components/ui/BrandMark";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
 import { cx } from "@/components/ui/cx";
+import useScrollspy from "./useScrollspy";
 
 /**
  * SiteHeader: skip link plus the floating glass navigation island (S4).
@@ -26,50 +27,10 @@ export const NAV_LINKS = [
   { id: "preguntas", label: "Preguntas" },
 ] as const;
 
-type NavId = (typeof NAV_LINKS)[number]["id"];
-
-const NAV_IDS = new Set<string>(NAV_LINKS.map((link) => link.id));
 const MOBILE_MENU_ID = "menu-movil";
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 /** Staggered entrance for the overlay items (skill B7: delay-100, 150, 200…). */
 const OVERLAY_DELAYS = ["delay-100", "delay-150", "delay-200", "delay-250", "delay-300"];
-
-/**
- * Tracks the section being read: the first one (in page order) inside the zone
- * between the island's landing line (anchors land at 96px, see
- * scroll-padding-top) and 40% of the viewport. Short sections still register
- * right after a navigation jump.
- */
-function useScrollspy(): NavId | null {
-  const [active, setActive] = useState<NavId | null>(null);
-
-  useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>("main section[id]"),
-    );
-    if (sections.length === 0) return;
-
-    const crossing = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) crossing.add(entry.target.id);
-          else crossing.delete(entry.target.id);
-        }
-        const current = sections.find((section) => crossing.has(section.id));
-        setActive(
-          current && NAV_IDS.has(current.id) ? (current.id as NavId) : null,
-        );
-      },
-      { rootMargin: "-112px 0px -60% 0px", threshold: 0 },
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  return active;
-}
 
 /** True once the page has scrolled past its first 32px. */
 function useScrolled(sentinel: RefObject<HTMLDivElement | null>) {
@@ -90,7 +51,7 @@ function useScrolled(sentinel: RefObject<HTMLDivElement | null>) {
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const active = useScrollspy();
+  const active = useScrollspy("main section[id]");
   const sentinelRef = useRef<HTMLDivElement>(null);
   const scrolled = useScrolled(sentinelRef);
   const islandRef = useRef<HTMLElement>(null);

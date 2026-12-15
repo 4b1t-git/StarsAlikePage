@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { asset } from "@/lib/assets";
+import { SUPPORT_MAILTO } from "@/lib/site";
 import { BrandLogo } from "@/components/ui/BrandMark";
 import Container from "@/components/ui/Container";
-
-const SUPPORT_EMAIL = "starsalike.soporte@gmail.com";
+import { cx } from "@/components/ui/cx";
 
 /**
  * SiteFooter (S6 item 10): brand, the legally required privacy link, support
  * by email and the copyright. Deliberately not a link farm, and no terms link
- * because no terms document exists.
+ * because no terms document exists. Pass `current="privacidad"` on the policy
+ * page so its own link reads as the current one.
  */
-export default function SiteFooter() {
+export default function SiteFooter({ current }: { current?: "privacidad" }) {
   const linkClass =
-    "rounded-full py-2 text-sm font-medium text-fg-secondary transition-colors duration-300 ease-fluid hover:text-fg";
+    "rounded-full py-2 text-sm font-medium transition-colors duration-300 ease-fluid hover:text-fg";
+  const onPrivacy = current === "privacidad";
 
   return (
     <footer className="pt-16 pb-12">
@@ -31,12 +33,16 @@ export default function SiteFooter() {
             <nav aria-label="Legal y contacto">
               <ul className="flex items-center gap-6">
                 <li>
-                  <Link href="/privacidad" className={linkClass}>
+                  <Link
+                    href="/privacidad"
+                    aria-current={onPrivacy ? "page" : undefined}
+                    className={cx(linkClass, onPrivacy ? "text-fg" : "text-fg-secondary")}
+                  >
                     Privacidad
                   </Link>
                 </li>
                 <li>
-                  <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
+                  <a href={SUPPORT_MAILTO} className={cx(linkClass, "text-fg-secondary")}>
                     Soporte
                   </a>
                 </li>

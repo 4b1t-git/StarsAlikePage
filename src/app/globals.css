@@ -290,6 +290,137 @@
 }
 
 /* ==========================================================================
+   1c. CLOSING SECTIONS (trust, FAQ, final call to action)
+   Additive, same contract as 1b: hidden or muted states only apply once the
+   reveal runtime has booted and motion is allowed, and only transform, opacity
+   and filter animate. The one exception is S4's own: a disclosure panel
+   transitions its block size, because opening it is a layout change by definition.
+   ========================================================================== */
+
+@layer components {
+  /* Usage data switch (sections/trust/SettingsScreen.tsx), at rest: off. Before
+     its reveal it is on, the app's default, then it slides off once. */
+  [data-switch] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-switch^="on-"] {
+    opacity: 0;
+  }
+  [data-switch="on-thumb"] {
+    transform: translateX(-20px) scale(0.636);
+  }
+
+  /* Closing mark (sections/final/ClosingMark.tsx), at rest: finished, its star
+     still holding a little of the accent. */
+  [data-mark] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-mark="page-left"] {
+    transform-origin: right;
+  }
+  [data-mark="page-right"] {
+    transform-origin: left;
+  }
+  [data-mark="glow"] {
+    opacity: 0.34;
+    filter: blur(26px);
+  }
+
+  /* FAQ constellation (ui/BookConstellation.tsx): a star is lit while the
+     question with its number is open. */
+  [data-star-light] {
+    opacity: 0;
+    transform: scale(0.6);
+    transform-box: fill-box;
+    transform-origin: center;
+    filter: drop-shadow(0 0 6px rgb(64 224 208 / 0.55));
+  }
+  #preguntas:has(.faq-list > :nth-child(1) > [open]) [data-star="1"] > [data-star-light],
+  #preguntas:has(.faq-list > :nth-child(2) > [open]) [data-star="2"] > [data-star-light],
+  #preguntas:has(.faq-list > :nth-child(3) > [open]) [data-star="3"] > [data-star-light],
+  #preguntas:has(.faq-list > :nth-child(4) > [open]) [data-star="4"] > [data-star-light],
+  #preguntas:has(.faq-list > :nth-child(5) > [open]) [data-star="5"] > [data-star-light],
+  #preguntas:has(.faq-list > :nth-child(6) > [open]) [data-star="6"] > [data-star-light],
+  #preguntas:has(.faq-list > :nth-child(7) > [open]) [data-star="7"] > [data-star-light],
+  #preguntas:has(.faq-list > :nth-child(8) > [open]) [data-star="8"] > [data-star-light],
+  #preguntas:has(.faq-list > :nth-child(9) > [open]) [data-star="9"] > [data-star-light],
+  #preguntas:has(.faq-list > :nth-child(10) > [open]) [data-star="10"] > [data-star-light] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-horizon] {
+      transform: scaleX(0);
+    }
+    [data-reveal][data-revealed] [data-horizon] {
+      transition: transform 1800ms var(--ease-fluid);
+    }
+
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-switch^="on-"] {
+      opacity: 1;
+      transform: none;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-switch^="off-"] {
+      opacity: 0;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-switch="off-thumb"] {
+      transform: translateX(20px) scale(1.571);
+    }
+    [data-reveal][data-revealed] [data-switch] {
+      transition: opacity 700ms var(--ease-fluid) 1600ms, transform 700ms var(--ease-fluid) 1600ms;
+    }
+
+    /* Pages open from the spine, the star rises, the lights come on. */
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-mark] {
+      opacity: 0;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-mark^="page-"] {
+      transform: scaleX(0);
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-mark="star"] {
+      transform: translateY(40%) scale(0.7);
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-mark="light"] {
+      transform: scale(0.4);
+    }
+    [data-reveal][data-revealed] [data-mark] {
+      transition: opacity 1000ms var(--ease-fluid), transform 1800ms var(--ease-fluid);
+      transition-delay: var(--light-delay, 0ms);
+    }
+
+    [data-star-light] {
+      transition: opacity 700ms var(--ease-fluid), transform 700ms var(--ease-fluid);
+    }
+
+    /* Disclosure panel (ui/Disclosure.tsx): grows from nothing to its own
+       height. Browsers without ::details-content open and close it natively,
+       with no animation. */
+    @supports selector(::details-content) {
+      .disclosure::details-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 700ms var(--ease-fluid),
+          opacity 700ms var(--ease-fluid),
+          content-visibility 700ms allow-discrete;
+      }
+      .disclosure[open]::details-content {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .disclosure > :not(summary) {
+        min-height: 0;
+        overflow: clip;
+      }
+    }
+  }
+}
+
+/* ==========================================================================
    2. DEVICE RENDERS ONLY (app depiction)
    Everything below exists for the app-faithful mockups (HomeMockup, AppMockup,
    ConstellationMockup, PhoneShowcase, NavRail, MockupStarfield) and the
@@ -485,23 +616,6 @@
   animation: showcase-fade-out 700ms var(--ease-fluid) both;
 }
 
-/* Section labels and editorial type (legacy PullQuote and ReleaseSections). */
-.eyebrow {
-  font-family: var(--font-pixel);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  font-size: 0.875rem;
-  color: var(--color-star);
-}
-
-.editorial-italic {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 300;
-  font-optical-sizing: auto;
-  font-variation-settings: "opsz" 144;
-}
-
 /* Cozy line shimmer (HomeMockup, AppMockup, PhoneShowcase). At rest it shows
    the current accent at half strength, as the app's cozy lines do;
    --cozy-shimmer-progress can sweep the highlight across it. */
@@ -588,10 +702,4 @@
     5px 5px,
     100% 100%;
   color: var(--color-paper-ink);
-}
-
-/* Skip layout and paint for heavy renders far below the viewport. */
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 1200px;
 }
