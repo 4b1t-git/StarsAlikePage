@@ -15,14 +15,16 @@ import { EditorTablet } from "@/components/EditorMockup";
  * cloud already checked.
  *
  * The tablet is a small one, 960 × 600 dp, so its writing stays readable. On
- * phones it is 840 dp wide (the narrowest that keeps the sidebar), scaled up
- * and cut by the screen edges: the phone hides the rail and the sidebar, and
- * the paper with its title shows beside it.
+ * phones it is 840 dp wide (the narrowest that keeps the sidebar) and scaled up
+ * until only its paper is in view, from the screen's left edge to the right
+ * one: the rail and the sidebar stay off screen, so nothing is cut mid word.
  *
  * Geometry (percent of the scene). From `md`, 16:10: tablet 82% wide on the
  * right edge, phone 26% wide on the left over the rail, standing on the
  * bottom edge. Below `md` the scene bleeds to both screen edges and clips
- * there: tablet 133% wide from -24%, so its paper clears the phone (30%).
+ * there: tablet 170% wide from -67%, which puts the paper's left edge on the
+ * screen's; the phone (30%) stands on the right, over the empty half of the
+ * reference cards.
  *
  * The saved mark sits where the two devices meet, over no writing.
  */
@@ -31,11 +33,11 @@ const PHONE_SRC = asset("/mockups/phone-editor.webp");
 
 export default function DevicesScene() {
   return (
-    <div className="relative -mx-4 aspect-[390/396] overflow-hidden md:mx-0 md:aspect-16/10 md:overflow-visible">
+    <div className="relative -mx-4 aspect-[390/500] overflow-hidden md:mx-0 md:aspect-16/10 md:overflow-visible">
       <div
         role="img"
         aria-label="La página Lo que aprendí caminando abierta en una tablet, con el panel de la página, las referencias y la nube con su marca de guardado."
-        className="absolute top-0 -left-[24%] w-[133%] md:left-auto md:right-0 md:w-[82%]"
+        className="absolute top-0 -left-[67%] w-[170%] md:left-auto md:right-0 md:w-[82%]"
       >
         <TabletFrame
           aspect="var(--tablet-screen)"
@@ -51,7 +53,7 @@ export default function DevicesScene() {
       <PhoneFrame
         aspect="1080 / 2424"
         depth="front"
-        className="absolute bottom-0 left-4 z-10 w-[30%] md:left-0 md:w-[26%]"
+        className="absolute right-4 bottom-0 z-10 w-[30%] md:right-auto md:left-0 md:w-[26%]"
       >
         <Image
           src={PHONE_SRC}
@@ -65,7 +67,7 @@ export default function DevicesScene() {
 
       {/* Lights up after the devices land (data-light rides the row's reveal;
           a Reveal of its own would never fire inside the clipped scene). */}
-      <div className="absolute top-[87%] left-[33%] z-20 md:top-[78%] md:left-[27%]">
+      <div className="absolute top-[86%] left-[54%] z-20 md:top-[78%] md:left-[27%]">
         <span
           data-light=""
           style={{ "--light-delay": "480ms" } as CSSProperties}

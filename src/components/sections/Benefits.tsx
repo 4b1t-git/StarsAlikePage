@@ -83,14 +83,21 @@ export default function Benefits() {
         </BenefitRow>
       </div>
 
-      {/* Closing row: a hairline spec grid. The 1px gaps over a line colored
-          backdrop draw the dividers; the ring closes the outer edge. */}
-      <Reveal className="mt-24">
-        <h3 className="text-xl font-semibold tracking-tight text-fg">También incluye</h3>
-        <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line md:grid-cols-4">
+      {/* Closing row: names only, on the same column lines as the rows above
+          (four columns of label, eight of content). */}
+      <Reveal className="mt-24 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-x-12 xl:gap-x-16">
+        <h3 className="text-xl font-semibold tracking-tight text-fg lg:col-span-4">
+          También incluye
+        </h3>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
           {ALSO_INCLUDED.map(({ label, Icon }) => (
-            <li key={label} className="flex flex-col gap-6 bg-canvas p-6 md:p-8">
-              <Icon aria-hidden="true" className="size-5 text-fg-secondary" />
+            <li
+              key={label}
+              className="flex items-center gap-4 rounded-2xl bg-surface-1 p-4 ring-1 ring-white/10 inset-shadow-glass"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-accent">
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
               <span className="text-base font-medium text-fg">{label}</span>
             </li>
           ))}

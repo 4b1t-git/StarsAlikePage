@@ -53,7 +53,7 @@ export default function ConstellationScene() {
         </div>
       </div>
 
-      <Reveal delay={360} className="absolute right-2 -bottom-2 flex gap-2 md:right-6 md:-bottom-7">
+      <Reveal delay={360} className="absolute right-2 bottom-4 flex gap-2 md:right-6 md:-bottom-7">
         <Keycap>[</Keycap>
         <Keycap>[</Keycap>
       </Reveal>

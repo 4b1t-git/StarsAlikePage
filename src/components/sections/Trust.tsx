@@ -12,7 +12,7 @@ import SettingsScreen from "./trust/SettingsScreen";
  *
  * The statements carry different weight on purpose. The first one, what the
  * app is, stands under the heading in larger type; the other three stack on
- * the far side, and `Tú decides` ends next to the controls it describes.
+ * the far side, starting on the heading's own line.
  * Below `xl` the text runs in one column, beside the phone from `md`; on a
  * phone the render comes last, after everything it illustrates.
  */
@@ -27,14 +27,14 @@ export default function Trust() {
           className="md:col-span-2 md:row-start-1 xl:col-span-1"
         />
 
-        <Reveal className="mt-10 md:col-start-1 md:row-start-2 xl:self-end xl:pb-16">
+        <Reveal className="mt-10 md:col-start-1 md:row-start-2 xl:self-start">
           <h3 className="text-2xl font-semibold tracking-tight text-fg">Sin feed ni algoritmo</h3>
           <p className="mt-3 max-w-prose text-lg text-fg-secondary">
             Stars Alike es un cuaderno personal. Nada de lo que escribes se publica.
           </p>
         </Reveal>
 
-        <ul className="mt-10 space-y-10 md:col-start-1 md:row-start-3 md:pb-16 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:self-end">
+        <ul className="mt-10 space-y-10 md:col-start-1 md:row-start-3 md:pb-16 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:self-start xl:pt-9">
           <Reveal as="li">
             <h3 className="text-lg font-semibold text-fg">Bóveda con huella</h3>
             <p className="mt-2 max-w-prose text-base text-fg-secondary">

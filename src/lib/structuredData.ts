@@ -18,7 +18,7 @@ export const MOBILE_APPLICATION = {
   applicationCategory: "ProductivityApplication",
   operatingSystem: "Android 8.0 o superior",
   inLanguage: ["es", "en"],
-  offers: { "@type": "Offer", price: 0 },
+  offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
 };
 
 export const FAQ_PAGE = {
