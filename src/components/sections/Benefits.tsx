@@ -9,6 +9,7 @@ import {
   Trophy,
 } from "@phosphor-icons/react/dist/ssr";
 import Kbd from "@/components/ui/Kbd";
+import LinkButtonHint from "@/components/ui/LinkButtonHint";
 import Reveal from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import BenefitRow from "./benefits/BenefitRow";
@@ -21,7 +22,8 @@ import VaultVignette from "./benefits/VaultVignette";
  * Benefits (S6 item 3): the core of the argument. Four rows in a two column
  * zig zag, each a composed scene with real product imagery (or, for privacy,
  * a designed vignette), then a quiet closing row of what else is included.
- * Copy is exactly S6; `/` and `[[` render as key hints.
+ * Copy is S6; `/` renders as a key hint and linking shows the app's link
+ * button, which is how the app links pages now (L22).
  */
 
 const ALSO_INCLUDED = [
@@ -57,8 +59,8 @@ export default function Benefits() {
           title="Cada página se vuelve una estrella"
           scene={<ConstellationScene />}
         >
-          Enlaza páginas con <Kbd>[[</Kbd> y míralas formar constelaciones. Cada
-          cuaderno brilla con sus páginas alrededor.
+          Enlaza páginas con el botón <LinkButtonHint /> y míralas formar
+          constelaciones. Cada cuaderno brilla con sus páginas alrededor.
         </BenefitRow>
 
         <BenefitRow

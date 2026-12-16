@@ -31,13 +31,15 @@ const DEPTH_SHADOW: Record<Depth, string> = {
 };
 
 /**
- * TabletFrame: refined landscape tablet bezel for real screenshots or coded
- * mockups. Bezel and radii follow the nested radius rule at every size
- * (outer 16/24/32px minus an 8/12/16px bezel gives a 8/12/16px screen), picked
- * by a container query on the frame's own width, so it looks right from a
- * 320px card to a 1100px hero.
+ * TabletFrame: a landscape tablet in the proportions of a large 16:10 slate
+ * (a Galaxy Tab S9+ is the reference): a thin graphite rim, an even black
+ * glass bezel about 2% of the width, tight corners, the camera in the long
+ * edge on top and the power and volume keys on the same edge, to the left.
  *
- *   <TabletFrame aspect="1920 / 1200" className="w-full">
+ * Rim, bezel and radii step with the frame's own width (container query), on
+ * the nested radius rule: body 12/16/24px, bezel 4/8/12px, screen 8/8/12px.
+ *
+ *   <TabletFrame aspect="1280 / 800" className="w-full">
  *     <Image src={…} alt="…" fill sizes="…" />
  *   </TabletFrame>
  *
@@ -55,19 +57,28 @@ export function TabletFrame({
     <div className={cx("@container", className)}>
       <div
         className={cx(
-          "relative rounded-2xl bg-surface-1 p-2 ring-1 ring-white/10 inset-shadow-bezel",
-          "@lg:rounded-3xl @lg:p-3 @3xl:rounded-4xl @3xl:p-4",
+          "relative rounded-xl bg-canvas p-1 ring-2 ring-surface-4 inset-shadow-bezel",
+          "@lg:rounded-2xl @lg:p-2 @3xl:rounded-3xl @3xl:p-3",
           DEPTH_SHADOW[depth],
         )}
       >
+        {/* Power and volume, on the top edge as the tablet is held sideways. */}
         <span
           aria-hidden="true"
-          className="absolute top-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-canvas ring-1 ring-white/10 @lg:top-1 @3xl:size-2"
+          className="absolute -top-1 left-[9%] h-0.5 w-[3.5%] rounded-full bg-surface-4"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -top-1 left-[14%] h-0.5 w-[7%] rounded-full bg-surface-4"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute top-px left-1/2 size-0.5 -translate-x-1/2 rounded-full bg-surface-3 @lg:top-0.5 @lg:size-1 @3xl:top-1"
         />
         <div
           className={cx(
             DEVICE_RENDER_CLASS,
-            "relative isolate overflow-hidden rounded-lg bg-canvas @lg:rounded-xl @3xl:rounded-2xl",
+            "relative isolate overflow-hidden rounded-lg bg-canvas @3xl:rounded-xl",
             screenClassName,
           )}
           style={{ aspectRatio: aspect, ...screenStyle }}

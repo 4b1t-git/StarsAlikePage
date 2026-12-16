@@ -17,13 +17,13 @@ import {
  *
  *   EditorSheet   a phone, and a tablet held upright: the whole screen is the
  *                 sheet, with the tags under the title and the cloud and ✦ on
- *                 the paper. `slash` adds the block being written, with the
- *                 `/` typed and its menu open.
+ *                 the paper.
  *   EditorTablet  a tablet held sideways: page sidebar on the left (actions,
  *                 facts, tags, references) and the paper on the right.
  *
- * Both are drawn in the app's dp, one CSS pixel each, so place them inside a
- * ScaledCanvas within a device frame. Server rendered, no JavaScript. Values
+ * Both take a `block`: what is being written under the page's text, such as
+ * a LiveSlashBlock. Both are drawn in the app's dp, one CSS pixel each, so
+ * place them inside a ScaledCanvas within a device frame. Server rendered. Values
  * come from BookDetailScreen.kt, BlockEditor.kt, PageFormatToolbar.kt and
  * PageSidebar.kt, checked against the captures. Decorative: describe the scene
  * with a `role="img"` wrapper.
@@ -68,19 +68,6 @@ const ICON = {
     "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81c1.66 0 3-1.34 3-3s-1.34-3-3-3s-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65c0 1.61 1.31 2.92 2.92 2.92c1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z",
   pdf: "M20 2L8 2c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2L22 4c0-1.1-.9-2-2-2zM11.5 9.5c0 .83-.67 1.5-1.5 1.5L9 11v2L7.5 13L7.5 7L10 7c.83 0 1.5.67 1.5 1.5v1zM16.5 11.5c0 .83-.67 1.5-1.5 1.5h-2.5L12.5 7L15 7c.83 0 1.5.67 1.5 1.5v3zM20.5 8.5L19 8.5v1h1.5L20.5 11L19 11v2h-1.5L17.5 7h3v1.5zM9 9.5h1v-1L9 8.5v1zM4 6L2 6v14c0 1.1.9 2 2 2h14v-2L4 20L4 6zM14 11.5h1v-3h-1v3z",
 } as const;
-
-/**
- * Commands of the `/` menu that fit its height, in the app's order. The rest
- * (quote, rule, code, paragraph, checkbox, date, time, link, image, columns)
- * are a scroll away, in the app as here.
- */
-const SLASH_COMMANDS = [
-  { trigger: "h1", label: "Encabezado 1", icon: ICON.title },
-  { trigger: "h2", label: "Encabezado 2", icon: ICON.title },
-  { trigger: "h3", label: "Encabezado 3", icon: ICON.title },
-  { trigger: "lista", label: "Lista", icon: ICON.bullets },
-  { trigger: "numerada", label: "Lista numerada", icon: ICON.numbers },
-] as const;
 
 /* ---------------------------------------------------------------- paper */
 
@@ -211,61 +198,6 @@ function FormatToolbar({ className }: { className?: string }) {
   );
 }
 
-/* ----------------------------------------------------------- slash menu */
-
-/**
- * The block being written: the caret after a `/`, and the command menu right
- * under it. `data-slash` hooks let a scene play it once as it reveals
- * (globals.css, 1b); at rest, and without JavaScript, the menu is open.
- */
-function SlashBlock() {
-  return (
-    <div className="relative">
-      <p data-slash="hint" className="absolute inset-0">
-        <Caret />
-        <span className="text-paper-ink-soft/31">Escribe aquí o usa &quot;/&quot; para comandos…</span>
-      </p>
-      <p data-slash="typed">
-        /<Caret />
-      </p>
-      <SlashMenu />
-    </div>
-  );
-}
-
-function Caret() {
-  return <span className="mr-[1px] inline-block h-[20px] w-[2px] translate-y-[4px] bg-star" />;
-}
-
-function SlashMenu() {
-  return (
-    <div
-      data-slash="menu"
-      className="absolute top-[34px] -left-[8px] z-10 h-[300px] w-[min(420px,100%+16px)] origin-top overflow-hidden rounded-[16px] border-[0.5px] border-star/22 bg-[#0e0e14] py-[6px] font-sans leading-[normal] text-mockup-ink"
-    >
-      <div className="flex items-center border-b-[0.5px] border-mockup-ink/7 pt-[6px] pr-[14px] pb-[8px] pl-[16px]">
-        <span className="text-[12px] text-star">✦</span>
-        <span className="ml-[8px] font-pixel text-[12px] tracking-[3px] text-star">COMANDOS</span>
-        <span className="ml-auto text-[10px] text-mockup-ink/30">escribe para filtrar</span>
-      </div>
-      <p className="pt-[12px] pr-[14px] pb-[4px] pl-[16px] font-pixel text-[11px] tracking-[2.5px] text-star/70">
-        FORMATO
-      </p>
-      {SLASH_COMMANDS.map(({ trigger, label, icon }) => (
-        <div key={trigger} className="mx-[8px] my-[2px] flex items-center gap-[12px] px-[8px] py-[6px]">
-          <span className="flex size-[32px] shrink-0 items-center justify-center rounded-[8px] border-[0.5px] border-mockup-ink/10 bg-mockup-ink/5 text-mockup-ink/78">
-            <AppIcon d={icon} size={17} />
-          </span>
-          <span className="text-[14px] text-mockup-ink/90">{label}</span>
-          <span className="ml-auto font-pixel text-[11px] tracking-[0.5px] text-mockup-ink/32">
-            /{trigger}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* --------------------------------------------------------------- layouts */
 
 /**
@@ -277,11 +209,12 @@ function SlashMenu() {
  */
 export function EditorSheet({
   page: pageId,
-  slash = false,
+  block,
   scrolled = "0px",
 }: {
   page: DemoPageId;
-  slash?: boolean;
+  /** The block being written, under the page's text. */
+  block?: ReactNode;
   scrolled?: string;
 }) {
   const page = demoPage(pageId);
@@ -310,7 +243,7 @@ export function EditorSheet({
 
           <div className="mt-[12px] mb-[20px] h-[0.5px] bg-paper-rule" />
 
-          <PageBody page={page}>{slash ? <SlashBlock /> : null}</PageBody>
+          <PageBody page={page}>{block}</PageBody>
         </div>
       </div>
 
@@ -524,16 +457,23 @@ function StillSky({ width, height }: { width: number; height: number }) {
  * The editor on a tablet held sideways, `width` × `height` dp (the canvas it
  * fills; 960 × 600 is a small tablet). The navigation rail goes on top as its
  * own layer: `<NavRail activeIndex={1} width={…} height={…} />`. The cloud in
- * the paper's corner has its check: everything is saved.
+ * the paper's corner has its check when `saved`. `backlinks={false}` leaves the
+ * foot of the paper free for a `block` that opens a menu.
  */
 export function EditorTablet({
   page: pageId,
   width = 960,
   height = 600,
+  block,
+  backlinks = true,
+  saved = true,
 }: {
   page: DemoPageId;
   width?: number;
   height?: number;
+  block?: ReactNode;
+  backlinks?: boolean;
+  saved?: boolean;
 }) {
   const page = demoPage(pageId);
   return (
@@ -546,12 +486,12 @@ export function EditorTablet({
           <div className="paper-grain absolute top-[8px] right-[16px] bottom-[8px] left-[8px] flex flex-col overflow-hidden rounded-[14px] px-[24px] pt-[28px] pb-[94px]">
             <PageTitle>{page.title}</PageTitle>
             <div className="mt-[20px] flex-1">
-              <PageBody page={page} />
+              <PageBody page={page}>{block}</PageBody>
             </div>
-            <PaperBacklinks page={page} />
+            {backlinks ? <PaperBacklinks page={page} /> : null}
           </div>
           <AppIcon
-            d={ICON.cloudDone}
+            d={saved ? ICON.cloudDone : ICON.cloud}
             size={18}
             className="absolute top-[19px] right-[31px] text-paper-ink-soft/55"
           />

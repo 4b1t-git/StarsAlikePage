@@ -1,62 +1,41 @@
-import Image from "next/image";
-import { asset } from "@/lib/assets";
-import Reveal from "@/components/ui/Reveal";
 import { PhoneFrame, TabletFrame } from "@/components/ui/DeviceFrame";
 import NavRail from "@/components/NavRail";
-import Keycap from "./Keycap";
+import { PHONE_H, PHONE_W } from "@/components/mockups/canvas";
 import LazyConstellation from "./LazyConstellation";
 
 /*
  * Constellation scene (Benefits row 2, "Cada página se vuelve una estrella").
+ * The app's `Tu constelación` screen, coded and loaded near the viewport,
+ * zoomed in on three notebooks so the idea reads at a glance: each notebook
+ * with its pages around it, the tags they share and the links between pages.
+ * It is alive: the sky twinkles, the stars breathe, the links shimmer and one
+ * page keeps arriving, its star first and then the lines that tie it in.
  *
- * From `md`: the app's `Tu constelación` screen on a small tablet (960 × 600
- * dp), coded (ConstellationMockup) and loaded near the viewport, with the rail
- * on Constelación. At that size its 11 dp names stay readable.
- *
- * Below `md` a whole tablet would shrink the names to specks, so the phone
- * takes its place: the app's own capture of the same constellation, from the
- * status bar down to the last star, cut by the scene's lower edge.
- *
- * Two `[` key caps name the link shortcut from the copy. They sit on the
- * lower right edge, where the graph leaves sky, clear of the header, the
- * search and the legend.
+ * From `md` a tablet held sideways (960 × 600 dp) with the rail on
+ * Constelación. Below `md` a whole phone (411 × 923 dp) with the same three
+ * notebooks laid out upright.
  */
-
-const PHONE_SRC = asset("/mockups/phone-constelacion.webp");
 
 export default function ConstellationScene() {
   return (
-    <div className="relative">
-      <div
-        role="img"
-        aria-label="Tu constelación en Stars Alike: catorce cuadernos y sus páginas como estrellas de cuatro puntas, con etiquetas doradas y enlaces entre páginas."
-      >
-        <div className="hidden md:block">
-          <TabletFrame aspect="960 / 600" className="w-full">
-            <LazyConstellation />
-            <NavRail activeIndex={2} width={960} height={600} />
-          </TabletFrame>
-        </div>
-
-        <div className="aspect-[358/560] overflow-hidden [mask-image:linear-gradient(to_bottom,black_86%,transparent)] md:hidden">
-          <PhoneFrame aspect="1080 / 2424" className="mx-auto w-[88%]">
-            <Image
-              src={PHONE_SRC}
-              alt=""
-              width={720}
-              height={1267}
-              sizes="88vw"
-              loading="lazy"
-              className="block h-auto w-full"
-            />
-          </PhoneFrame>
-        </div>
+    <div
+      role="img"
+      aria-label="Tu constelación en Stars Alike, de cerca: tres cuadernos con sus páginas alrededor como estrellas de cuatro puntas, dos etiquetas que las unen y enlaces entre páginas. Una página nueva aparece y se enlaza con las demás."
+    >
+      <div className="hidden md:block">
+        <TabletFrame aspect="960 / 600" className="w-full">
+          <LazyConstellation />
+          <NavRail activeIndex={2} width={960} height={600} />
+        </TabletFrame>
       </div>
 
-      <Reveal delay={360} className="absolute right-2 bottom-4 flex gap-2 md:right-6 md:-bottom-7">
-        <Keycap>[</Keycap>
-        <Keycap>[</Keycap>
-      </Reveal>
+      <PhoneFrame
+        aspect={`${PHONE_W} / ${PHONE_H}`}
+        depth="base"
+        className="mx-auto w-[82%] max-w-80 md:hidden"
+      >
+        <LazyConstellation device="phone" />
+      </PhoneFrame>
     </div>
   );
 }

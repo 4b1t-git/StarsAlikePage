@@ -34,6 +34,11 @@ export type GraphCamera = {
   tips?: Record<NodeType, number>;
   /** Average advance of a label character, in em, for the collision pass. */
   labelAdvance?: number;
+  /**
+   * A close up: page names are written whole and the lines are stronger, as
+   * the app draws them once you zoom in.
+   */
+  near?: boolean;
 };
 
 export type GraphNode = {
@@ -66,8 +71,9 @@ export const TAG_COLOR = "#d6b57a";
 const RADIUS: Record<NodeType, number> = { book: 14, page: 5, tag: 8 };
 const LABEL_ALPHA: Record<NodeType, number> = { book: 0.85, page: 0.49, tag: 0.85 };
 
-function pageLabel(title: string, locked: boolean): string {
+function pageLabel(title: string, locked: boolean, whole = false): string {
   if (locked) return "•".repeat(Math.min(9, Math.max(3, title.length)));
+  if (whole) return title;
   return title.length > 18 ? `${title.slice(0, 18)}…` : title;
 }
 
@@ -107,11 +113,16 @@ function visibleLabels(nodes: GraphNode[], camera: GraphCamera): Set<GraphNode> 
   return kept;
 }
 
-/** Builds the account's graph on one screen layout. Call once per layout. */
+/**
+ * Builds the account's graph on one screen layout. Call once per layout. A
+ * layout may place only part of the account (a close up of a few notebooks):
+ * whatever has no position is left out, with the edges that touch it.
+ */
 export function buildGraph(positions: GraphPositions, camera: GraphCamera): Graph {
   const nodes: GraphNode[] = [];
   const byId = new Map<string, GraphNode>();
   const add = (id: string, type: NodeType, label: string, color: string) => {
+    if (!(id in positions)) return;
     const [x, y] = positions[id];
     const tip = camera.tips?.[type] ?? RADIUS[type] * STAR_SCALE * camera.dpPerWorld;
     const node = { id, type, label, color, x, y, tip };
@@ -120,18 +131,20 @@ export function buildGraph(positions: GraphPositions, camera: GraphCamera): Grap
   };
   for (const book of DEMO_NOTEBOOKS) add(book.id, "book", book.title, book.hue);
   for (const page of DEMO_PAGES) {
-    add(page.id, "page", pageLabel(page.title, "locked" in page && page.locked === true), page.notebook.hue);
+    add(page.id, "page", pageLabel(page.title, "locked" in page && page.locked === true, camera.near), page.notebook.hue);
   }
   for (const tag of Object.keys(DEMO_TAGS)) add(`tag:${tag}`, "tag", `#${tag}`, TAG_COLOR);
 
   const edges: GraphEdge[] = [];
+  const connect = (from: string, to: string, link: boolean) => {
+    const a = byId.get(from);
+    const b = byId.get(to);
+    if (a && b) edges.push({ from: a, to: b, link });
+  };
   for (const page of DEMO_PAGES) {
-    const node = byId.get(page.id)!;
-    edges.push({ from: byId.get(page.notebook.id)!, to: node, link: false });
-    for (const tag of page.tags) edges.push({ from: node, to: byId.get(`tag:${tag}`)!, link: false });
-    for (const target of demoLinksFrom(page.id)) {
-      edges.push({ from: node, to: byId.get(target.id)!, link: true });
-    }
+    connect(page.notebook.id, page.id, false);
+    for (const tag of page.tags) connect(page.id, `tag:${tag}`, false);
+    for (const target of demoLinksFrom(page.id)) connect(page.id, target.id, true);
   }
   return { nodes, edges, labelled: visibleLabels(nodes, camera), camera };
 }
@@ -161,14 +174,29 @@ function arrowhead(edge: GraphEdge, dpPerWorld: number): string {
 }
 
 /**
- * The graph as one SVG over a `width` × `height` dp canvas. The page links
- * shimmer only under an ancestor with `data-graph-active` (globals.css).
+ * The graph as one SVG over a `width` × `height` dp canvas. Under an ancestor
+ * with `data-graph-active` it is alive (globals.css): the page links shimmer,
+ * the stars breathe, and the node `bornId`, if given, keeps arriving: its star
+ * lights up, then its name, then every line that ties it to the rest is drawn.
+ * Still (no ancestor, reduced motion) it shows the whole graph.
  */
-export function GraphSvg({ graph, width, height }: { graph: Graph; width: number; height: number }) {
+export function GraphSvg({
+  graph,
+  width,
+  height,
+  bornId,
+}: {
+  graph: Graph;
+  width: number;
+  height: number;
+  bornId?: string;
+}) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const auraId = (color: string) => `aura-${uid}-${color.slice(1)}`;
   const colors = [...new Set(graph.nodes.map((node) => node.color))];
-  const { dpPerWorld, labelSize } = graph.camera;
+  const { dpPerWorld, labelSize, near } = graph.camera;
+  const touchesBorn = (edge: GraphEdge) => edge.from.id === bornId || edge.to.id === bornId;
+  const origin = (node: GraphNode): CSSProperties => ({ transformOrigin: `${node.x}px ${node.y}px` });
 
   return (
     <svg className="absolute inset-0 size-full" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
@@ -184,12 +212,26 @@ export function GraphSvg({ graph, width, height }: { graph: Graph; width: number
         ))}
       </defs>
 
-      <g stroke="currentColor" strokeWidth={dpPerWorld} className="text-mockup-ink" strokeOpacity="0.14">
+      <g stroke="currentColor" strokeWidth={dpPerWorld} className="text-mockup-ink" strokeOpacity={near ? 0.3 : 0.14}>
         {graph.edges
           .filter((edge) => !edge.link)
-          .map((edge) => (
-            <line key={`${edge.from.id}-${edge.to.id}`} x1={edge.from.x} y1={edge.from.y} x2={edge.to.x} y2={edge.to.y} />
-          ))}
+          .map((edge, index) => {
+            // A line to the arriving star is drawn out from that star.
+            const born = touchesBorn(edge);
+            const [a, b] = born && edge.to.id === bornId ? [edge.to, edge.from] : [edge.from, edge.to];
+            return (
+              <line
+                key={`${edge.from.id}-${edge.to.id}`}
+                data-graph-born={born ? "line" : undefined}
+                pathLength={born ? 1 : undefined}
+                style={born ? ({ "--born-delay": `${index % 3 * 220}ms` } as CSSProperties) : undefined}
+                x1={a.x}
+                y1={a.y}
+                x2={b.x}
+                y2={b.y}
+              />
+            );
+          })}
       </g>
 
       {/* Page links: resting at 12%, with the shimmer's light passing over. */}
@@ -197,14 +239,14 @@ export function GraphSvg({ graph, width, height }: { graph: Graph; width: number
         {graph.edges
           .filter((edge) => edge.link)
           .map((edge, index) => (
-            <g key={`${edge.from.id}-${edge.to.id}`}>
+            <g key={`${edge.from.id}-${edge.to.id}`} data-graph-born={touchesBorn(edge) ? "link" : undefined}>
               <line
                 x1={edge.from.x}
                 y1={edge.from.y}
                 x2={edge.to.x}
                 y2={edge.to.y}
                 strokeWidth={1.4 * dpPerWorld}
-                strokeOpacity="0.12"
+                strokeOpacity={near ? 0.45 : 0.12}
               />
               <line
                 data-graph-shimmer=""
@@ -225,6 +267,8 @@ export function GraphSvg({ graph, width, height }: { graph: Graph; width: number
         node.type === "page" ? null : (
           <circle
             key={`aura-${node.id}`}
+            data-graph-star="aura"
+            style={{ ...origin(node), "--star-delay": `${(node.x * 37 + node.y * 11) % 6000}ms` } as CSSProperties}
             cx={node.x}
             cy={node.y}
             r={node.tip * (node.type === "book" ? 1.9 : 1.55)}
@@ -236,6 +280,9 @@ export function GraphSvg({ graph, width, height }: { graph: Graph; width: number
       {graph.nodes.map((node) => (
         <path
           key={node.id}
+          data-graph-born={node.id === bornId ? "star" : undefined}
+          data-graph-star={node.id === bornId ? undefined : "star"}
+          style={{ ...origin(node), "--star-delay": `${(node.x * 37 + node.y * 11) % 6000}ms` } as CSSProperties}
           d={sparkle(node.x, node.y, node.tip)}
           fill={node.color}
           stroke={node.color}
@@ -249,9 +296,10 @@ export function GraphSvg({ graph, width, height }: { graph: Graph; width: number
           .map((node) => (
             <text
               key={`label-${node.id}`}
+              data-graph-born={node.id === bornId ? "label" : undefined}
               x={node.x}
               y={labelBaseline(node, graph.camera).toFixed(1)}
-              fillOpacity={LABEL_ALPHA[node.type]}
+              fillOpacity={near && node.type === "page" ? 0.72 : LABEL_ALPHA[node.type]}
             >
               {node.label}
             </text>

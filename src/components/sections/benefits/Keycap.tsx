@@ -3,12 +3,12 @@ import { cx } from "@/components/ui/cx";
 
 /**
  * Keycap: a physical key drawn from system tokens, used as imagery inside a
- * benefit scene (the `/` that opens the block menu, the `[[` that starts a
- * link). Decorative: the same hint is in the copy as a <Kbd>.
+ * benefit scene (the `/` that opens the block menu). Decorative: the same hint is in the copy as a <Kbd>.
  *
  * Nested radius: a 16px cap (`rounded-2xl`) with a 4px skirt holds a 12px
  * face (`rounded-xl`). Lit from above like every other shadow on the page.
- * `pressed` presses it once as its scene reveals (data-press, globals.css).
+ * `pressed` lets its scene press it: it goes down while the scene has
+ * `data-key-down` (data-press, globals.css).
  */
 export default function Keycap({
   children,

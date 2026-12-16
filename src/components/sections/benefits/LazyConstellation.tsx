@@ -6,20 +6,28 @@ import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/assets";
 
 /**
- * LazyConstellation: mounts the app faithful ConstellationMockup (its code and
- * its twinkling starfield canvas) only when the device is about 600px from the
- * viewport. The device frame around it already reserves the screen's aspect
- * ratio, so nothing shifts when it arrives. Without JavaScript a still poster
- * of the same render stands in. The starfield pauses itself off screen.
+ * LazyConstellation: mounts the app faithful constellation (its code and its
+ * twinkling starfield canvas) only when the device is about 600px from the
+ * viewport, zoomed in on three notebooks (`closeup`). `device` picks the
+ * tablet's screen or the phone's. The device frame around it already reserves
+ * the screen's aspect ratio, so nothing shifts when it arrives. A device that
+ * is hidden at this viewport never mounts its render. Without JavaScript a
+ * still of the constellation stands in. The starfield pauses itself off screen.
  */
 
-const ConstellationMockup = dynamic(() => import("@/components/ConstellationMockup"), {
+const TabletConstellation = dynamic(() => import("@/components/ConstellationMockup"), {
+  ssr: false,
+});
+const PhoneConstellation = dynamic(() => import("@/components/mockups/PhoneConstellation"), {
   ssr: false,
 });
 
-const POSTER_SRC = asset("/mockups/constellation-poster.webp");
+const POSTER = {
+  tablet: { src: asset("/mockups/constellation-poster.webp"), sizes: "(min-width: 1280px) 800px, 92vw" },
+  phone: { src: asset("/mockups/phone-constelacion.webp"), sizes: "88vw" },
+} as const;
 
-export default function LazyConstellation() {
+export default function LazyConstellation({ device = "tablet" }: { device?: "tablet" | "phone" }) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
 
@@ -38,16 +46,18 @@ export default function LazyConstellation() {
     return () => observer.disconnect();
   }, []);
 
+  const Render = device === "tablet" ? TabletConstellation : PhoneConstellation;
+
   return (
     <div ref={ref} className="absolute inset-0 bg-cosmos-void">
-      {near ? <ConstellationMockup active /> : null}
+      {near ? <Render active closeup /> : null}
       <noscript>
         <Image
-          src={POSTER_SRC}
+          src={POSTER[device].src}
           alt=""
           fill
-          sizes="(min-width: 1280px) 800px, 92vw"
-          className="object-cover"
+          sizes={POSTER[device].sizes}
+          className="object-cover object-top"
         />
       </noscript>
     </div>

@@ -59,6 +59,21 @@ const POSITIONS: GraphPositions = {
 /** Density 2, zoom 1.2: 0.6 dp per world unit, names at the 11 dp floor. */
 const GRAPH = buildGraph(POSITIONS, { dpPerWorld: 0.6, labelSize: 11 });
 
+/**
+ * The same screen zoomed in on three notebooks (2.2× the camera above): each
+ * one with its pages around it, the two tags they share and the links between
+ * their pages, spread out so every name reads. For a scene that explains the
+ * graph instead of showing all of it.
+ */
+const CLOSEUP_POSITIONS: GraphPositions = {
+  kyoto: [540, 300], firstday: [440, 222], temple: [642, 226], walking: [540, 410],
+  letters: [800, 340], birthday: [868, 240], dear2030: [706, 440], promises: [872, 436],
+  stories: [262, 380], lighthouse: [170, 300], map: [376, 468], library: [176, 470],
+  "tag:viajes": [404, 326], "tag:gratitud": [668, 334],
+};
+
+const CLOSEUP = buildGraph(CLOSEUP_POSITIONS, { dpPerWorld: 1.1, labelSize: 12.5, near: true });
+
 function Legend() {
   return (
     <div className="absolute bottom-[30px] left-1/2 flex -translate-x-1/2 items-center gap-[24px] rounded-[24px] border-[0.5px] border-mockup-ink/12 bg-cosmos-void/70 px-[22px] py-[10px] text-[12px] leading-[16px] whitespace-nowrap text-mockup-ink-soft">
@@ -93,8 +108,11 @@ function Legend() {
 export default function ConstellationMockup({
   active,
   starCount,
+  closeup = false,
 }: {
   active: boolean;
+  /** Zoomed in on three notebooks, with a page that keeps arriving. */
+  closeup?: boolean;
   /** Stars of the sky; the default is the app's for an 800 dp tall screen. */
   starCount?: number;
 }) {
@@ -106,7 +124,7 @@ export default function ConstellationMockup({
       <MockupStarfield active={active} starCount={starCount} className="absolute inset-0 size-full" />
 
       <ScaledCanvas width={W} height={H}>
-        <GraphSvg graph={GRAPH} width={W} height={H} />
+        <GraphSvg graph={closeup ? CLOSEUP : GRAPH} width={W} height={H} bornId={closeup ? "walking" : undefined} />
 
         <header className="absolute top-[40px] left-[72px] leading-[normal]">
           <p className="font-pixel text-[12px] leading-[14px] tracking-[3px] whitespace-pre text-star">

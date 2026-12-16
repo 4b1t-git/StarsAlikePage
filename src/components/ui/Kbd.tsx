@@ -3,7 +3,7 @@ import { cx } from "./cx";
 
 /**
  * Kbd: an inline key hint inside running copy, such as the `/` that opens
- * the block menu or the `[[` that starts a link (S6). Geist Mono, because a
+ * the block menu (S6). Geist Mono, because a
  * monospace is functionally required for typed characters (skill B1). It sits
  * on the text baseline and keeps the surrounding line height.
  *

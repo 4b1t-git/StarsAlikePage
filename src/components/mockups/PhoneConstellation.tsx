@@ -53,7 +53,26 @@ const GRAPH = buildGraph(POSITIONS, {
   labelAdvance: 0.46,
 });
 
-export default function PhoneConstellation({ active, starCount }: { active: boolean; starCount?: number }) {
+/** The phone's close up: the three notebooks of ConstellationMockup's, upright. */
+const CLOSEUP_POSITIONS: GraphPositions = {
+  kyoto: [206, 356], firstday: [112, 296], temple: [304, 300], walking: [206, 462],
+  letters: [306, 592], birthday: [352, 500], dear2030: [236, 688], promises: [346, 704],
+  stories: [104, 576], lighthouse: [84, 476], map: [150, 668], library: [78, 734],
+  "tag:viajes": [96, 400], "tag:gratitud": [320, 404],
+};
+
+const CLOSEUP = buildGraph(CLOSEUP_POSITIONS, { dpPerWorld: 0.72, labelSize: 12, labelAdvance: 0.46, near: true });
+
+export default function PhoneConstellation({
+  active,
+  starCount,
+  closeup = false,
+}: {
+  active: boolean;
+  starCount?: number;
+  /** Zoomed in on three notebooks, with a page that keeps arriving. */
+  closeup?: boolean;
+}) {
   return (
     <div
       data-graph-active={active ? "" : undefined}
@@ -61,7 +80,7 @@ export default function PhoneConstellation({ active, starCount }: { active: bool
     >
       <MockupStarfield active={active} starCount={starCount} className="absolute inset-0 size-full" />
       <ScaledCanvas width={PHONE_W} height={PHONE_H}>
-        <GraphSvg graph={GRAPH} width={PHONE_W} height={PHONE_H} />
+        <GraphSvg graph={closeup ? CLOSEUP : GRAPH} width={PHONE_W} height={PHONE_H} bornId={closeup ? "walking" : undefined} />
 
         <p className="absolute top-[83px] left-[14px] font-pixel text-[12px] leading-[14px] tracking-[0.145em] whitespace-pre text-star">
           {"NODOS  ·  VÍNCULOS"}
