@@ -40,6 +40,27 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Real springs, sampled into linear(): `spring` settles with a whisper of
+     overshoot (things that land), `spring-bouncy` with a visible one (things
+     that pop). Stiffness 170 and 260, damping 22 and 20, mass 1. */
+  --ease-spring: linear(
+    0, 0.0223, 0.0785, 0.1556, 0.2438, 0.3358, 0.4266, 0.5127, 0.5921, 0.6635, 0.7265, 0.781,
+    0.8275, 0.8666, 0.8989, 0.9252, 0.9464, 0.9631, 0.9761, 0.986, 0.9933, 0.9986, 1.0023,
+    1.0048, 1.0062, 1.007, 1.0072, 1.007, 1.0066, 1.0061, 1.0054, 1.0048, 1.0041, 1.0035,
+    1.0029, 1.0024, 1.002, 1.0016, 1.0012, 1.001, 1
+  );
+  --ease-spring-bouncy: linear(
+    0, 0.0312, 0.1109, 0.2209, 0.3462, 0.4752, 0.5992, 0.7122, 0.8107, 0.8929, 0.9584, 1.0081,
+    1.0435, 1.0664, 1.079, 1.0834, 1.0816, 1.0755, 1.0667, 1.0563, 1.0456, 1.0351, 1.0255,
+    1.0171, 1.01, 1.0043, 0.9999, 0.9968, 0.9947, 0.9935, 0.9931, 0.9931, 0.9936, 0.9943,
+    0.9952, 0.996, 0.9969, 0.9977, 0.9985, 0.9991, 1
+  );
+  /* A sine in and out, for anything that loops (breathing, bobbing). */
+  --ease-breathe: cubic-bezier(0.37, 0, 0.63, 1);
+  /* The app's own curves: FastOutSlowIn (section slides, theme reveal) and
+     EmphasizedDecelerate (an accent change). */
+  --ease-app: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-app-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
   --default-transition-duration: 300ms;
   --default-transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 
@@ -220,6 +241,8 @@
   --shadow-key:
     0 1px 0 0 rgb(255 255 255 / 0.05), 0 6px 0 -1px #181818,
     0 24px 40px -16px rgb(0 0 0 / 0.95);
+  /* The head of the light that runs a line: a white core in an accent halo. */
+  --shadow-comet: 0 0 0 2px rgb(64 224 208 / 0.35), 0 0 16px 4px rgb(64 224 208 / 0.55);
   /* Soft accent halo for a mark that is on (fingerprint seal, step nodes). */
   --shadow-glow: 0 0 0 4px rgb(64 224 208 / 0.06), 0 0 32px -4px rgb(64 224 208 / 0.35);
 }
@@ -238,22 +261,53 @@
   }
 }
 
+@keyframes mark-ripple {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@keyframes link-pulse {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 0.16;
+  }
+  9% {
+    opacity: 1;
+    stroke-dashoffset: -1;
+  }
+  9.1%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
 /* Caret of a block being written (.caret-blink). Outside @theme: no utility
    uses it. */
 @keyframes caret-blink {
   0%,
-  55% {
+  40%,
+  100% {
     opacity: 1;
   }
-  56%,
-  100% {
+  60%,
+  85% {
     opacity: 0;
   }
 }
 
 @layer components {
-  /* The light that runs a drawn line is gone once the line is drawn. */
-  [data-comet] {
+  /* The light that runs a drawn line is gone once the line is drawn; a ripple
+     and a link's travelling light only exist while they play. */
+  [data-comet],
+  [data-ripple],
+  [data-link-pulse] {
     opacity: 0;
   }
 
@@ -309,6 +363,27 @@
         opacity 500ms var(--ease-fluid) 1900ms;
     }
 
+    /* A mark that lands with a spring instead of easing in. */
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-light="spring"] {
+      transform: scale(0.2);
+    }
+    [data-reveal][data-revealed] [data-light="spring"] {
+      transition:
+        opacity 400ms var(--ease-fluid) var(--light-delay, 0ms),
+        transform 700ms var(--ease-spring-bouncy) var(--light-delay, 0ms);
+    }
+    /* The ring a mark sends out as it lands. */
+    [data-reveal][data-revealed] [data-ripple] {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mark-ripple 1400ms var(--ease-fluid) var(--light-delay, 0ms) forwards;
+    }
+    /* The light that travels a link as it is drawn, and again every 10s. */
+    [data-reveal][data-revealed] [data-link-pulse] {
+      stroke-dasharray: 0.16 1.16;
+      animation: link-pulse 10s var(--ease-fluid) var(--light-delay, 0ms) infinite both;
+    }
+
     /* A link between two stars is drawn out after --light-delay. */
     [data-link] {
       stroke-dasharray: 1;
@@ -320,19 +395,20 @@
       transition: stroke-dashoffset 900ms var(--ease-fluid) var(--light-delay, 0ms);
     }
     [data-star-breathe] {
-      animation: graph-star-breathe 7s ease-in-out var(--star-delay, 0ms) infinite;
+      animation: graph-star-breathe 7s var(--ease-breathe) var(--star-delay, 0ms) infinite;
     }
 
     /* A Keycap goes down while its scene types the key (LiveSlashBlock sets
        data-key-down on the scene for the length of the press). */
     [data-press] {
-      transition: transform 220ms var(--ease-fluid);
+      transition: transform 600ms var(--ease-spring-bouncy);
     }
     [data-key-down] [data-press] {
+      transition: transform 90ms var(--ease-app);
       transform: translateY(4px) scale(0.98);
     }
     .caret-blink {
-      animation: caret-blink 1100ms steps(1, end) infinite;
+      animation: caret-blink 1100ms var(--ease-breathe) infinite;
     }
 
     /* The seal answers the reveal: two rings go out from the fingerprint,
@@ -373,6 +449,10 @@
   [data-mark] {
     transform-box: fill-box;
     transform-origin: center;
+  }
+  /* The star's solid side: one copy per unit of depth, each let down its own. */
+  [data-ink="depth"] {
+    transform: translateY(var(--ink-depth));
   }
   [data-mark="page-left"] {
     transform-origin: right;
@@ -418,6 +498,36 @@
     }
     [data-reveal][data-revealed] [data-switch] {
       transition: opacity 700ms var(--ease-fluid) 1600ms, transform 700ms var(--ease-fluid) 1600ms;
+    }
+
+    /* The inked mark, laid by a pen: a contour is drawn out (stroke), its
+       shape fills with ink (fill), the star lets its solid side down (depth). */
+    [data-ink="stroke"] {
+      stroke-dasharray: 1;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-ink="stroke"] {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    [data-reveal][data-revealed] [data-ink="stroke"] {
+      transition:
+        stroke-dashoffset 1100ms var(--ease-app) var(--light-delay, 0ms),
+        opacity 150ms var(--ease-fluid) var(--light-delay, 0ms);
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-ink="fill"],
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-ink="depth"] {
+      opacity: 0;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-ink="depth"] {
+      transform: none;
+    }
+    [data-reveal][data-revealed] [data-ink="fill"] {
+      transition: opacity 600ms var(--ease-fluid) var(--light-delay, 0ms);
+    }
+    [data-reveal][data-revealed] [data-ink="depth"] {
+      transition:
+        transform 900ms var(--ease-spring) var(--light-delay, 0ms),
+        opacity 150ms var(--ease-fluid) var(--light-delay, 0ms);
     }
 
     /* Pages open from the spine, the star rises, the lights come on. */
@@ -593,55 +703,88 @@
   --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
 }
 
-/* Showcase layer motion (src/components/sections/showcase). A screen change
-   slides the new screen in over a short distance while the old one lifts
-   away, in the direction of travel; a look change (theme or accent) fades
-   the old render out over the new one. Transform and opacity only, on the
-   fluid curve. With reduced motion the showcase never mounts an outgoing
-   layer, so changes are instant. */
-@keyframes showcase-enter-next {
+/* Showcase layer motion (src/components/sections/showcase), the app's own.
+   A section change slides as the app slides its sections (DashboardScreen.kt):
+   the phone sideways and the tablet up or down, a full screen of travel on
+   FastOutSlowIn, the incoming one fading in with its travel and the outgoing
+   one gone by half way. A theme change is the app's ThemeReveal: the new
+   theme spreads as a circle of light with a feathered edge over the old
+   frame, 850ms. An accent change cross fades in 520ms on
+   EmphasizedDecelerate. With reduced motion the showcase never mounts an
+   outgoing layer, so changes are instant. */
+.showcase-axis-x {
+  --slide-x: 100%;
+  --slide-y: 0%;
+}
+.showcase-axis-y {
+  --slide-x: 0%;
+  --slide-y: 100%;
+}
+@keyframes showcase-enter {
   from {
     opacity: 0;
-    transform: translateY(6%);
+    transform: translate(calc(var(--slide-x) * var(--dir)), calc(var(--slide-y) * var(--dir)));
   }
 }
-@keyframes showcase-enter-prev {
-  from {
+@keyframes showcase-leave {
+  50% {
     opacity: 0;
-    transform: translateY(-6%);
   }
-}
-@keyframes showcase-leave-next {
   to {
     opacity: 0;
-    transform: translateY(-3%);
+    transform: translate(calc(var(--slide-x) * var(--dir) * -1), calc(var(--slide-y) * var(--dir) * -1));
   }
 }
-@keyframes showcase-leave-prev {
-  to {
-    opacity: 0;
-    transform: translateY(3%);
-  }
+.showcase-enter-next,
+.showcase-leave-next {
+  --dir: 1;
 }
+.showcase-enter-prev,
+.showcase-leave-prev {
+  --dir: -1;
+}
+.showcase-enter-next,
+.showcase-enter-prev {
+  animation: showcase-enter 420ms var(--ease-app) both;
+}
+.showcase-leave-next,
+.showcase-leave-prev {
+  animation: showcase-leave 420ms var(--ease-app) both;
+}
+
 @keyframes showcase-fade-out {
   to {
     opacity: 0;
   }
 }
-.showcase-enter-next {
-  animation: showcase-enter-next 700ms var(--ease-fluid) both;
-}
-.showcase-enter-prev {
-  animation: showcase-enter-prev 700ms var(--ease-fluid) both;
-}
-.showcase-leave-next {
-  animation: showcase-leave-next 700ms var(--ease-fluid) both;
-}
-.showcase-leave-prev {
-  animation: showcase-leave-prev 700ms var(--ease-fluid) both;
-}
 .showcase-fade-out {
-  animation: showcase-fade-out 700ms var(--ease-fluid) both;
+  animation: showcase-fade-out 520ms var(--ease-app-decelerate) both;
+}
+
+/* How far the new theme's circle has spread, as a share of the way to the
+   farthest corner. Registered so it can animate inside the mask. */
+@property --theme-reveal {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@keyframes showcase-reveal {
+  to {
+    --theme-reveal: 124%;
+  }
+}
+.showcase-reveal-out {
+  -webkit-mask-image: radial-gradient(
+    circle farthest-corner at 50% 100%,
+    transparent calc(var(--theme-reveal) - 24%),
+    black var(--theme-reveal)
+  );
+  mask-image: radial-gradient(
+    circle farthest-corner at 50% 100%,
+    transparent calc(var(--theme-reveal) - 24%),
+    black var(--theme-reveal)
+  );
+  animation: showcase-reveal 850ms var(--ease-app) both;
 }
 
 /* The newest notebook's border breathing (breathingAccentBorder.kt): an inner
@@ -651,7 +794,7 @@
   pointer-events: none;
   box-shadow: inset 0 0 14px color-mix(in srgb, var(--color-star) 45%, transparent);
   opacity: 0;
-  animation: mockup-breathe 11s ease-in-out infinite;
+  animation: mockup-breathe 11s var(--ease-breathe) infinite;
 }
 @keyframes mockup-breathe {
   0%,
@@ -674,7 +817,7 @@
   }
 }
 .breathe-dot {
-  animation: dotBreathe 2.6s ease-in-out infinite;
+  animation: dotBreathe 2.6s var(--ease-breathe) infinite;
 }
 
 /* Paper (PaperSurface.kt), measured against the captures: a vertical fade from
@@ -829,7 +972,7 @@
     animation-play-state: running;
   }
   [data-graph-active] [data-graph-star] {
-    animation: graph-star-breathe 6s ease-in-out var(--star-delay, 0ms) infinite;
+    animation: graph-star-breathe 6s var(--ease-breathe) var(--star-delay, 0ms) infinite;
   }
   [data-graph-active] [data-graph-born="star"] {
     animation: graph-born-star 12s var(--ease-fluid) infinite;
@@ -860,6 +1003,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .chevron-bob {
-    animation: chevron-bob 2750ms ease-in-out var(--bob-delay, 0ms) infinite;
+    animation: chevron-bob 2750ms var(--ease-breathe) var(--bob-delay, 0ms) infinite;
   }
 }

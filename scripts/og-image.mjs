@@ -23,19 +23,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import {
-  DOTS,
-  dotRadius,
-  MARK_BOX,
-  PAGE_LEFT,
-  PAGE_RIGHT,
-  SPARKLE_LEFT,
-  SPARKLE_RIGHT,
-  STAR,
-  STROKE,
-  STROKE_SPARKLE_LEFT,
-  STROKE_SPARKLE_RIGHT,
-} from "../src/lib/brandMark.ts";
+import { inkedMark, MARK_BOX } from "../src/lib/brandMark.ts";
 import { SHARE_IMAGE } from "../src/lib/site.ts";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright");
@@ -49,20 +37,11 @@ const embed = async (path, type) =>
 const GEIST = "https://fonts.googleapis.com/css2?family=Geist:wght@400..600&display=block";
 const notebook = await embed("public/mockups/tablet-cuaderno.webp", "image/webp");
 
-/** The logo, with the stroke weight the navigation uses at small sizes. */
-function mark(weight) {
-  const stroke = STROKE * weight;
+/** The logo, inked as the launcher draws it, on the image's black. */
+function mark() {
   return `
-    <svg viewBox="${MARK_BOX.x} ${MARK_BOX.y} ${MARK_BOX.width} ${MARK_BOX.height}" fill="none" stroke="#fff">
-      <g stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">
-        ${[...PAGE_LEFT, ...PAGE_RIGHT].map((d) => `<path d="${d}"/>`).join("")}
-      </g>
-      <g stroke-miterlimit="4">
-        <path d="${STAR}" stroke-width="${stroke}"/>
-        <path d="${SPARKLE_LEFT}" stroke-width="${STROKE_SPARKLE_LEFT * weight}"/>
-        <path d="${SPARKLE_RIGHT}" stroke-width="${STROKE_SPARKLE_RIGHT * weight}"/>
-      </g>
-      ${DOTS.map((dot) => `<circle cx="${dot.cx}" cy="${dot.cy}" r="${dotRadius(dot, weight)}" fill="#fff" stroke="none"/>`).join("")}
+    <svg viewBox="${MARK_BOX.x} ${MARK_BOX.y} ${MARK_BOX.width} ${MARK_BOX.height}">
+      ${inkedMark("#fff", "#000")}
     </svg>`;
 }
 
@@ -102,7 +81,7 @@ const html = `<!doctype html>
   ${SKY.map(([x, y, r, opacity]) => `<circle cx="${x}" cy="${y}" r="${r}" opacity="${opacity}"/>`).join("")}
 </svg>
 <div class="words">
-  <div class="logo">${mark(1.9)}Stars Alike</div>
+  <div class="logo">${mark()}Stars Alike</div>
   <h1>El cuaderno<br>que vas a querer<br>abrir cada día.</h1>
   <p>App de notas para Android</p>
 </div>

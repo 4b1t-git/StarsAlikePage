@@ -1,85 +1,110 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import {
   DOTS,
+  DOT_RADIUS_INKED,
+  FACE_SOFTEN,
+  INK_STROKE,
   MARK_BOX,
-  PAGE_LEFT,
-  PAGE_RIGHT,
-  SPARKLE_LEFT,
-  SPARKLE_RIGHT,
+  PAGE_BLOCKS,
+  PAGE_FACES,
+  SPARKLE_INKED_STROKE,
+  SPARKLES_INKED,
+  sparkleTransform,
   STAR,
+  STAR_DEPTH_STEPS,
+  STAR_RISE,
 } from "@/lib/brandMark";
 
 /**
- * ClosingMark: the Stars Alike mark at illustration size, in fine lines, telling
- * the story of the app's own splash screen (StarsalikeSplash.kt): the pages open
- * from the spine, the star rises out of the book, the small lights come on and
- * the star catches the accent. It plays once, when the <Reveal> around it
- * arrives (globals.css section 1c, `data-mark`), and rests as the finished mark.
+ * ClosingMark: the inked Stars Alike mark at illustration size, built the way
+ * the app's intro builds it (StarsalikeSplash.kt): a pen lays the ink from the
+ * first stroke. The pages are drawn out from the spine and fill in, the star
+ * rises out of the book, both sides climbing from the point above the spine,
+ * then takes its solid side, the small lights land, and the star's face
+ * catches the accent. It plays once, when the <Reveal> around it arrives
+ * (globals.css 1c, `data-ink`), and rests as the finished mark.
  *
- * The drawing ends exactly at the base of the book, so whatever comes next in
- * the layout is what the book stands on. Lines keep their thickness at any size;
- * set the height with an `h-*` class.
+ * The ink is a mask over `currentColor`, so the faces are real cut outs. The
+ * drawing ends at the base of the book, so whatever comes next in the layout
+ * is what the book stands on. Set the height with an `h-*` class.
  */
 
-const BOOK_BASE = 343;
+const BOOK_BASE = 348;
+const BOX = { ...MARK_BOX, height: BOOK_BASE - MARK_BOX.y };
 
 const delay = (ms: number) => ({ "--light-delay": `${ms}ms` }) as CSSProperties;
 
+/** When each part starts, in ms after the reveal. */
+const AT = { pages: 300, pageFill: 1250, star: 1100, starFill: 1950, depth: 2150, lights: 2500, glow: 2700 };
+
 export default function ClosingMark({ className }: { className?: string }) {
+  const mask = useId();
+
   return (
-    <svg
-      viewBox={`${MARK_BOX.x} ${MARK_BOX.y} ${MARK_BOX.width} ${BOOK_BASE - MARK_BOX.y}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      aria-hidden="true"
-      className={className}
-    >
-      <g strokeLinecap="round" strokeLinejoin="round">
-        {[PAGE_LEFT, PAGE_RIGHT].map((page, side) =>
-          page.map((d, index) => (
-            <path
-              key={d}
-              d={d}
-              data-mark={side === 0 ? "page-left" : "page-right"}
-              style={delay(480 + index * 160)}
-              // The front sheet is closed: give it the faintest body.
-              fill={index === 1 ? "currentColor" : "none"}
-              fillOpacity={0.05}
-              vectorEffect="non-scaling-stroke"
+    <svg viewBox={`${BOX.x} ${BOX.y} ${BOX.width} ${BOX.height}`} aria-hidden="true" className={className}>
+      <mask id={mask} maskUnits="userSpaceOnUse" {...BOX}>
+        <g stroke="#fff" strokeWidth={INK_STROKE} strokeLinejoin="round" strokeLinecap="round">
+          {/* The pen: every contour drawn out from the spine. */}
+          <g fill="none">
+            {[...PAGE_BLOCKS, ...PAGE_FACES].map((d, index) => (
+              <path key={d} d={d} pathLength={1} data-ink="stroke" style={delay(AT.pages + (index > 1 ? 180 : 0))} />
+            ))}
+            {STAR_RISE.map((d) => (
+              <path key={d} d={d} pathLength={1} data-ink="stroke" style={delay(AT.star)} />
+            ))}
+          </g>
+          {/* The ink that fills each shape once its line is down. */}
+          <g fill="#fff">
+            {[...PAGE_BLOCKS, ...PAGE_FACES].map((d) => (
+              <path key={d} d={d} data-ink="fill" style={delay(AT.pageFill)} />
+            ))}
+            <path d={STAR} data-ink="fill" style={delay(AT.starFill)} />
+            {/* The star's solid side, let down from behind its face. */}
+            {STAR_DEPTH_STEPS.map((depth) => (
+              <path
+                key={depth}
+                d={STAR}
+                data-ink="depth"
+                style={{ ...delay(AT.depth), "--ink-depth": `${depth}px` } as CSSProperties}
+              />
+            ))}
+          </g>
+        </g>
+        <g fill="#000" stroke="#000" strokeWidth={FACE_SOFTEN} strokeLinejoin="round">
+          {PAGE_FACES.map((d) => (
+            <path key={d} d={d} />
+          ))}
+          <path d={STAR} />
+        </g>
+        <g fill="#fff" stroke="#fff" strokeWidth={SPARKLE_INKED_STROKE} strokeLinejoin="round">
+          {SPARKLES_INKED.map((sparkle, index) => (
+            <g key={sparkle.d} transform={sparkleTransform(sparkle)}>
+              <path
+                d={sparkle.d}
+                data-light="spring"
+                className="origin-center [transform-box:fill-box]"
+                style={delay(AT.lights + index * 140)}
+              />
+            </g>
+          ))}
+          {DOTS.map((dot, index) => (
+            <circle
+              key={dot.cx}
+              cx={dot.cx}
+              cy={dot.cy}
+              r={DOT_RADIUS_INKED}
+              stroke="none"
+              data-light="spring"
+              className="origin-center [transform-box:fill-box]"
+              style={delay(AT.lights + 280 + index * 140)}
             />
-          )),
-        )}
-      </g>
+          ))}
+        </g>
+      </mask>
 
-      <g data-mark="star" style={delay(960)}>
-        {/* Light comes from the star itself: brightest inside, fading outward. */}
-        <path d={STAR} data-mark="glow" style={delay(1920)} className="fill-accent" stroke="none" />
-        <path d={STAR} vectorEffect="non-scaling-stroke" />
-      </g>
-
-      {[SPARKLE_LEFT, SPARKLE_RIGHT].map((d, index) => (
-        <path
-          key={d}
-          d={d}
-          data-mark="light"
-          style={delay(1600 + index * 160)}
-          fill="currentColor"
-          stroke="none"
-        />
-      ))}
-      {DOTS.map((dot, index) => (
-        <circle
-          key={dot.cx}
-          cx={dot.cx}
-          cy={dot.cy}
-          r={2}
-          data-mark="light"
-          style={delay(1680 + index * 160)}
-          fill="currentColor"
-          stroke="none"
-        />
-      ))}
+      {/* Light comes from the star itself, held inside its face. */}
+      <path d={STAR} data-mark="glow" style={delay(AT.glow)} className="fill-accent" />
+      <rect {...BOX} fill="currentColor" mask={`url(#${mask})`} />
     </svg>
   );
 }

@@ -6,8 +6,11 @@
  * generator (scripts/brand-icons.mjs), so every copy of the logo is the same
  * drawing.
  *
- * The star and sparkles are stroked with butt caps and mitred joins, the pages
- * with round caps and joins, exactly as StarsalikeSplash draws them.
+ * The mark is inked, as the launcher icon draws it (ic_launcher_logo.xml):
+ * each shape is one soft ink silhouette with its face cut out, so the line is
+ * what is left between the cutouts; the star is a thick piece seen from above
+ * and shows a solid side below it. `inkedMark` builds that drawing as SVG
+ * markup for the scripts; BrandMark and ClosingMark build it as elements.
  */
 
 /** The square that frames the mark: x, y, width, height. */
@@ -49,4 +52,73 @@ export const DOTS = [
  */
 export function dotRadius(dot: (typeof DOTS)[number], weight: number): number {
   return dot.r * Math.min(weight, 1.6);
+}
+
+/* ── The inked mark ──────────────────────────────────────────────────────── */
+
+/** The ink's stroke: it reaches 6 units outside each face's contour. */
+export const INK_STROKE = 12;
+
+/** How far the star's solid side shows below it. */
+export const STAR_DEPTH = 10;
+
+/** The soft edge each cut out face takes, so no face has a hard corner. */
+export const FACE_SOFTEN = 1.5;
+
+/** Each page's block: its back page closed, solid between it and the front page. */
+export const PAGE_BLOCKS = [`${PAGE_LEFT[0]}Z`, `${PAGE_RIGHT[0]}Z`] as const;
+
+/** The closed front page of each side: inked, and then cut out as a face. */
+export const PAGE_FACES = [PAGE_LEFT[1], PAGE_RIGHT[1]] as const;
+
+/**
+ * The star as two open halves for drawing it on, each from the bottom point,
+ * the one above the spine, up its side to the top: the star rises out of the
+ * book.
+ */
+export const STAR_RISE = [
+  "M215.5,256L197.76,201.96Q195.79,195.96 190.51,193.99L143,176.25L190.51,158.51Q195.79,156.54 197.76,149.76L215.5,88.75",
+  "M215.5,256L233.24,201.96Q235.21,195.96 240.49,193.99L288,176.25L240.49,158.51Q235.21,156.54 233.24,149.76L215.5,88.75",
+] as const;
+
+/** The sparkles, solid and 1.75 times fuller about their centres. */
+export const SPARKLES_INKED = [
+  { d: SPARKLE_LEFT, cx: 142.4, cy: 119.2 },
+  { d: SPARKLE_RIGHT, cx: 293.6, cy: 137.1 },
+] as const;
+export const SPARKLE_INKED_SCALE = 1.75;
+export const SPARKLE_INKED_STROKE = 1.6;
+
+/** The dots' radius on the inked mark. */
+export const DOT_RADIUS_INKED = 6;
+
+/** The transform that swells a sparkle about its centre. */
+export const sparkleTransform = (sparkle: (typeof SPARKLES_INKED)[number]) =>
+  `translate(${sparkle.cx} ${sparkle.cy}) scale(${SPARKLE_INKED_SCALE}) translate(${-sparkle.cx} ${-sparkle.cy})`;
+
+/** The star's solid side: one copy of the star per unit of depth. */
+export const STAR_DEPTH_STEPS = Array.from({ length: STAR_DEPTH }, (_, index) => index + 1);
+
+/**
+ * The inked mark as SVG markup, in `ink` over a ground of `face` (the faces
+ * are painted in the ground's colour). `only: "star"` draws the star alone.
+ */
+export function inkedMark(ink: string, face: string, only?: "star"): string {
+  const inked = `fill="${ink}" stroke="${ink}" stroke-width="${INK_STROKE}" stroke-linejoin="round"`;
+  const cut = `fill="${face}" stroke="${face}" stroke-width="${FACE_SOFTEN}" stroke-linejoin="round"`;
+  const star = [0, ...STAR_DEPTH_STEPS]
+    .map((depth) => `<path d="${STAR}" transform="translate(0 ${depth})" ${inked}/>`)
+    .join("");
+  if (only === "star") return `${star}<path d="${STAR}" ${cut}/>`;
+  return [
+    ...[...PAGE_BLOCKS, ...PAGE_FACES].map((d) => `<path d="${d}" ${inked}/>`),
+    star,
+    ...PAGE_FACES.map((d) => `<path d="${d}" ${cut}/>`),
+    `<path d="${STAR}" ${cut}/>`,
+    ...SPARKLES_INKED.map(
+      (sparkle) =>
+        `<path d="${sparkle.d}" transform="${sparkleTransform(sparkle)}" fill="${ink}" stroke="${ink}" stroke-width="${SPARKLE_INKED_STROKE}" stroke-linejoin="round"/>`,
+    ),
+    ...DOTS.map((dot) => `<circle cx="${dot.cx}" cy="${dot.cy}" r="${DOT_RADIUS_INKED}" fill="${ink}"/>`),
+  ].join("");
 }

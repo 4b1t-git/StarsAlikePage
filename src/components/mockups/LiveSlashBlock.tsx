@@ -162,7 +162,7 @@ export default function LiveSlashBlock({
         aria-hidden="true"
         className={cx(
           "absolute top-[34px] -left-[8px] z-10 w-[min(420px,100%+16px)] origin-top-left overflow-hidden rounded-[16px] border-[0.5px] border-star/22 bg-[#0e0e14] pt-[6px] pb-[8px] font-sans leading-[normal] text-mockup-ink shadow-[0_18px_40px_-12px_rgb(0_0_0/0.55)]",
-          "transition-[opacity,transform] duration-300 ease-fluid",
+          "transition-[opacity,transform] duration-500 ease-spring",
           menuOpen ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0",
         )}
       >

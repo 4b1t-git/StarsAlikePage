@@ -78,21 +78,24 @@ const preloadRenders = () =>
 const TABLET_POSTER = asset("/mockups/showcase-tablet-poster.webp");
 const PHONE_POSTER = asset("/mockups/showcase-phone-poster.webp");
 
-const LAYER_MS = 760;
+/** How long the outgoing layer stays mounted, a little past its animation. */
+const LAYER_MS: Record<ChangeKind, number> = { next: 460, prev: 460, fade: 560, reveal: 900 };
 const SWIPE_MIN_PX = 48;
 
-type ChangeKind = "next" | "prev" | "fade";
+type ChangeKind = "next" | "prev" | "fade" | "reveal";
 type Change = { id: number; from: Look; kind: ChangeKind };
 
 const ENTER_CLASS: Record<ChangeKind, string> = {
   next: "showcase-enter-next",
   prev: "showcase-enter-prev",
   fade: "",
+  reveal: "",
 };
 const LEAVE_CLASS: Record<ChangeKind, string> = {
   next: "showcase-leave-next",
   prev: "showcase-leave-prev",
   fade: "showcase-fade-out",
+  reveal: "showcase-reveal-out",
 };
 
 /* ── Environment hooks ─────────────────────────────────────────────────── */
@@ -177,9 +180,12 @@ function Layers({
   change,
   render,
   chrome,
+  axis,
 }: {
   look: Look;
   change: Change | null;
+  /** The way this device slides its sections: a phone sideways, a tablet up. */
+  axis: "x" | "y";
   render: (look: Look, live: boolean) => ReactNode;
   chrome: ReactNode;
 }) {
@@ -189,15 +195,22 @@ function Layers({
         <LookScope
           key={`out-${change.id}`}
           look={change.from}
-          className={cx(LEAVE_CLASS[change.kind], change.kind === "fade" ? "z-20" : "z-0")}
+          className={cx(
+            LEAVE_CLASS[change.kind],
+            `showcase-axis-${axis}`,
+            // A look change covers the whole screen, bars included, as the
+            // app's snapshot of the old frame does.
+            change.kind === "fade" || change.kind === "reveal" ? "z-40" : "z-0",
+          )}
         >
           {render(change.from, false)}
+          {change.kind === "fade" || change.kind === "reveal" ? chrome : null}
         </LookScope>
       ) : null}
       <LookScope
         key={`${look.screen}-${look.theme}`}
         look={look}
-        className={cx("z-10", change ? ENTER_CLASS[change.kind] : "")}
+        className={cx("z-10", `showcase-axis-${axis}`, change ? ENTER_CLASS[change.kind] : "")}
       >
         {render(look, true)}
       </LookScope>
@@ -230,7 +243,7 @@ export default function ShowcaseStage({ note }: { note?: ReactNode }) {
     if (!change) return;
     const timer = window.setTimeout(
       () => setChange((current) => (current?.id === change.id ? null : current)),
-      LAYER_MS,
+      LAYER_MS[change.kind],
     );
     return () => window.clearTimeout(timer);
   }, [change]);
@@ -241,7 +254,9 @@ export default function ShowcaseStage({ note }: { note?: ReactNode }) {
       const direction =
         kind ??
         (next.screen === look.screen
-          ? "fade"
+          ? next.theme === look.theme
+            ? "fade"
+            : "reveal"
           : screenIndex(next.screen) > screenIndex(look.screen)
             ? "next"
             : "prev");
@@ -301,6 +316,7 @@ export default function ShowcaseStage({ note }: { note?: ReactNode }) {
                   change={change}
                   render={(layerLook, live) => <TabletRender screen={layerLook.screen} active={live} />}
                   chrome={<TabletChrome activeIndex={screen.nav} />}
+                  axis="y"
                 />
               ) : null}
               <Poster src={TABLET_POSTER} sizes="(min-width: 1280px) 900px, 70vw" />
@@ -313,6 +329,7 @@ export default function ShowcaseStage({ note }: { note?: ReactNode }) {
                   change={change}
                   render={(layerLook, live) => <PhoneRender screen={layerLook.screen} active={live && !wide} />}
                   chrome={<PhoneChrome activeIndex={screen.nav} compose={look.screen === "cuaderno"} />}
+                  axis="x"
                 />
               ) : null}
               <Poster src={PHONE_POSTER} sizes="(min-width: 768px) 260px, 256px" />
