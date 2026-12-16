@@ -37,5 +37,5 @@ export const PLAY_STORE_URL =
 export const FOOTER_ID = "pie";
 
 /** Support inbox, the same address the app shows in Ajustes, Contacto. */
-export const SUPPORT_EMAIL = "starsalike.soporte@gmail.com";
+export const SUPPORT_EMAIL = "soporte@starsalike.com";
 export const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}`;
