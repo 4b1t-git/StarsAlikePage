@@ -2,15 +2,18 @@ import type { CSSProperties, ReactNode } from "react";
 import { fourPointStar } from "@/lib/star";
 
 /*
- * SettingsScreen: the app's Ajustes screen (SettingsScreen.kt, v5.29) scrolled
- * to what it lets a person decide: share usage data or not, read the policy,
- * erase everything, delete the account. Depiction only, with the demo account.
+ * SettingsScreen: the app's Ajustes screen (SettingsScreen.kt at the app's
+ * current main) scrolled to what it lets a person decide: share usage data or
+ * not, read the policy, clear this phone, erase everything, delete the
+ * account. Depiction only, with the demo account.
  *
  * One SVG on the phone's own 411dp canvas, with the app's measurements, type,
  * glyphs (SettingsGlyphs.kt) and colors, so it stays sharp at any width and
  * needs no JavaScript. Only the part above the horizon line of the section is
  * drawn; the frame hides the rest. On reveal the usage data switch slides from
- * on, the app's default, to off (globals.css, `data-switch`).
+ * on, the app's default, to off (globals.css, `data-switch`), and then the
+ * danger zone opens as it does in the app: its chevron turns and its three
+ * rows unfold, pushing the sign out button down (`data-danger`).
  */
 
 const WIDTH = 411;
@@ -49,6 +52,11 @@ const SKY = [
 
 type Glyph = { lines: readonly string[]; spark?: string; slash?: string };
 
+/** Height of a danger zone row, and of the three of them unfolded. */
+const DANGER_ROW = 71;
+const DANGER_ROWS = DANGER_ROW * 3;
+const DANGER_MOTION = { "--danger-rows": `${DANGER_ROWS + 10}px` } as CSSProperties;
+
 const GLYPHS = {
   privacy: {
     lines: ["M12 3.4l6.6 2.6v5.4c0 4.3-2.8 7.8-6.6 9.2-3.8-1.4-6.6-4.9-6.6-9.2V6Z"],
@@ -61,6 +69,13 @@ const GLYPHS = {
       "M12 8.3v4.6",
     ],
     spark: "M10.85 15.9a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0Z",
+  },
+  forgetDevice: {
+    lines: [
+      "M13.4 4.5H7.1a1.6 1.6 0 0 0-1.6 1.6v11.8a1.6 1.6 0 0 0 1.6 1.6h6.3",
+      "M11 12h9",
+      "M17 9l3 3-3 3",
+    ],
   },
   deleteActivity: {
     lines: [
@@ -235,7 +250,12 @@ function UsageSwitch({ y }: { y: number }) {
 
 export default function SettingsScreen() {
   return (
-    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="absolute inset-0 size-full" aria-hidden="true">
+    <svg
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      className="absolute inset-0 size-full"
+      style={DANGER_MOTION}
+      aria-hidden="true"
+    >
       <defs>
         <radialGradient id="ajustes-avatar">
           <stop offset="0" stopColor="#C69EB6" />
@@ -387,58 +407,83 @@ export default function SettingsScreen() {
         <text x={CARD_X + 36} y={413} fontFamily={PIXEL} fontSize={13} letterSpacing={3} fill={DANGER}>
           ZONA PELIGROSA
         </text>
-        <At cx={CARD_END - 22} cy={409} size={16}>
-          <path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z" fill={DANGER} />
-        </At>
+        <g data-danger="chevron">
+          <At cx={CARD_END - 22} cy={409} size={16}>
+            <path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z" fill={DANGER} />
+          </At>
+        </g>
       </g>
-      <rect
-        x={CARD_X + 0.25}
-        y={441.25}
-        width={CARD_WIDTH - 0.5}
-        height={141.5}
-        rx={11.75}
-        fill="#FF5252"
-        fillOpacity={0.04}
-        stroke={DANGER}
-        strokeOpacity={0.15}
-        strokeWidth={0.5}
-      />
-      <path
-        d={`M${CARD_X + 56} 512H${CARD_END}`}
-        stroke={INK}
-        strokeOpacity={0.08}
-        strokeWidth={0.5}
-      />
-      <Row
-        y={441}
-        height={71}
-        danger
-        glyph={GLYPHS.deleteActivity}
-        title="Borrar toda mi actividad"
-        detail={["Borra todo tu contenido · no se puede deshacer"]}
-      />
-      <Row
-        y={512}
-        height={71}
-        danger
-        glyph={GLYPHS.deleteAccount}
-        title="Eliminar cuenta"
-        detail={["Borra tus datos y tu cuenta de forma permanente"]}
-      />
+      <g data-danger="rows">
+        <rect
+          x={CARD_X + 0.25}
+          y={441.25}
+          width={CARD_WIDTH - 0.5}
+          height={DANGER_ROWS - 0.5}
+          rx={11.75}
+          fill="#FF5252"
+          fillOpacity={0.04}
+          stroke={DANGER}
+          strokeOpacity={0.15}
+          strokeWidth={0.5}
+        />
+        <path
+          d={`M${CARD_X + 56} ${441 + DANGER_ROW}H${CARD_END}M${CARD_X + 56} ${441 + DANGER_ROW * 2}H${CARD_END}`}
+          stroke={INK}
+          strokeOpacity={0.08}
+          strokeWidth={0.5}
+        />
+        <Row
+          y={441}
+          height={DANGER_ROW}
+          danger
+          glyph={GLYPHS.forgetDevice}
+          title="Borrar los datos de este teléfono"
+          detail={["Quita la copia guardada aquí y cierra la sesión"]}
+        />
+        <Row
+          y={441 + DANGER_ROW}
+          height={DANGER_ROW}
+          danger
+          glyph={GLYPHS.deleteActivity}
+          title="Borrar toda mi actividad"
+          detail={["Borra todo tu contenido · no se puede deshacer"]}
+        />
+        <Row
+          y={441 + DANGER_ROW * 2}
+          height={DANGER_ROW}
+          danger
+          glyph={GLYPHS.deleteAccount}
+          title="Eliminar cuenta"
+          detail={["Borra tus datos y tu cuenta de forma permanente"]}
+        />
+      </g>
 
-      {/* Top edge of the sign out button, cut by the horizon */}
-      <rect
-        x={CARD_X + 0.25}
-        y={597.25}
-        width={CARD_WIDTH - 0.5}
-        height={52}
-        rx={9.75}
-        fill="#FF5252"
-        fillOpacity={0.08}
-        stroke="#FF5252"
-        strokeOpacity={0.2}
-        strokeWidth={0.5}
-      />
+      {/* The sign out button, pushed down by the open zone */}
+      <g data-danger="below">
+        <rect
+          x={CARD_X + 0.25}
+          y={441 + DANGER_ROWS + 14.25}
+          width={CARD_WIDTH - 0.5}
+          height={52}
+          rx={9.75}
+          fill="#FF5252"
+          fillOpacity={0.08}
+          stroke="#FF5252"
+          strokeOpacity={0.2}
+          strokeWidth={0.5}
+        />
+        <text
+          x={WIDTH / 2}
+          y={441 + DANGER_ROWS + 45}
+          textAnchor="middle"
+          fontFamily={SANS}
+          fontSize={14}
+          fontWeight={600}
+          fill="#FF8A8A"
+        >
+          Cerrar Sesión
+        </text>
+      </g>
     </svg>
   );
 }

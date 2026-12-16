@@ -4,13 +4,18 @@ import { asset } from "@/lib/assets";
 import Container from "@/components/ui/Container";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
 import ProofLine from "@/components/ui/ProofLine";
+import ShootingStars from "@/components/ui/ShootingStars";
 import Starfield from "@/components/ui/Starfield";
 import { PhoneFrame, TabletFrame } from "@/components/ui/DeviceFrame";
+import HeroLive from "./hero/HeroLive";
 
 /*
  * Hero (S6 item 1, S10.1). Server rendered and finished without client
  * JavaScript: the entrance is pure CSS and both device images are real app
- * captures of the demo account. The tablet shows the open notebook `Kioto en
+ * captures of the demo account. With JavaScript the coded screens fade in
+ * over the captures once the page is idle and the devices come alive
+ * (hero/HeroLive), and the app's occasional meteors cross the sky
+ * (ui/ShootingStars). The tablet shows the open notebook `Kioto en
  * otoño` (its cover photo and its pages); the phone shows Inicio (`Buenos
  * días, Alex`). The tablet capture is the LCP candidate: 180 KB, intrinsic
  * size, high fetch priority.
@@ -41,6 +46,9 @@ export default function Hero() {
         gather="top"
         className="absolute inset-x-0 top-0 h-[min(100%,56rem)]"
       />
+      {/* The app's occasional meteors, crossing the whole section behind the
+          copy and the devices. */}
+      <ShootingStars className="absolute inset-0 size-full" />
 
       <Container className="relative">
         <div className="relative z-10 mt-8 max-w-hero md:mt-16 lg:mt-20">
@@ -84,6 +92,7 @@ export default function Hero() {
               fetchPriority="high"
               className="block h-auto w-full"
             />
+            <HeroLive device="tablet" />
           </TabletFrame>
 
           <PhoneFrame
@@ -100,6 +109,7 @@ export default function Hero() {
               loading="eager"
               className="block h-auto w-full"
             />
+            <HeroLive device="phone" />
           </PhoneFrame>
         </div>
       </Container>

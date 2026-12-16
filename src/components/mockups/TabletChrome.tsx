@@ -5,7 +5,7 @@ import { TABLET_H, TABLET_W } from "./canvas";
 
 /**
  * The tablet's status bar, gesture handle and navigation rail, drawn above the
- * showcase screens on their 960 × 600 dp canvas and kept still while a screen
+ * tablet screens on their 1280 × 800 dp canvas and kept still while a screen
  * changes, as in the app. The last 44 dp of the screen fade into its
  * background, so the handle never crosses a line of text.
  */

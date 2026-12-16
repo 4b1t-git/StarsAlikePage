@@ -64,8 +64,8 @@ export default function Trust() {
         {/* Only the bottom edge clips: the phone's shadow and keys stay whole. */}
         <div
           role="img"
-          aria-label="Ajustes de Stars Alike en un teléfono: compartir datos de uso está desactivado y la zona peligrosa muestra borrar toda mi actividad y eliminar cuenta."
-          className="relative mx-auto mt-16 aspect-[26/37] w-full max-w-80 [clip-path:inset(-6rem_-6rem_0_-6rem)] md:col-start-2 md:row-span-2 md:row-start-2 md:mt-10 md:max-w-none md:self-end xl:row-start-1 xl:mt-0"
+          aria-label="Ajustes de Stars Alike en un teléfono: compartir datos de uso está desactivado y la zona peligrosa muestra borrar los datos de este teléfono, borrar toda mi actividad y eliminar cuenta."
+          className="relative mx-auto mt-16 aspect-[26/43] w-full max-w-80 [clip-path:inset(-6rem_-6rem_0_-6rem)] md:col-start-2 md:row-span-2 md:row-start-2 md:mt-10 md:max-w-none md:self-end xl:row-start-1 xl:mt-0"
         >
           <Reveal className="absolute inset-x-0 top-0">
             <PhoneFrame aspect="411 / 923">

@@ -1,35 +1,37 @@
-import { Fingerprint, LockSimple } from "@phosphor-icons/react/dist/ssr";
+import { Fingerprint, LockSimple, LockSimpleOpen } from "@phosphor-icons/react/dist/ssr";
 
 /*
  * Vault vignette (Benefits row 3, "Solo para ti"). An illustration, not a
  * screenshot: a short stack of pages rises from the bottom edge; the front
- * page is veiled (its lines are soft bars under a blur) and sealed by a
- * fingerprint. Built only from system surfaces, hairlines, the accent and
- * Phosphor icons, over a dot grid drawn as an SVG pattern (no gradients).
+ * page is veiled (its writing under a blur) and sealed by a fingerprint.
+ * Built only from system surfaces, hairlines, the accent and Phosphor icons,
+ * over a dot grid drawn as an SVG pattern (no gradients).
+ *
+ * It plays what the vault does, on a loop (globals.css, "Vault loop"): the
+ * seal is pressed and sends out a ring, the veil lifts and the writing can be
+ * read, the lock opens; after a while the page veils itself again. Filter,
+ * opacity and transform only. Still (reduced motion, no CSS animation) it
+ * rests veiled and sealed.
  *
  * The scene keeps the 16:10 proportion of the tablet scenes around it, and
  * every position is a percentage of it, so the composition holds from a
  * 358px phone column to the 790px desktop scene.
  */
 
-const LINE_WIDTHS = [
-  "w-full",
-  "w-11/12",
-  "w-full",
-  "w-2/3",
-  "w-0",
-  "w-full",
-  "w-10/12",
-  "w-full",
-  "w-11/12",
-  "w-3/4",
-];
+const PRIVATE_PAGE = {
+  title: "Lo que no le dije a nadie",
+  paragraphs: [
+    "Hoy renuncié. Nadie lo sabe todavía y me gusta que por una noche sea solo mío.",
+    "Tengo miedo y también ganas. Mañana lo cuento; hoy lo escribo aquí, donde nadie más lo lee.",
+    "Si sale mal, por lo menos lo intenté con las manos limpias.",
+  ],
+};
 
 export default function VaultVignette() {
   return (
     <div
       role="img"
-      aria-label="Ilustración: una página guardada en la bóveda aparece velada y se abre con tu huella."
+      aria-label="Ilustración: una página guardada en la bóveda aparece velada, se abre con tu huella y vuelve a velarse."
       className="relative isolate aspect-16/10 overflow-hidden rounded-3xl bg-surface-1 ring-1 ring-line lg:rounded-4xl"
     >
       <DotGrid />
@@ -47,36 +49,42 @@ export default function VaultVignette() {
         />
 
         <div className="relative aspect-4/5 overflow-hidden rounded-2xl bg-surface-3 ring-1 ring-white/10 shadow-device-front">
-          {/* The veiled content: a title and two paragraphs, softly blurred. */}
-          <div className="flex flex-col gap-2 p-4 blur-xs md:gap-4 md:p-8">
-            <span className="h-2 w-1/2 rounded-full bg-white/25 md:h-3" />
-            <span className="my-1 h-px w-full bg-white/10 md:my-2" />
-            {LINE_WIDTHS.map((width, index) => (
-              <span key={index} className={`h-1 rounded-full bg-white/15 md:h-2 ${width}`} />
+          {/* The private writing, under the veil until the seal is pressed. */}
+          <div className="vault-veil flex flex-col gap-2 p-4 blur-xs md:gap-4 md:p-8">
+            <p className="pr-8 text-sm font-semibold text-fg md:text-xl">{PRIVATE_PAGE.title}</p>
+            <span className="h-px w-full bg-white/10" />
+            {PRIVATE_PAGE.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="text-xs text-fg-secondary md:text-base">
+                {paragraph}
+              </p>
             ))}
           </div>
 
           <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-surface-4 ring-1 ring-white/10 md:top-6 md:right-6 md:size-8">
-            <LockSimple aria-hidden="true" className="size-3 text-fg-secondary md:size-4" />
+            <LockSimple aria-hidden="true" className="vault-locked size-3 text-fg-secondary md:size-4" />
+            <LockSimpleOpen
+              aria-hidden="true"
+              className="vault-unlocked absolute size-3 text-accent opacity-0 md:size-4"
+            />
           </span>
         </div>
       </div>
 
-      {/* Fingerprint seal, centred on the visible part of the front page. The
-          outer ring pulses twice when the scene is revealed (data-seal-pulse,
-          globals.css), then rests; still, it stays drawn. */}
+      {/* Fingerprint seal, centred on the visible part of the front page. It
+          is pressed, sends out a ring and gives way while the page is open. */}
       <div className="absolute top-[60%] left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center">
         <span
           aria-hidden="true"
-          data-seal-pulse=""
-          className="absolute size-24 rounded-full ring-1 ring-accent/40 md:size-40"
+          className="vault-ring absolute size-24 rounded-full opacity-0 ring-1 ring-accent/60 md:size-40"
         />
-        <span
-          aria-hidden="true"
-          className="absolute size-20 rounded-full ring-1 ring-accent/15 md:size-32"
-        />
-        <span className="relative flex size-14 items-center justify-center rounded-full bg-canvas ring-1 ring-accent/50 shadow-glow md:size-20">
-          <Fingerprint aria-hidden="true" className="size-8 text-accent md:size-10" />
+        <span className="vault-seal relative flex items-center justify-center">
+          <span
+            aria-hidden="true"
+            className="absolute size-20 rounded-full ring-1 ring-accent/15 md:size-32"
+          />
+          <span className="relative flex size-14 items-center justify-center rounded-full bg-canvas ring-1 ring-accent/50 shadow-glow md:size-20">
+            <Fingerprint aria-hidden="true" className="size-8 text-accent md:size-10" />
+          </span>
         </span>
       </div>
     </div>

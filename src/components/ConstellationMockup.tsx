@@ -34,6 +34,9 @@ import {
 
 const W = 960;
 const H = 600;
+/** The screen of a large tablet; the graph keeps its 960 × 600 drawing, enlarged. */
+const WIDE_W = 1280;
+const WIDE_H = 800;
 
 /** Node centres in dp, keyed by notebook id, page id and `tag:` + tag. */
 const POSITIONS: GraphPositions = {
@@ -109,7 +112,10 @@ export default function ConstellationMockup({
   active,
   starCount,
   closeup = false,
+  wide = false,
 }: {
+  /** On a 1280 × 800 dp screen: the same graph, 1.2 times larger, centred. */
+  wide?: boolean;
   active: boolean;
   /** Zoomed in on three notebooks, with a page that keeps arriving. */
   closeup?: boolean;
@@ -123,8 +129,13 @@ export default function ConstellationMockup({
     >
       <MockupStarfield active={active} starCount={starCount} className="absolute inset-0 size-full" />
 
-      <ScaledCanvas width={W} height={H}>
-        <GraphSvg graph={closeup ? CLOSEUP : GRAPH} width={W} height={H} bornId={closeup ? "walking" : undefined} />
+      <ScaledCanvas width={wide ? WIDE_W : W} height={wide ? WIDE_H : H}>
+        <div
+          className={wide ? "absolute top-[40px] left-[64px] origin-top-left scale-[1.2]" : "absolute inset-0"}
+          style={{ width: W, height: H }}
+        >
+          <GraphSvg graph={closeup ? CLOSEUP : GRAPH} width={W} height={H} bornId={closeup ? "walking" : undefined} />
+        </div>
 
         <header className="absolute top-[40px] left-[72px] leading-[normal]">
           <p className="font-pixel text-[12px] leading-[14px] tracking-[3px] whitespace-pre text-star">

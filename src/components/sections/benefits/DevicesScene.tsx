@@ -1,18 +1,17 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
-import { CloudCheck } from "@phosphor-icons/react/dist/ssr";
-import { asset } from "@/lib/assets";
-import { PhoneFrame, TabletFrame } from "@/components/ui/DeviceFrame";
+import { PhoneFrame, SystemBars, TabletFrame } from "@/components/ui/DeviceFrame";
 import ScaledCanvas from "@/components/ui/ScaledCanvas";
 import NavRail from "@/components/NavRail";
-import { EditorTablet } from "@/components/EditorMockup";
+import { EditorSheet, EditorTablet, type CloudSlot } from "@/components/EditorMockup";
+import { SyncBadge, SyncCloud, SyncLine } from "@/components/mockups/LiveSync";
+import { PHONE_H, PHONE_W } from "@/components/mockups/canvas";
 
 /*
  * Devices scene (Benefits row 4, "Del teléfono a tu tablet"). The same page
- * open on both devices: in front, the phone capture of `Lo que aprendí
- * caminando`, whose cloud in the corner is the indicator the copy talks
- * about; behind, the tablet editor with that page, coded (EditorMockup), its
- * cloud already checked.
+ * open on both devices, both coded (EditorMockup), and alive: a line is typed
+ * on the phone in front and arrives on the tablet behind half a second later;
+ * the cloud in each paper's corner and the mark between the devices show it
+ * on its way and then saved (mockups/LiveSync).
  *
  * The tablet is a small one, 960 × 600 dp, so its writing stays readable. On
  * phones it is 840 dp wide (the narrowest that keeps the sidebar) and scaled up
@@ -29,7 +28,8 @@ import { EditorTablet } from "@/components/EditorMockup";
  * The saved mark sits where the two devices meet, over no writing.
  */
 
-const PHONE_SRC = asset("/mockups/phone-editor.webp");
+/** Both papers draw their cloud from the scene's clock. */
+const liveCloud: CloudSlot = (cloud) => <SyncCloud {...cloud} />;
 
 export default function DevicesScene() {
   return (
@@ -44,25 +44,29 @@ export default function DevicesScene() {
           className="w-full [--tablet-screen:840/600] md:[--tablet-screen:960/600]"
         >
           <ScaledCanvas className="[--canvas-height:600] [--canvas-width:840] md:[--canvas-width:960]">
-            <EditorTablet page="walking" />
+            <EditorTablet page="walking" block={<SyncLine device="tablet" />} cloud={liveCloud} />
             <NavRail activeIndex={1} height={600} inCanvas />
           </ScaledCanvas>
         </TabletFrame>
       </div>
 
       <PhoneFrame
-        aspect="1080 / 2424"
+        aspect={`${PHONE_W} / ${PHONE_H}`}
         depth="front"
         className="absolute right-4 bottom-0 z-10 w-[30%] md:right-auto md:left-0 md:w-[26%]"
       >
-        <Image
-          src={PHONE_SRC}
-          alt="La misma página abierta en un teléfono, con la nube que indica si ya quedó guardada."
-          width={720}
-          height={1616}
-          sizes="(min-width: 1280px) 208px, (min-width: 768px) 26vw, 30vw"
-          className="block h-auto w-full"
-        />
+        <div
+          role="img"
+          aria-label="La misma página abierta en un teléfono, donde se escribe una línea nueva que llega a la tablet."
+        >
+          <ScaledCanvas width={PHONE_W} height={PHONE_H}>
+            <div className="absolute inset-0 bg-cosmos-void" />
+            <SystemBars device="phone" />
+            <div className="absolute inset-x-0 top-[53px] bottom-[26px]">
+              <EditorSheet page="walking" block={<SyncLine device="phone" />} cloud={liveCloud} />
+            </div>
+          </ScaledCanvas>
+        </div>
       </PhoneFrame>
 
       {/* Lights up after the devices land (data-light rides the row's reveal;
@@ -73,7 +77,7 @@ export default function DevicesScene() {
           style={{ "--light-delay": "480ms" } as CSSProperties}
           className="flex size-10 items-center justify-center rounded-full bg-surface-2 ring-1 ring-white/10 shadow-island inset-shadow-glass md:size-14"
         >
-          <CloudCheck aria-hidden="true" className="size-5 text-accent md:size-6" />
+          <SyncBadge />
         </span>
       </div>
     </div>

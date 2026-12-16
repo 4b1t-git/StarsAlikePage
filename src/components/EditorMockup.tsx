@@ -83,6 +83,15 @@ function PageTitle({ children }: { children: ReactNode }) {
  * The blocks of a page. Lines are 28dp tall; the app trims the first and last
  * line of every block, so consecutive blocks sit closer than that.
  */
+/** What draws a paper's cloud: it gets both glyphs and where the cloud goes. */
+export type CloudSlot = (cloud: { plain: string; done: string; size: number; className: string }) => ReactNode;
+
+function staticCloud(saved: boolean): CloudSlot {
+  return function Cloud({ plain, done, size, className }) {
+    return <AppIcon d={saved ? done : plain} size={size} className={className} />;
+  };
+}
+
 function PageBody({ page, children }: { page: DemoPage; children?: ReactNode }) {
   return (
     <div className="font-serif text-[16px] leading-[28px] text-pretty [&>*+*]:-mt-[6.3px]">
@@ -210,9 +219,12 @@ function FormatToolbar({ className }: { className?: string }) {
 export function EditorSheet({
   page: pageId,
   block,
+  cloud,
   scrolled = "0px",
 }: {
   page: DemoPageId;
+  /** Draws the cloud in the corner, in place of the plain one (see CloudSlot). */
+  cloud?: CloudSlot;
   /** The block being written, under the page's text. */
   block?: ReactNode;
   scrolled?: string;
@@ -249,11 +261,12 @@ export function EditorSheet({
 
       {/* Fixed chrome, on the paper */}
       <AppIcon d={ICON.back} size={20} className="absolute top-[18px] left-[18px] text-paper-ink" />
-      <AppIcon
-        d={ICON.cloud}
-        size={18}
-        className="absolute top-[19px] right-[59px] text-paper-ink-soft/55"
-      />
+      {(cloud ?? staticCloud(false))({
+        plain: ICON.cloud,
+        done: ICON.cloudDone,
+        size: 18,
+        className: "absolute top-[19px] right-[59px] text-paper-ink-soft/55",
+      })}
       <span className="absolute top-[8px] right-[8px] flex size-[40px] items-center justify-center text-[20px] leading-none text-star">
         ✦
       </span>
@@ -465,6 +478,7 @@ export function EditorTablet({
   width = 960,
   height = 600,
   block,
+  cloud,
   backlinks = true,
   saved = true,
 }: {
@@ -472,6 +486,8 @@ export function EditorTablet({
   width?: number;
   height?: number;
   block?: ReactNode;
+  /** Draws the cloud in the corner, in place of the one `saved` picks. */
+  cloud?: CloudSlot;
   backlinks?: boolean;
   saved?: boolean;
 }) {
@@ -490,11 +506,12 @@ export function EditorTablet({
             </div>
             {backlinks ? <PaperBacklinks page={page} /> : null}
           </div>
-          <AppIcon
-            d={saved ? ICON.cloudDone : ICON.cloud}
-            size={18}
-            className="absolute top-[19px] right-[31px] text-paper-ink-soft/55"
-          />
+          {(cloud ?? staticCloud(saved))({
+            plain: ICON.cloud,
+            done: ICON.cloudDone,
+            size: 18,
+            className: "absolute top-[19px] right-[31px] text-paper-ink-soft/55",
+          })}
           <FormatToolbar className="right-[32px] bottom-[24px] left-[24px]" />
         </div>
       </div>

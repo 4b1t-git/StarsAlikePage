@@ -12,6 +12,11 @@ import { cx } from "@/components/ui/cx";
  *   Encabezado 2 → the menu closes and a heading is typed → it rests, clears
  *   and starts again.
  *
+ * Nothing snaps: each character fades in as it lands, the menu opens on a
+ * spring and filters as the command is typed (its highlight slides to the
+ * first match, the rows that no longer match step back), and the block cross
+ * fades between its states.
+ *
  * It goes inside the paper of an EditorMockup layout (`block`), in the app's
  * dp. Without JavaScript, with reduced motion and before it starts, it rests
  * on the `/` with the menu open. While the `/` goes down it sets
@@ -68,6 +73,19 @@ const FRAMES: Frame[] = [
 
 /** The frame shown at rest: the `/` typed, the menu open. */
 const REST = 1;
+
+/** A menu row and the distance from one row to the next, in dp. */
+const ROW_HEIGHT = 44;
+const ROW_PITCH = ROW_HEIGHT + 2;
+
+/** Text that arrives a character at a time: each new one fades in (`type-in`). */
+function Typed({ text }: { text: string }) {
+  return Array.from(text, (character, index) => (
+    <span key={index} className="type-in">
+      {character}
+    </span>
+  ));
+}
 
 function Caret({ blink = false }: { blink?: boolean }) {
   return (
@@ -128,7 +146,11 @@ export default function LiveSlashBlock({
   }, [slashDown]);
 
   const menuOpen = frame.kind === "command";
-  const picked = menuOpen && frame.typed === PICKED.length;
+  // The menu filters as the command is typed: the first match is selected,
+  // the rest of the matches stay, what no longer matches steps back.
+  const typedCommand = menuOpen ? PICKED.slice(0, frame.typed) : "";
+  const matches = (trigger: string) => trigger.startsWith(typedCommand);
+  const selectedIndex = typedCommand ? COMMANDS.findIndex(({ trigger }) => matches(trigger)) : -1;
 
   return (
     <div ref={ref} className="relative">
@@ -139,20 +161,20 @@ export default function LiveSlashBlock({
         )}
       >
         {frame.kind === "hint" ? (
-          <p>
+          <p key="hint" className="state-in">
             <Caret blink />
             <span className="text-paper-ink-soft/31">Escribe aquí o usa &quot;/&quot; para comandos…</span>
           </p>
         ) : null}
         {frame.kind === "command" ? (
-          <p>
-            /{PICKED.slice(0, frame.typed)}
+          <p key="command">
+            <Typed text={`/${PICKED.slice(0, frame.typed)}`} />
             <Caret blink={frame.typed === 0} />
           </p>
         ) : null}
         {frame.kind === "heading" || frame.kind === "clearing" ? (
-          <p className="pt-[8px] text-[22px] leading-[30px] font-semibold">
-            {HEADING.slice(0, frame.typed)}
+          <p key="heading" className="pt-[8px] text-[22px] leading-[30px] font-semibold">
+            <Typed text={HEADING.slice(0, frame.typed)} />
             <Caret blink={frame.typed === 0 || frame.typed === HEADING.length} />
           </p>
         ) : null}
@@ -174,38 +196,48 @@ export default function LiveSlashBlock({
         <p className="pt-[12px] pr-[14px] pb-[4px] pl-[16px] font-pixel text-[11px] tracking-[2.5px] text-star/70">
           FORMATO
         </p>
-        {COMMANDS.slice(0, rows).map(({ trigger, label, icon }) => {
-          const selected = picked && trigger === PICKED;
-          return (
-            <div
-              key={trigger}
-              className={cx(
-                "mx-[8px] my-[2px] flex items-center gap-[12px] rounded-[10px] px-[8px] py-[6px] transition-colors duration-200 ease-fluid",
-                selected ? "bg-star/12" : "bg-transparent",
-              )}
-            >
-              <span
+        <div className="relative mx-[8px] mt-[2px] flex flex-col gap-[2px]">
+          {/* One highlight that slides to the selected row, as a finger would. */}
+          <span
+            className={cx(
+              "absolute inset-x-0 top-0 rounded-[10px] bg-star/12 transition-[opacity,transform] duration-500 ease-spring",
+              selectedIndex < 0 ? "opacity-0" : "opacity-100",
+            )}
+            style={{ height: ROW_HEIGHT, transform: `translateY(${Math.max(selectedIndex, 0) * ROW_PITCH}px)` }}
+          />
+          {COMMANDS.slice(0, rows).map(({ trigger, label, icon }, row) => {
+            const selected = row === selectedIndex;
+            return (
+              <div
+                key={trigger}
                 className={cx(
-                  "flex size-[32px] shrink-0 items-center justify-center rounded-[8px] border-[0.5px] transition-colors duration-200 ease-fluid",
-                  selected
-                    ? "border-star/45 bg-star/14 text-star"
-                    : "border-mockup-ink/10 bg-mockup-ink/5 text-mockup-ink/78",
+                  "relative flex items-center gap-[12px] rounded-[10px] px-[8px] py-[6px] transition-opacity duration-300 ease-fluid",
+                  matches(trigger) ? "opacity-100" : "opacity-30",
                 )}
               >
-                <AppIcon d={icon} size={17} />
-              </span>
-              <span className="text-[14px] text-mockup-ink/90">{label}</span>
-              <span
-                className={cx(
-                  "ml-auto font-pixel text-[11px] tracking-[0.5px] transition-colors duration-200 ease-fluid",
-                  selected ? "text-star" : "text-mockup-ink/32",
-                )}
-              >
-                /{trigger}
-              </span>
-            </div>
-          );
-        })}
+                <span
+                  className={cx(
+                    "flex size-[32px] shrink-0 items-center justify-center rounded-[8px] border-[0.5px] transition-colors duration-300 ease-fluid",
+                    selected
+                      ? "border-star/45 bg-star/14 text-star"
+                      : "border-mockup-ink/10 bg-mockup-ink/5 text-mockup-ink/78",
+                  )}
+                >
+                  <AppIcon d={icon} size={17} />
+                </span>
+                <span className="text-[14px] text-mockup-ink/90">{label}</span>
+                <span
+                  className={cx(
+                    "ml-auto font-pixel text-[11px] tracking-[0.5px] transition-colors duration-300 ease-fluid",
+                    selected ? "text-star" : "text-mockup-ink/32",
+                  )}
+                >
+                  /{trigger}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

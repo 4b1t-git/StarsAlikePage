@@ -33,10 +33,12 @@ import {
  * accent and theme are CSS variables and classes on the device layers only,
  * so the page chrome keeps its Turquesa accent. No global events.
  *
- * Motion. Each device shows a live layer and, for 700ms after a change, the
- * outgoing layer above or below it: a screen change slides in the direction
- * of travel, a theme or accent change cross fades (globals.css, "Showcase
- * layer motion"). Transform and opacity only; with reduced motion changes
+ * Motion, the app's own (globals.css, "Showcase layer motion"). Each device
+ * shows a live layer and, during a change, the outgoing one. A section change
+ * slides as DashboardScreen.kt slides it: the phone sideways, the tablet up
+ * or down, a full screen of travel. A theme change is ThemeReveal.kt: the new
+ * theme spreads as a circle of light over the old frame. An accent change
+ * cross fades. Transform, opacity and mask only; with reduced motion changes
  * are instant. The rail and the phone's bottom bar sit above the layers and
  * stay put, as in the app.
  *
@@ -46,8 +48,8 @@ import {
  * when the tablet is hidden below `md`); outgoing layers draw a still frame.
  * Without JavaScript each device shows a still poster of its Inicio render.
  *
- * Canvases. The tablet screens share one 960 × 600 dp canvas (the size of
- * ConstellationMockup), so the rail and the sky never jump between screens;
+ * Canvases. The tablet screens share one 1280 × 800 dp canvas (a Galaxy Tab
+ * S9+ held sideways), so the rail and the sky never jump between screens;
  * the phone screens use the captures' 411 × 923 dp (src/components/mockups).
  */
 
@@ -159,7 +161,7 @@ function LookScope({
 
 function TabletRender({ screen, active }: { screen: ScreenId; active: boolean }) {
   if (screen === "cuaderno") return <TabletNotebook active={active} />;
-  if (screen === "constelacion") return <ConstellationMockup active={active} starCount={TABLET_STARS} />;
+  if (screen === "constelacion") return <ConstellationMockup active={active} starCount={TABLET_STARS} wide />;
   return <TabletHome active={active} />;
 }
 
@@ -309,7 +311,7 @@ export default function ShowcaseStage({ note }: { note?: ReactNode }) {
             inert
             className="grid justify-items-center md:grid-cols-[minmax(0,1600fr)_minmax(0,470fr)] md:items-end md:gap-6 lg:gap-8"
           >
-            <TabletFrame aspect="960 / 600" className="hidden w-full md:block">
+            <TabletFrame aspect="1280 / 800" className="hidden w-full md:block">
               {tabletLive ? (
                 <Layers
                   look={look}
