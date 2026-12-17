@@ -289,6 +289,29 @@
   .vault-unlocked { animation-name: vault-unlocked; }
 }
 
+/* Depth on scroll: a device scene travels 48px less than the page while its
+   row crosses the screen. Driven by the scroll position itself (a view
+   timeline, so no script and no scroll listener), only where the browser has
+   it, from `lg` (where copy and scene sit side by side) and with motion on.
+   Linear on purpose: the easing is the reader's own scrolling. */
+@keyframes scroll-drift {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: translateY(-24px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+    .scroll-drift {
+      animation: scroll-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
 /* A block being written (LiveSlashBlock): a typed character lands softly and
    a new state of the block fades up into place. */
 @keyframes type-in {

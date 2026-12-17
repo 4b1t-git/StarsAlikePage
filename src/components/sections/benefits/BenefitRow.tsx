@@ -45,7 +45,9 @@ export default function BenefitRow({
           flip ? "lg:col-start-1" : "lg:col-start-5",
         )}
       >
-        {scene}
+        {/* The scene drifts a little against the copy as the row crosses the
+            screen (globals.css, `scroll-drift`): depth, tied to the scroll. */}
+        <div className="scroll-drift">{scene}</div>
       </Reveal>
     </article>
   );
