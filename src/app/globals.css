@@ -246,6 +246,13 @@
   --shadow-glow: 0 0 0 4px rgb(64 224 208 / 0.06), 0 0 32px -4px rgb(64 224 208 / 0.35);
 }
 
+/* Hero stagger. The theme's animation values are resolved on :root, where
+   `--rise-delay` is not set, so the delay is read here, on the element. */
+.animate-hero-rise,
+.animate-hero-rise-slow {
+  animation-delay: var(--rise-delay, 0ms);
+}
+
 /* Depth on scroll: a device scene travels 48px less than the page while its
    row crosses the screen. Driven by the scroll position itself (a view
    timeline, so no script and no scroll listener), only where the browser has

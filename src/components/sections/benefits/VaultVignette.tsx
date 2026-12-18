@@ -223,7 +223,7 @@ export default function VaultVignette() {
 
         <div
           ref={paperRef}
-          className="paper-grain relative aspect-4/5 overflow-hidden rounded-[3cqw] shadow-device-front"
+          className="device-render paper-grain relative aspect-4/5 overflow-hidden rounded-[3cqw] shadow-device-front"
         >
           <span
             aria-hidden="true"
