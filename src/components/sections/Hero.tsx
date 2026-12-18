@@ -36,7 +36,7 @@ export default function Hero() {
     <section
       id="inicio"
       aria-labelledby="inicio-titulo"
-      className="relative overflow-x-clip pt-24 pb-20 md:pb-24"
+      className="relative overflow-x-clip pt-24 pb-8 md:pb-24"
     >
       {/* A sparse sky behind the copy: imagery, not a backdrop. It gathers
           near the top and is gone before the devices. */}
@@ -77,10 +77,13 @@ export default function Hero() {
           <ProofLine className="mt-6 animate-hero-rise [--rise-delay:320ms]" />
         </div>
 
-        <div className="pointer-events-none relative mt-12 pb-[46%] select-none md:mt-20 md:pb-[21%] lg:static lg:mt-12 lg:pb-0">
+        {/* On a phone the hero shows the app on a phone: one device, centred,
+            running off the bottom of the section. From `md` the tablet joins
+            it. */}
+        <div className="pointer-events-none relative mt-12 select-none max-md:h-96 max-md:overflow-hidden max-md:[mask-image:linear-gradient(to_bottom,black_72%,transparent)] md:mt-20 md:pb-[21%] lg:static lg:mt-12 lg:pb-0">
           <TabletFrame
             aspect="1920 / 1200"
-            className="w-[128%] max-w-none animate-hero-rise-slow [--rise-delay:240ms] md:w-[86%] lg:w-[84%]"
+            className="max-w-none animate-hero-rise-slow [--rise-delay:240ms] max-md:hidden md:w-[86%] lg:w-[84%]"
           >
             <Image
               src={TABLET_SRC}
@@ -89,8 +92,7 @@ export default function Hero() {
               height={1200}
               sizes="(min-width: 1280px) 1052px, (min-width: 768px) 86vw, 128vw"
               loading="eager"
-              fetchPriority="high"
-              className="block h-auto w-full"
+                            className="block h-auto w-full"
             />
             <HeroLive device="tablet" />
           </TabletFrame>
@@ -98,14 +100,14 @@ export default function Hero() {
           <PhoneFrame
             aspect="1080 / 2424"
             depth="front"
-            className="absolute top-10 right-0 z-10 w-[52%] animate-hero-rise-slow [--rise-delay:400ms] md:top-16 md:w-[30%] lg:top-6 lg:w-[23%]"
+            className="z-10 animate-hero-rise-slow [--rise-delay:400ms] max-md:mx-auto max-md:w-[68%] md:absolute md:top-16 md:right-0 md:w-[30%] lg:top-6 lg:w-[23%]"
           >
             <Image
               src={PHONE_SRC}
               alt="Inicio de Stars Alike en un teléfono: Buenos días, Alex, las cifras de la cuenta, los últimos cuadernos y la página para seguir escribiendo."
               width={720}
               height={1616}
-              sizes="(min-width: 1024px) 288px, (min-width: 768px) 30vw, 52vw"
+              sizes="(min-width: 1024px) 288px, (min-width: 768px) 30vw, 68vw"
               loading="eager"
               className="block h-auto w-full"
             />

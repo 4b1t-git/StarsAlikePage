@@ -1,5 +1,4 @@
 import type { RichText } from "./richText";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "./site";
 
 export type FaqItem = { question: string; answer: RichText };
 
@@ -27,12 +26,7 @@ export const FAQ: readonly FaqItem[] = [
   {
     question: "¿En qué dispositivos funciona?",
     answer:
-      "En teléfonos y tablets con Android 8.0 o superior. La interfaz se adapta a pantallas grandes.",
-  },
-  {
-    question: "¿Necesito una cuenta?",
-    answer:
-      "Sí. Inicias sesión con Google o con tu correo para que lo que escribes quede guardado y disponible en tus otros dispositivos.",
+      "En teléfonos y tablets con Android 8.0 o superior, en español y en inglés. Inicias sesión con Google o con tu correo y tus cuadernos te siguen de un dispositivo a otro.",
   },
   {
     question: "¿Funciona sin conexión?",
@@ -48,31 +42,11 @@ export const FAQ: readonly FaqItem[] = [
     ],
   },
   {
-    question: "¿Qué es la bóveda?",
-    answer: [
-      "Una protección por página. Las páginas en bóveda se muestran veladas y piden tu huella o el bloqueo del dispositivo para abrirse. Gratis puedes proteger hasta 3 páginas por cuaderno y con ",
-      PREMIUM,
-      " no hay límite.",
-    ],
-  },
-  {
     question: "¿Puedo sacar mis notas de la app?",
     answer: [
       "Sí. Puedes enviar el texto de cualquier página a otra app y, con ",
       PREMIUM,
       ", exportarla a PDF con su papel y su tipografía.",
-    ],
-  },
-  {
-    question: "¿En qué idiomas está?",
-    answer: "En español y en inglés.",
-  },
-  {
-    question: "¿Cómo contacto con soporte?",
-    answer: [
-      "Escribe a ",
-      { text: SUPPORT_EMAIL, href: SUPPORT_MAILTO },
-      ".",
     ],
   },
 ];

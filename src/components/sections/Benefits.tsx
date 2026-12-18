@@ -42,7 +42,7 @@ export default function Benefits() {
         title="Hecho para escribir, enlazar y volver"
       />
 
-      <div className="mt-16 flex flex-col gap-24 md:mt-20">
+      <div className="mt-12 flex flex-col gap-20 md:mt-20 lg:gap-24">
         <BenefitRow
           icon={<PencilSimpleLine aria-hidden="true" className="size-5" />}
           title="Escribe sin distracciones"
@@ -85,22 +85,20 @@ export default function Benefits() {
         </BenefitRow>
       </div>
 
-      {/* Closing row: names only, on the same column lines as the rows above
-          (four columns of label, eight of content). */}
-      <Reveal className="mt-24 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-x-12 xl:gap-x-16">
-        <h3 className="text-xl font-semibold tracking-tight text-fg lg:col-span-4">
+      {/* Closing row: names only, as a line of small chips, on the same
+          column lines as the rows above. */}
+      <Reveal className="mt-16 grid gap-4 lg:mt-24 lg:grid-cols-12 lg:items-center lg:gap-x-12 xl:gap-x-16">
+        <h3 className="text-base font-semibold text-fg lg:col-span-4 lg:text-xl lg:tracking-tight">
           También incluye
         </h3>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
+        <ul className="flex flex-wrap gap-2 lg:col-span-8">
           {ALSO_INCLUDED.map(({ label, Icon }) => (
             <li
               key={label}
-              className="flex items-center gap-4 rounded-2xl bg-surface-1 p-4 ring-1 ring-white/10 inset-shadow-glass"
+              className="flex items-center gap-2 rounded-full bg-surface-1 py-2 pr-4 pl-3 text-sm font-medium text-fg ring-1 ring-white/10 inset-shadow-glass"
             >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-accent">
-                <Icon aria-hidden="true" className="size-5" />
-              </span>
-              <span className="text-base font-medium text-fg">{label}</span>
+              <Icon aria-hidden="true" className="size-4 text-accent" />
+              {label}
             </li>
           ))}
         </ul>
