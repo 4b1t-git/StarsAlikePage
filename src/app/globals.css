@@ -1,690 +1,1082 @@
 @import "tailwindcss";
 
-/* Accent ("star") colors are kept NON-inline so the generated utilities
-   (text-star, bg-star, from-star, border-star, fill-star…) resolve
-   var(--color-star) instead of an inlined literal. AccentChoreography updates
-   the main value continuously; the translucent variants derive from it. */
+/* ==========================================================================
+   1. PAGE CHROME DESIGN SYSTEM
+   Every value here comes from the landing-page-design and
+   redesign-existing-projects skills (see odd/tasks/premium-landing-redesign.md,
+   S4). Page chrome must only use these tokens:
+
+   Colors     bg-canvas (#000) · bg-surface-1..4 (#181818 #1F1F1F #272727 #313131)
+              text-fg · text-fg-secondary · text-fg-tertiary
+              border-line · border-line-strong · text-accent (Turquesa, sparingly)
+   Type       font-sans (Geist) · font-mono (Geist Mono, numerals and key hints only)
+              Tailwind type scale only, weights 400/500/600, never italic.
+   Spacing    Tailwind steps 0 0.5 1 2 3 4 6 8 10 12 16 20 24 only.
+   Radius     Tailwind radius scale; nested shape = outer radius minus gap.
+   Motion     ease-fluid + duration-700 baseline; micro interactions >= 300ms.
+              Bare `transition-*` utilities already default to ease-fluid/300ms.
+   Depth      shadow-device / shadow-island, inset-shadow-glass, hairline rings.
+   Layers     z-0 content · z-10 raised content · z-30 mobile menu overlay ·
+              z-40 navigation island · z-50 skip link · grain overlay on top.
+   ========================================================================== */
+
 @theme {
-  --color-star: #40E0D0;
-  --color-star-dim: #40E0D0cc;
-  --color-star-soft: #40E0D055;
-  --color-star-ghost: #40E0D015;
+  --color-canvas: #000000;
+  --color-surface-1: #181818;
+  --color-surface-2: #1f1f1f;
+  --color-surface-3: #272727;
+  --color-surface-4: #313131;
+
+  --color-fg: #ffffff;
+  --color-fg-secondary: rgb(255 255 255 / 0.68);
+  --color-fg-tertiary: rgb(255 255 255 / 0.48);
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+
+  /* The one chrome accent. Fixed: it never follows the showcase picker. */
+  --color-accent: #40e0d0;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Real springs, sampled into linear(): `spring` settles with a whisper of
+     overshoot (things that land), `spring-bouncy` with a visible one (things
+     that pop). Stiffness 170 and 260, damping 22 and 20, mass 1. */
+  --ease-spring: linear(
+    0, 0.0223, 0.0785, 0.1556, 0.2438, 0.3358, 0.4266, 0.5127, 0.5921, 0.6635, 0.7265, 0.781,
+    0.8275, 0.8666, 0.8989, 0.9252, 0.9464, 0.9631, 0.9761, 0.986, 0.9933, 0.9986, 1.0023,
+    1.0048, 1.0062, 1.007, 1.0072, 1.007, 1.0066, 1.0061, 1.0054, 1.0048, 1.0041, 1.0035,
+    1.0029, 1.0024, 1.002, 1.0016, 1.0012, 1.001, 1
+  );
+  --ease-spring-bouncy: linear(
+    0, 0.0312, 0.1109, 0.2209, 0.3462, 0.4752, 0.5992, 0.7122, 0.8107, 0.8929, 0.9584, 1.0081,
+    1.0435, 1.0664, 1.079, 1.0834, 1.0816, 1.0755, 1.0667, 1.0563, 1.0456, 1.0351, 1.0255,
+    1.0171, 1.01, 1.0043, 0.9999, 0.9968, 0.9947, 0.9935, 0.9931, 0.9931, 0.9936, 0.9943,
+    0.9952, 0.996, 0.9969, 0.9977, 0.9985, 0.9991, 1
+  );
+  /* A sine in and out, for anything that loops (breathing, bobbing). */
+  --ease-breathe: cubic-bezier(0.37, 0, 0.63, 1);
+  /* The app's own curves: FastOutSlowIn (section slides, theme reveal) and
+     EmphasizedDecelerate (an accent change). */
+  --ease-app: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-app-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --default-transition-duration: 300ms;
+  --default-transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Hero heading and subheading measure (skill B5). Use `max-w-hero`. */
+  --container-hero: 680px;
+
+  /* One light source, straight above. Shadows are tinted, never flat grey. */
+  --shadow-device:
+    0 2px 4px -2px rgb(0 0 0 / 0.7), 0 24px 48px -16px rgb(0 0 0 / 0.9),
+    0 40px 96px -32px rgb(64 224 208 / 0.14);
+  --shadow-device-front:
+    0 2px 4px -2px rgb(0 0 0 / 0.8), 0 24px 40px -12px rgb(0 0 0 / 0.95),
+    0 48px 96px -24px rgb(0 0 0 / 0.9), 0 32px 80px -32px rgb(64 224 208 / 0.18);
+  --shadow-island: 0 8px 32px -8px rgb(0 0 0 / 0.9), 0 2px 8px -4px rgb(0 0 0 / 0.6);
+  --inset-shadow-glass: inset 0 1px 0 0 rgb(255 255 255 / 0.08);
+  --inset-shadow-bezel: inset 0 1px 0 0 rgb(255 255 255 / 0.1);
+
+  /* Hero entrance (CSS only, no JS). Stagger with `[--rise-delay:80ms]`. */
+  --animate-hero-rise: hero-rise 1100ms var(--ease-fluid) var(--rise-delay, 0ms) both;
+  --animate-hero-rise-slow: hero-rise-slow 1600ms var(--ease-fluid) var(--rise-delay, 0ms)
+    both;
+  --animate-star-twinkle: star-twinkle 5s var(--ease-fluid) infinite;
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+
+  @keyframes hero-rise-slow {
+    from {
+      opacity: 0;
+      transform: translateY(4rem) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes star-twinkle {
+    0%,
+    100% {
+      opacity: var(--star-opacity, 0.5);
+    }
+    50% {
+      opacity: 0.08;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    /* Keeps anchored headings clear of the floating navigation island. */
+    scroll-padding-top: 6rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" 0, "cv11" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  /* No orphaned words: headings balance, running text wraps pretty. Device
+     renders opt out below so the app depiction keeps its own wrapping. */
+  :where(h1, h2, h3, h4) {
+    text-wrap: balance;
+  }
+  :where(p, li, dd, figcaption, blockquote) {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: rgb(64 224 208 / 0.28);
+    color: var(--color-fg);
+  }
+
+  /* Subtle fixed film grain to break digital flatness. Static, no blend mode. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.75 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+}
+
+@layer components {
+  /* Hero heading only: the single permitted gradient, on text (skill B5). */
+  .text-hero-gradient {
+    background-image: linear-gradient(to right, #ffffff, #9b9b9b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Scroll reveal (src/components/ui/Reveal.tsx). Content is visible until the
+     reveal runtime has booted, so pages work without JavaScript, and it is never
+     hidden for visitors who prefer reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) {
+      opacity: 0;
+      transform: translateY(4rem);
+      filter: blur(12px);
+    }
+
+    [data-reveal][data-revealed] {
+      transition-property: opacity, transform, filter;
+      transition-duration: 1000ms;
+      transition-timing-function: var(--ease-fluid);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* ==========================================================================
+   1b. SECTION MOTION AND DEPTH (added with tagline, benefits, how it works)
+   Additive only: nothing in section 1 is redefined. Every hidden or muted
+   state below is keyed on JavaScript having booted (`data-reveal-ready`,
+   `data-armed`) and on motion being allowed, so the page reads complete
+   without JavaScript and with prefers-reduced-motion. Only opacity,
+   transform and filter animate.
+
+   Tokens      shadow-key (Keycap) · shadow-glow (a lit accent mark)
+   Hooks       [data-scroll-words] ScrollWords: words muted to 30% until lit
+               [data-draw]  a hairline grows from its origin on reveal
+               [data-light] a mark switches on after --light-delay on reveal
+               [data-comet] a light rides a drawn line's leading edge
+               [data-link]  an SVG link is drawn after --light-delay on reveal
+               [data-press] a Keycap goes down while its scene has data-key-down
+               .caret-blink the caret of a block being written
+   The last five follow the nearest <Reveal> ancestor (data-reveal).
+   ========================================================================== */
+
+@theme {
+  /* A key cap's skirt and drop, lit from above like every other shadow. */
+  --shadow-key:
+    0 1px 0 0 rgb(255 255 255 / 0.05), 0 6px 0 -1px #181818,
+    0 24px 40px -16px rgb(0 0 0 / 0.95);
+  /* The head of the light that runs a line: a white core in an accent halo. */
+  --shadow-comet: 0 0 0 2px rgb(64 224 208 / 0.35), 0 0 16px 4px rgb(64 224 208 / 0.55);
+  /* Soft accent halo for a mark that is on (fingerprint seal, step nodes). */
+  --shadow-glow: 0 0 0 4px rgb(64 224 208 / 0.06), 0 0 32px -4px rgb(64 224 208 / 0.35);
+}
+
+/* Hero stagger. The theme's animation values are resolved on :root, where
+   `--rise-delay` is not set, so the delay is read here, on the element. */
+.animate-hero-rise,
+.animate-hero-rise-slow {
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+/* Depth on scroll: a device scene travels 48px less than the page while its
+   row crosses the screen. Driven by the scroll position itself (a view
+   timeline, so no script and no scroll listener), only where the browser has
+   it, from `lg` (where copy and scene sit side by side) and with motion on.
+   Linear on purpose: the easing is the reader's own scrolling. */
+@keyframes scroll-drift {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: translateY(-24px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+    .scroll-drift {
+      animation: scroll-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+/* A block being written (LiveSlashBlock): a typed character lands softly and
+   a new state of the block fades up into place. */
+@keyframes type-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes state-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .type-in {
+    animation: type-in 140ms var(--ease-app) both;
+  }
+  .state-in {
+    animation: state-in 420ms var(--ease-fluid) both;
+  }
+}
+
+/* A mark that has just changed (the sync cloud) lands on a spring. Outside
+   the motion media query nothing plays: the mark is simply there. */
+@keyframes sync-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sync-pop {
+    animation: sync-pop 520ms var(--ease-spring-bouncy) both;
+  }
+}
+
+@keyframes mark-ripple {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@keyframes link-pulse {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 0.16;
+  }
+  9% {
+    opacity: 1;
+    stroke-dashoffset: -1;
+  }
+  9.1%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
+/* Caret of a block being written (.caret-blink). Outside @theme: no utility
+   uses it. */
+@keyframes caret-blink {
+  0%,
+  40%,
+  100% {
+    opacity: 1;
+  }
+  60%,
+  85% {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  /* The light that runs a drawn line is gone once the line is drawn; a ripple
+     and a link's travelling light only exist while they play. */
+  [data-comet],
+  [data-ripple],
+  [data-link-pulse] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scroll-words][data-armed] [data-word] {
+      opacity: 0.3;
+      transition: opacity 700ms var(--ease-fluid);
+    }
+    [data-scroll-words][data-armed] [data-word][data-lit] {
+      opacity: 1;
+    }
+    [data-scroll-words][data-instant] [data-word] {
+      transition: none;
+    }
+
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-draw] {
+      transform: scaleY(0);
+    }
+    @media (width >= 64rem) {
+      :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-draw] {
+        transform: scaleX(0);
+      }
+    }
+    [data-reveal][data-revealed] [data-draw] {
+      transition: transform 1800ms var(--ease-fluid) 240ms;
+    }
+
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-light] {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    [data-reveal][data-revealed] [data-light] {
+      transition-property: opacity, transform;
+      transition-duration: 700ms;
+      transition-timing-function: var(--ease-fluid);
+      transition-delay: var(--light-delay, 0ms);
+    }
+
+    /* The light on a drawn line's leading edge: it travels with the line,
+       then gives way to the star the line ends in. */
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-comet] {
+      opacity: 1;
+      transform: translateY(-100%);
+    }
+    @media (width >= 64rem) {
+      :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-comet] {
+        transform: translateX(-100%);
+      }
+    }
+    [data-reveal][data-revealed] [data-comet] {
+      transition:
+        transform 1800ms var(--ease-fluid) 240ms,
+        opacity 500ms var(--ease-fluid) 1900ms;
+    }
+
+    /* A mark that lands with a spring instead of easing in. */
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-light="spring"] {
+      transform: scale(0.2);
+    }
+    [data-reveal][data-revealed] [data-light="spring"] {
+      transition:
+        opacity 400ms var(--ease-fluid) var(--light-delay, 0ms),
+        transform 700ms var(--ease-spring-bouncy) var(--light-delay, 0ms);
+    }
+    /* The ring a mark sends out as it lands. */
+    [data-reveal][data-revealed] [data-ripple] {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mark-ripple 1400ms var(--ease-fluid) var(--light-delay, 0ms) forwards;
+    }
+    /* The light that travels a link as it is drawn, and again every 10s. */
+    [data-reveal][data-revealed] [data-link-pulse] {
+      stroke-dasharray: 0.16 1.16;
+      animation: link-pulse 10s var(--ease-fluid) var(--light-delay, 0ms) infinite both;
+    }
+
+    /* A link between two stars is drawn out after --light-delay. */
+    [data-link] {
+      stroke-dasharray: 1;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-link] {
+      stroke-dashoffset: 1;
+    }
+    [data-reveal][data-revealed] [data-link] {
+      transition: stroke-dashoffset 900ms var(--ease-fluid) var(--light-delay, 0ms);
+    }
+    [data-star-breathe] {
+      animation: graph-star-breathe 7s var(--ease-breathe) var(--star-delay, 0ms) infinite;
+    }
+
+    /* A Keycap goes down while its scene types the key (LiveSlashBlock sets
+       data-key-down on the scene for the length of the press). */
+    [data-press] {
+      transition: transform 600ms var(--ease-spring-bouncy);
+    }
+    [data-key-down] [data-press] {
+      transition: transform 90ms var(--ease-app);
+      transform: translateY(4px) scale(0.98);
+    }
+    .caret-blink {
+      animation: caret-blink 1100ms var(--ease-breathe) infinite;
+    }
+
+  }
+}
+
+/* ==========================================================================
+   1c. CLOSING SECTIONS (trust, FAQ, final call to action)
+   Additive, same contract as 1b: hidden or muted states only apply once the
+   reveal runtime has booted and motion is allowed, and only transform, opacity
+   and filter animate. The one exception is S4's own: a disclosure panel
+   transitions its block size, because opening it is a layout change by definition.
+   ========================================================================== */
+
+@layer components {
+  /* Usage data switch (sections/trust/SettingsScreen.tsx), at rest: off. Before
+     its reveal it is on, the app's default, then it slides off once. The
+     switch sets --thumb-travel (from the off dot to the on disc) and
+     --thumb-grow (the disc's radius over the dot's) from its own geometry, so
+     each thumb can stand in the other's place. */
+  [data-switch] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-switch^="on-"] {
+    opacity: 0;
+  }
+  [data-switch="on-thumb"] {
+    transform: translateX(calc(-1 * var(--thumb-travel))) scale(calc(1 / var(--thumb-grow)));
+  }
+
+  /* Closing mark (sections/final/ClosingMark.tsx), at rest: finished, its star
+     still holding a little of the accent. */
+  [data-mark] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  /* The star's solid side: one copy per unit of depth, each let down its own. */
+  [data-ink="depth"] {
+    transform: translateY(var(--ink-depth));
+  }
+  [data-mark="page-left"] {
+    transform-origin: right;
+  }
+  [data-mark="page-right"] {
+    transform-origin: left;
+  }
+  /* The star's own light: a soft fill held close to its outline, so it reads
+     as the star lit, never as a halo washing the background. */
+  [data-mark="glow"] {
+    opacity: 0.3;
+    filter: blur(10px);
+  }
+
+  /* FAQ constellation (ui/BookConstellation.tsx): a star rests unlit. The FAQ
+     writes the rule that lights star n while question n is open
+     (sections/Faq.tsx), from the list itself. */
+  [data-star-light] {
+    opacity: 0;
+    transform: scale(0.6);
+    transform-box: fill-box;
+    transform-origin: center;
+    filter: drop-shadow(0 0 6px rgb(64 224 208 / 0.55));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-horizon] {
+      transform: scaleX(0);
+    }
+    [data-reveal][data-revealed] [data-horizon] {
+      transition: transform 1800ms var(--ease-fluid);
+    }
+
+    /* Ajustes, the danger zone: closed until the switch has moved, then it
+       opens with the app's own timing (chevron 220ms, rows 260ms; a touch
+       longer here, where nobody tapped it). */
+    [data-danger="chevron"] {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-danger="chevron"] {
+      transform: rotate(180deg);
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-danger="rows"] {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-danger="below"] {
+      transform: translateY(calc(var(--danger-rows) * -1));
+    }
+    [data-reveal][data-revealed] [data-danger="chevron"] {
+      transition: transform 440ms var(--ease-app) 2700ms;
+    }
+    [data-reveal][data-revealed] [data-danger="rows"] {
+      clip-path: inset(0);
+      transition: clip-path 520ms var(--ease-app) 2700ms, opacity 200ms var(--ease-app) 2700ms;
+    }
+    [data-reveal][data-revealed] [data-danger="below"] {
+      transition: transform 520ms var(--ease-app) 2700ms;
+    }
+
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-switch^="on-"] {
+      opacity: 1;
+      transform: none;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-switch^="off-"] {
+      opacity: 0;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-switch="off-thumb"] {
+      transform: translateX(var(--thumb-travel)) scale(var(--thumb-grow));
+    }
+    [data-reveal][data-revealed] [data-switch] {
+      transition: opacity 700ms var(--ease-fluid) 1600ms, transform 700ms var(--ease-fluid) 1600ms;
+    }
+
+    /* The inked mark, laid by a pen: a contour is drawn out (stroke), its
+       shape fills with ink (fill), the star lets its solid side down (depth). */
+    [data-ink="stroke"] {
+      stroke-dasharray: 1;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-ink="stroke"] {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    [data-reveal][data-revealed] [data-ink="stroke"] {
+      transition:
+        stroke-dashoffset 1100ms var(--ease-app) var(--light-delay, 0ms),
+        opacity 150ms var(--ease-fluid) var(--light-delay, 0ms);
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-ink="fill"],
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-ink="depth"] {
+      opacity: 0;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-ink="depth"] {
+      transform: none;
+    }
+    [data-reveal][data-revealed] [data-ink="fill"] {
+      transition: opacity 600ms var(--ease-fluid) var(--light-delay, 0ms);
+    }
+    [data-reveal][data-revealed] [data-ink="depth"] {
+      transition:
+        transform 900ms var(--ease-spring) var(--light-delay, 0ms),
+        opacity 150ms var(--ease-fluid) var(--light-delay, 0ms);
+    }
+
+    /* Pages open from the spine, the star rises, the lights come on. */
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-mark] {
+      opacity: 0;
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-mark^="page-"] {
+      transform: scaleX(0);
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-mark="star"] {
+      transform: translateY(40%) scale(0.7);
+    }
+    :root[data-reveal-ready] [data-reveal]:not([data-revealed]) [data-mark="light"] {
+      transform: scale(0.4);
+    }
+    [data-reveal][data-revealed] [data-mark] {
+      transition: opacity 1000ms var(--ease-fluid), transform 1800ms var(--ease-fluid);
+      transition-delay: var(--light-delay, 0ms);
+    }
+
+    [data-star-light] {
+      transition: opacity 700ms var(--ease-fluid), transform 700ms var(--ease-fluid);
+    }
+
+    /* Disclosure panel (ui/Disclosure.tsx): grows from nothing to its own
+       height. Browsers without ::details-content open and close it natively,
+       with no animation. */
+    @supports selector(::details-content) {
+      .disclosure::details-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+          grid-template-rows 700ms var(--ease-fluid),
+          opacity 700ms var(--ease-fluid),
+          content-visibility 700ms allow-discrete;
+      }
+      .disclosure[open]::details-content {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+      .disclosure > :not(summary) {
+        min-height: 0;
+        overflow: clip;
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   2. DEVICE RENDERS ONLY (app depiction)
+   Everything below exists for the app-faithful mockups (EditorMockup,
+   ConstellationMockup, NavRail, MockupStarfield and the showcase screens in
+   src/components/mockups) and the scenes that host them (the Benefits rows and the
+   personalization showcase in src/components/sections/showcase).
+   Per S4's exemption these keep the app's own fonts, italics, colors, Crema
+   theme and accent palettes. Page chrome must never use these tokens.
+
+   `.device-render` (DEVICE_RENDER_CLASS in src/components/ui/DeviceFrame.tsx)
+   scopes the app typefaces, which are loaded with `preload: false` so they
+   only download when a device render is on screen. `--color-star` is the
+   device accent; a showcase recolors a render by setting it on an element
+   that also carries `.accent-scope`, and picks the surface theme with
+   `.mockup-cosmos` or `.mockup-cream` on the same element.
+   ========================================================================== */
+
+@theme {
+  /* `font-pixel`: the app's stamp face (VT323), set per render below. */
+  --font-pixel: var(--font-vt323), monospace;
+  --color-star: #40e0d0;
+  --color-star-soft: #40e0d055;
+  --color-star-ghost: #40e0d015;
 }
 
 @theme inline {
   --color-cosmos-void: var(--surface-void);
-  --color-cosmos-deep: var(--surface-deep);
   --color-cosmos-dust: var(--surface-dust);
-  --color-cosmos-smoke: var(--surface-smoke);
-  --color-cosmos-fog: var(--surface-fog);
   --color-mockup-ink: var(--surface-ink);
   --color-mockup-ink-soft: var(--surface-ink-soft);
   --color-mockup-ink-ghost: var(--surface-ink-ghost);
   --color-mockup-hairline: var(--surface-hairline);
-  --color-mockup-panel: var(--surface-panel);
+  /* The phone's bottom bar (avatar and section pill), over the screen. */
+  --color-mockup-nav: var(--surface-nav);
+  /* A raised panel on the ground: Inicio's Modo enfoque card. */
+  --color-mockup-raised: var(--surface-raised);
+  /* Ink on an accent fill (FAB, Nota rápida): the app's onPrimary. */
+  --color-mockup-on-accent: var(--surface-on-accent);
 
   --color-paper-bright: var(--surface-paper-bright);
   --color-paper-soft: var(--surface-paper-soft);
-  --color-paper-edge: #D4CCB0;
-  --color-paper-rule: #B8AE8F;
-  --color-paper-ink: #26241C;
-  --color-paper-ink-soft: #4A4738;
+  --color-paper-rule: #b8ae8f;
+  --color-paper-ink: #26241c;
+  --color-paper-ink-soft: #4a4738;
 
-  --color-tag-love: #D68F94;
-  --color-tag-dream: #9D8FC2;
-  --color-tag-work: #7BA890;
-  --color-tag-idea: #D6B57A;
-  --color-tag-place: #8FB2C2;
-  --color-tag-night: #6C7AA6;
-  --color-tag-diary: #C2A68F;
-
-  --font-serif: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-pixel: var(--font-vt323), monospace;
+  --color-tag-dream: #9d8fc2;
 }
 
 :root {
-  --color-star-dim: color-mix(in srgb, var(--color-star) 80%, transparent);
   --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
   --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
-  --color-star-from: #40E0D0;
-  --color-star-to: #E38AA8;
-  --cozy-shimmer-progress: 0%;
   --surface-void: #050505;
-  --surface-deep: #0A0A0A;
   --surface-dust: #141414;
-  --surface-smoke: #1C1C1C;
-  --surface-fog: #2A2A2A;
-  --surface-ink: #FFFFFF;
+  --surface-ink: #ffffff;
   --surface-ink-soft: rgba(255, 255, 255, 0.7);
   --surface-ink-ghost: rgba(255, 255, 255, 0.4);
   --surface-hairline: rgba(255, 255, 255, 0.1);
-  --surface-panel: rgba(255, 255, 255, 0.05);
-  --surface-paper-bright: #F1ECD9;
-  --surface-paper-soft: #E8E2CC;
-
-  --mesh-1: oklch(0.22 0.08 220);
-  --mesh-2: oklch(0.18 0.12 290);
-  --mesh-3: oklch(0.16 0.06 180);
-  --mesh-4: oklch(0.14 0.10 320);
-  --noise-opacity: 0.07;
+  --surface-nav: rgb(20 20 31 / 0.94);
+  --surface-raised: #17151c;
+  --surface-paper-bright: #f1ecd9;
+  --surface-paper-soft: #e8e2cc;
+  --surface-on-accent: #050505;
 }
 
-.mockup-cream {
-  --surface-void: #F0EAD6;
-  --surface-deep: #EAE3CD;
-  --surface-dust: #E7DEC8;
-  --surface-smoke: #F6F1E3;
-  --surface-fog: #FBF7EE;
-  --surface-ink: #211E16;
-  --surface-ink-soft: #5A5443;
-  --surface-ink-ghost: #8A8472;
-  --surface-hairline: rgba(33, 30, 22, 0.13);
-  --surface-panel: rgba(33, 30, 22, 0.05);
-  --surface-paper-bright: #FCFAF3;
-  --surface-paper-soft: #F4EFE1;
-}
-
-@property --gradient-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@property --mesh-x1 {
-  syntax: "<percentage>";
-  initial-value: 20%;
-  inherits: false;
-}
-@property --mesh-y1 {
-  syntax: "<percentage>";
-  initial-value: 30%;
-  inherits: false;
-}
-
-html, body {
-  background: var(--color-cosmos-void);
-  color: #EDEDED;
+.device-render {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-pixel: var(--font-vt323), monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Re-derived here so a --color-star set on any ancestor recolors the render. */
+  --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
+  --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
   font-family: var(--font-sans);
   font-feature-settings: "liga" 1, "calt" 1;
-  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M12 0 C12 10 14 12 24 12 C14 12 12 14 12 24 C12 14 10 12 0 12 C10 12 12 10 12 0 Z' fill='%23F1ECD9'/></svg>") 12 12, auto;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* The app bundles Fraunces at its smallest optical size and uses that one
+     drawing for every text size, titles included. */
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 9;
 }
 
-html {
-  scroll-behavior: smooth;
+.device-render :where(h1, h2, h3, h4, p, li, dd, figcaption, blockquote) {
+  text-wrap: wrap;
 }
 
-section[id] {
-  scroll-margin-top: 6rem;
+/* Cosmos surface theme, explicit, so a Cosmos layer nested in a Crema one
+   resets (SurfaceTheme.kt, Cosmos). Same values as the :root defaults. */
+.mockup-cosmos {
+  --surface-void: #050505;
+  --surface-dust: #141414;
+  --surface-ink: #ffffff;
+  --surface-ink-soft: rgba(255, 255, 255, 0.7);
+  --surface-ink-ghost: rgba(255, 255, 255, 0.4);
+  --surface-hairline: rgba(255, 255, 255, 0.1);
+  --surface-nav: rgb(20 20 31 / 0.94);
+  --surface-raised: #17151c;
+  --surface-paper-bright: #f1ecd9;
+  --surface-paper-soft: #e8e2cc;
+  --surface-on-accent: #050505;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-star);
-  outline-offset: 4px;
+/* Crema surface theme for device renders (SurfaceTheme.kt, Cream). */
+.mockup-cream {
+  --surface-void: #f0ead6;
+  --surface-dust: #e7dec8;
+  --surface-ink: #211e16;
+  --surface-ink-soft: #5a5443;
+  --surface-ink-ghost: #8a8472;
+  --surface-hairline: rgba(33, 30, 22, 0.13);
+  --surface-nav: rgb(251 247 238 / 0.94);
+  --surface-raised: #f7f2e4;
+  --surface-paper-bright: #f9f2df;
+  --surface-paper-soft: #f4efe1;
+  --surface-on-accent: #211e16;
 }
 
-::selection {
-  background: var(--color-star-soft);
-  color: var(--color-paper-bright);
+/* Re-derives the accent family from the `--color-star` set on this same
+   element, so a nested render can carry a different accent than its parent
+   (the outgoing layer of a showcase cross fade). */
+.accent-scope {
+  --color-star-soft: color-mix(in srgb, var(--color-star) 33%, transparent);
+  --color-star-ghost: color-mix(in srgb, var(--color-star) 8%, transparent);
 }
 
-.eyebrow {
-  font-family: var(--font-pixel);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  font-size: 0.875rem;
-  color: var(--color-star);
+/* Showcase layer motion (src/components/sections/showcase), the app's own.
+   A section change slides as the app slides its sections (DashboardScreen.kt):
+   the phone sideways and the tablet up or down, a full screen of travel on
+   FastOutSlowIn, the incoming one fading in with its travel and the outgoing
+   one gone by half way. A theme change is the app's ThemeReveal: the new
+   theme spreads as a circle of light with a feathered edge over the old
+   frame, 850ms. An accent change cross fades in 520ms on
+   EmphasizedDecelerate. With reduced motion the showcase never mounts an
+   outgoing layer, so changes are instant. */
+.showcase-axis-x {
+  --slide-x: 100%;
+  --slide-y: 0%;
 }
-
-/* Themeable accent gradient (follows --color-star). */
-.btn-accent {
-  background-image: linear-gradient(
-    to right,
-    var(--color-star),
-    color-mix(in oklab, var(--color-star), #000 16%)
-  );
+.showcase-axis-y {
+  --slide-x: 0%;
+  --slide-y: 100%;
 }
-
-/* ── App-mockup fidelity helpers (ported from the app) ─────────────── */
-
-/* Cozy-line shimmer — a bright band visibly wipes the previous accent into the
-   next one. The shared JS frame clock keeps that wipe phase-locked with the
-   page-wide color transition. */
-.shimmer-accent {
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  background-image: linear-gradient(
-    100deg,
-    color-mix(in oklab, var(--color-star-to), transparent 50%) 0%,
-    color-mix(in oklab, var(--color-star-to), transparent 50%) 46%,
-    color-mix(in oklab, var(--color-star-to), white 58%) 49.25%,
-    color-mix(in oklab, var(--color-star-from), white 58%) 50.75%,
-    color-mix(in oklab, var(--color-star-from), transparent 50%) 54%,
-    color-mix(in oklab, var(--color-star-from), transparent 50%) 100%
-  );
-  background-size: 250% 100%;
-  background-position: calc(100% - var(--cozy-shimmer-progress)) 0;
-  background-repeat: no-repeat;
-  will-change: background-position;
-}
-
-/* Hero treatment: the luminous edge leaves the next palette color behind it,
-   making the shimmer itself read as the transition instead of a separate FX. */
-.cozy-hero-wipe {
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  background-image: linear-gradient(
-    100deg,
-    var(--color-star-to) 0%,
-    var(--color-star-to) 46%,
-    color-mix(in oklab, var(--color-star-to), white 68%) 49.25%,
-    color-mix(in oklab, var(--color-star-from), white 68%) 50.75%,
-    var(--color-star-from) 54%,
-    var(--color-star-from) 100%
-  );
-  background-size: 280% 100%;
-  background-position: calc(100% - var(--cozy-shimmer-progress)) 0;
-  background-repeat: no-repeat;
-  filter: drop-shadow(
-    0 0 18px color-mix(in oklab, var(--color-star), transparent 86%)
-  );
-  will-change: background-position, filter;
-}
-
-/* Breathing accent border — a comet that travels once around the rounded
-   border then rests, phase-locked across every card (breathingAccentBorder.kt:
-   11s cycle, 0.75 sweep, sin(pi·t) intensity). */
-.breathe-border rect { fill: none; }
-.breathe-base { stroke: color-mix(in oklab, var(--color-star), transparent 84%); }
-.breathe-comet {
-  stroke: var(--color-star);
-  stroke-linecap: round;
-  stroke-dasharray: 0.16 0.84;
-  filter: drop-shadow(0 0 2px var(--color-star));
-  animation:
-    cometTravel 11s ease-in-out infinite,
-    cometGlow 11s ease-in-out infinite;
-}
-@keyframes cometTravel {
-  0%        { stroke-dashoffset: 1; }
-  75%, 100% { stroke-dashoffset: 0; }
-}
-@keyframes cometGlow {
-  0%        { opacity: 0; }
-  37.5%     { opacity: 1; }
-  75%, 100% { opacity: 0; }
-}
-
-/* Pulsing dot on the continue-writing card (2.6s breathe) */
-@keyframes dotBreathe { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-.breathe-dot { animation: dotBreathe 2.6s ease-in-out infinite; }
-
-/* Screenshot card overlay: exact port of the app's breathing accent border.
-   All cards share the document animation clock: one eased lap over 75% of an
-   11s cycle, a sin(pi·t) intensity envelope, then a 25% silent rest. */
-@property --mockup-comet-angle {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 0deg;
-}
-
-@property --mockup-comet-wave {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 0deg;
-}
-
-@property --mockup-editorial-progress {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
-
-@keyframes mockupCometSweep {
-  0% { --mockup-comet-angle: 0deg; }
-  75%, 100% { --mockup-comet-angle: 360deg; }
-}
-
-@keyframes mockupCometBreath {
-  0% { --mockup-comet-wave: 0deg; }
-  75%, 100% { --mockup-comet-wave: 180deg; }
-}
-
-@keyframes mockupEditorialSweep {
-  0% { --mockup-editorial-progress: 0; }
-  75%, 100% { --mockup-editorial-progress: 1; }
-}
-
-.mockup-comet-clock {
-  container-type: inline-size;
-  animation:
-    mockupCometSweep 11s cubic-bezier(0.333333, 0, 0.666667, 1) infinite,
-    mockupCometBreath 11s linear infinite,
-    mockupEditorialSweep 11s linear infinite;
-}
-
-.mockup-card-slot {
-  background: #050505;
-  cursor: pointer;
-  pointer-events: auto;
-  touch-action: manipulation;
-}
-
-.mockup-breath-card {
-  transform-origin: center;
-  transition: transform 280ms linear(
-    0,
-    0.42 14%,
-    0.69 28%,
-    0.85 42%,
-    0.94 58%,
-    0.985 76%,
-    1
-  );
-  will-change: transform;
-}
-
-.mockup-breath-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  box-sizing: border-box;
-  border: 2px solid transparent;
-  border-radius: inherit;
-  background: conic-gradient(
-    from calc(var(--mockup-comet-angle) - 79.2deg),
-    color-mix(in srgb, var(--mockup-accent) 16%, transparent) 0deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 3.1797%), transparent) 9.9deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 11.5625%), transparent) 19.8deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 23.4141%), transparent) 29.7deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 37%), transparent) 39.6deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 50.5859%), transparent) 49.5deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 62.4375%), transparent) 59.4deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 70.8203%), transparent) 69.3deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 74%), transparent) 79.2deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 70.8203%), transparent) 89.1deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 62.4375%), transparent) 99deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 50.5859%), transparent) 108.9deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 37%), transparent) 118.8deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 23.4141%), transparent) 128.7deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 11.5625%), transparent) 138.6deg,
-    color-mix(in srgb, var(--mockup-accent) calc(16% + sin(var(--mockup-comet-wave)) * 3.1797%), transparent) 148.5deg,
-    color-mix(in srgb, var(--mockup-accent) 16%, transparent) 158.4deg,
-    color-mix(in srgb, var(--mockup-accent) 16%, transparent) 360deg
-  ) border-box;
-  -webkit-mask:
-    linear-gradient(#000 0 0) padding-box,
-    linear-gradient(#000 0 0) border-box;
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) padding-box,
-    linear-gradient(#000 0 0) border-box;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-.mockup-card-slot:active .mockup-breath-card {
-  transform: scale(0.96);
-  transition-duration: 90ms;
-  transition-timing-function: ease-out;
-}
-
-/* Header editorial sweep. The lower solid layer keeps the text at its ink
-   color outside the no-repeat accent band, matching Compose's Clamp behavior. */
-.mockup-editorial-phrase-slot {
-  position: absolute;
-  top: 14%;
-  left: 8.39%;
-  display: flex;
-  width: 37.2%;
-  height: 3.15%;
-  align-items: center;
-  background: #030303;
-}
-
-.mockup-editorial-phrase {
-  --mockup-editorial-text-width: 0px;
-  --mockup-editorial-band-width: 0px;
-  --mockup-editorial-base: rgb(241 238 232 / 70%);
-  display: block;
-  width: max-content;
-  color: transparent;
-  font-family: var(--font-fraunces);
-  font-size: 1.214cqw;
-  font-style: italic;
-  font-variation-settings: "opsz" 16;
-  font-weight: 400;
-  line-height: 1.518cqw;
-  white-space: nowrap;
-  background-image:
-    linear-gradient(
-      90deg,
-      var(--mockup-editorial-base) 0%,
-      var(--mockup-accent) 30%,
-      var(--mockup-accent) 70%,
-      var(--mockup-editorial-base) 100%
-    ),
-    linear-gradient(
-      var(--mockup-editorial-base),
-      var(--mockup-editorial-base)
-    );
-  background-repeat: no-repeat;
-  background-position:
-    calc(
-      -1 * var(--mockup-editorial-band-width) +
-      var(--mockup-editorial-progress) *
-      (var(--mockup-editorial-text-width) + var(--mockup-editorial-band-width))
-    ) 0,
-    0 0;
-  background-size:
-    var(--mockup-editorial-band-width) 100%,
-    100% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-@keyframes defaultCoverFlareScale {
-  from { transform: translate(-50%, -50%) scale(0.95); }
-  to { transform: translate(-50%, -50%) scale(1.05); }
-}
-
-@keyframes defaultCoverFlareGlow {
+@keyframes showcase-enter {
   from {
-    opacity: 0.45;
-    filter: drop-shadow(0 0 7px rgb(64 224 208 / 45%));
-  }
-  to {
-    opacity: 1;
-    filter: drop-shadow(0 0 18px rgb(64 224 208 / 90%));
+    opacity: 0;
+    transform: translate(calc(var(--slide-x) * var(--dir)), calc(var(--slide-y) * var(--dir)));
   }
 }
-
-.default-cover-flare-scale {
-  animation: defaultCoverFlareScale 2600ms ease-in-out infinite alternate;
-}
-
-.default-cover-flare-glow {
-  animation: defaultCoverFlareGlow 2000ms linear infinite alternate;
-}
-
-@keyframes sheetUp {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
-}
-.sheet-up { animation: sheetUp 320ms cubic-bezier(.2,.7,.2,1) both; }
-
-/* Section change — the app's DashboardScreen AnimatedContent: a directional
-   vertical slide + fade (380ms, FastOutSlowInEasing). Forward enters from the
-   bottom and the old exits up; backward is mirrored. */
-@keyframes screenEnterDown { from { transform: translateY(100%);  opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-@keyframes screenEnterUp   { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-@keyframes screenExitUp    { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
-@keyframes screenExitDown  { from { transform: translateY(0); opacity: 1; } to { transform: translateY(100%);  opacity: 0; } }
-.screen-enter-down { animation: screenEnterDown 380ms cubic-bezier(.4,0,.2,1) both; }
-.screen-enter-up   { animation: screenEnterUp   380ms cubic-bezier(.4,0,.2,1) both; }
-.screen-exit-up    { animation: screenExitUp    380ms cubic-bezier(.4,0,.2,1) both; }
-.screen-exit-down  { animation: screenExitDown  380ms cubic-bezier(.4,0,.2,1) both; }
-
-/* Paper grain — a 4px tile with a tiny dark dot (rememberPaperGrainBrush.kt:
-   color #3A2A12 at ~0.08 alpha, 0.55dp dot). Tiled across the cream paper as a
-   subtle texture; used by the Diarios book cards and the latest-page
-   card. Layered over the vertical cream gradient. */
-.paper-grain {
-  background-color: var(--color-paper-bright);
-  background-image:
-    radial-gradient(rgba(58, 42, 18, 0.22) 0.8px, transparent 1px),
-    linear-gradient(to bottom, var(--color-paper-bright), var(--color-paper-soft));
-  background-size: 5px 5px, 100% 100%;
-  color: var(--color-paper-ink);
-}
-
-.paper {
-  background:
-    linear-gradient(180deg, var(--color-paper-bright) 0%, var(--color-paper-soft) 100%);
-  color: var(--color-paper-ink);
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      transparent 0,
-      transparent 27px,
-      rgba(184, 174, 143, 0.25) 27px,
-      rgba(184, 174, 143, 0.25) 28px
-    ),
-    linear-gradient(180deg, var(--color-paper-bright), var(--color-paper-soft));
-}
-
-.editorial-italic {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 300;
-  font-optical-sizing: auto;
-  font-variation-settings: "opsz" 144;
-}
-
-.gradient-text {
-  background: linear-gradient(115deg, var(--color-paper-bright) 0%, var(--color-star) 60%, var(--color-paper-edge) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.text-balance {
-  text-wrap: balance;
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* Skip layout/paint for sections far below viewport */
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 1200px;
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
-}
-
-@keyframes shoot {
-  0%   { transform: translate(0, 0) rotate(-20deg); opacity: 0; }
-  10%  { opacity: 1; }
-  100% { transform: translate(120vw, 40vh) rotate(-20deg); opacity: 0; }
-}
-
-@keyframes drift {
-  0%, 100% { transform: translateY(0px); }
-  50%      { transform: translateY(-6px); }
-}
-
-@keyframes pulseRing {
-  0%   { box-shadow: 0 0 0 0 var(--color-star-soft); }
-  100% { box-shadow: 0 0 0 24px transparent; }
-}
-
-@keyframes meshDrift {
-  0% {
-    background-position:
-      18% 24%,
-      72% 18%,
-      28% 78%,
-      82% 68%;
-  }
+@keyframes showcase-leave {
   50% {
-    background-position:
-      28% 32%,
-      62% 28%,
-      18% 68%,
-      72% 78%;
-  }
-  100% {
-    background-position:
-      18% 24%,
-      72% 18%,
-      28% 78%,
-      82% 68%;
-  }
-}
-
-/* The mesh itself is rasterized once; only its compositor layer moves. */
-@keyframes meshFloat {
-  0%, 100% { transform: translate3d(-2%, -1%, 0) scale(1); }
-  50% { transform: translate3d(2%, 1.5%, 0) scale(1.035); }
-}
-
-@keyframes meshSpin {
-  to { --gradient-angle: 360deg; }
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-100%); }
-}
-
-@keyframes tickerUp {
-  from { transform: translateY(0); }
-  to   { transform: translateY(-50%); }
-}
-
-@keyframes nodePulse {
-  0%, 100% { r: 4; opacity: 0.7; }
-  50%      { r: 6; opacity: 1; }
-}
-
-@keyframes rimLight {
-  0%, 100% { box-shadow: 0 0 0 1px var(--color-star-soft), 0 0 40px -8px var(--color-star-soft); }
-  50%      { box-shadow: 0 0 0 1px var(--color-star), 0 0 80px -4px var(--color-star); }
-}
-
-@keyframes wordReveal {
-  from {
-    transform: translateY(36%);
-    clip-path: inset(0 0 100% 0);
     opacity: 0;
   }
   to {
-    transform: translateY(0);
-    clip-path: inset(0 0 -10% 0);
+    opacity: 0;
+    transform: translate(calc(var(--slide-x) * var(--dir) * -1), calc(var(--slide-y) * var(--dir) * -1));
+  }
+}
+.showcase-enter-next,
+.showcase-leave-next {
+  --dir: 1;
+}
+.showcase-enter-prev,
+.showcase-leave-prev {
+  --dir: -1;
+}
+.showcase-enter-next,
+.showcase-enter-prev {
+  animation: showcase-enter 420ms var(--ease-app) both;
+}
+.showcase-leave-next,
+.showcase-leave-prev {
+  animation: showcase-leave 420ms var(--ease-app) both;
+}
+
+@keyframes showcase-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.showcase-fade-out {
+  animation: showcase-fade-out 520ms var(--ease-app-decelerate) both;
+}
+
+/* How far the new theme's circle has spread, as a share of the way to the
+   farthest corner. Registered so it can animate inside the mask. */
+@property --theme-reveal {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@keyframes showcase-reveal {
+  to {
+    --theme-reveal: 124%;
+  }
+}
+.showcase-reveal-out {
+  -webkit-mask-image: radial-gradient(
+    circle farthest-corner at 50% 100%,
+    transparent calc(var(--theme-reveal) - 24%),
+    black var(--theme-reveal)
+  );
+  mask-image: radial-gradient(
+    circle farthest-corner at 50% 100%,
+    transparent calc(var(--theme-reveal) - 24%),
+    black var(--theme-reveal)
+  );
+  animation: showcase-reveal 850ms var(--ease-app) both;
+}
+
+/* The newest notebook's border breathing (breathingAccentBorder.kt): an inner
+   glow of the accent swells and fades on an 11s cycle. Opacity only; still
+   with reduced motion. */
+.mockup-breathe {
+  pointer-events: none;
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--color-star) 45%, transparent);
+  opacity: 0;
+  animation: mockup-breathe 11s var(--ease-breathe) infinite;
+}
+@keyframes mockup-breathe {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
     opacity: 1;
   }
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes drawLine {
-  from { stroke-dashoffset: var(--len, 240); }
-  to   { stroke-dashoffset: 0; }
-}
-
-@keyframes orbitRing {
-  to { transform: rotate(360deg); }
-}
-
-.animate-twinkle { animation: twinkle var(--tw) ease-in-out infinite; }
-.animate-shoot   { animation: shoot 6s linear infinite; }
-.animate-drift   { animation: drift 6s ease-in-out infinite; }
-.animate-pulse-ring { animation: pulseRing 2.4s ease-out infinite; }
-.animate-marquee { animation: marquee 42s linear infinite; }
-.animate-ticker  { animation: tickerUp 60s linear infinite; }
-.animate-orbit   { animation: orbitRing 28s linear infinite; }
-.animate-rim     { animation: rimLight 4.6s ease-in-out infinite; }
-.animate-fade-up { animation: fadeUp 720ms cubic-bezier(.2,.7,.2,1) both; }
-
-.word-reveal > span {
-  display: inline-block;
-  animation: wordReveal 900ms cubic-bezier(.2,.7,.2,1) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
-}
-
-.word-reveal > span.cozy-phrase-reveal {
-  display: block;
-}
-
-.phone-glow {
-  filter: drop-shadow(0 30px 60px rgba(0,0,0,0.55)) drop-shadow(0 0 80px var(--color-star-ghost));
-}
-
-.tilt-row {
-  --tilt-x: 0px;
-  --tilt-y: 0px;
-}
-.tilt-item {
-  --offset-x: 0;
-  --offset-y: 0;
-  transform: translate3d(0,0,0) rotateY(calc(var(--offset-x) * -4deg)) rotateX(calc(var(--offset-y) * 3deg));
-  transition: transform 320ms cubic-bezier(.2,.7,.2,1);
-  transform-style: preserve-3d;
-}
-
-.constellation-station {
-  opacity: 0.35;
-  transition: opacity 380ms ease;
-}
-.constellation-station.is-active {
-  opacity: 1;
-}
-
-.edge {
-  stroke: var(--color-star-soft);
-  stroke-width: 1;
-  transition: stroke 380ms ease, stroke-width 380ms ease, opacity 380ms ease;
-  opacity: 0.4;
-}
-.edge.is-lit {
-  stroke: var(--color-star);
-  stroke-width: 1.4;
-  opacity: 1;
-}
-
-.node {
-  fill: var(--color-paper-bright);
-  opacity: 0.6;
-  transition: fill 380ms ease, opacity 380ms ease, r 380ms ease;
-}
-.node.is-lit {
-  fill: var(--color-star);
-  opacity: 1;
-}
-
-/* Graph fade between active stations */
-.graph-el {
-  transition:
-    fill-opacity 480ms cubic-bezier(.4,0,.2,1),
-    stroke-opacity 480ms cubic-bezier(.4,0,.2,1),
-    stroke-width 480ms cubic-bezier(.4,0,.2,1),
-    opacity 480ms cubic-bezier(.4,0,.2,1),
-    r 480ms cubic-bezier(.4,0,.2,1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+/* Pulsing dot on the continue-writing card (2.6s breathe). */
+@keyframes dotBreathe {
+  0%,
+  100% {
+    opacity: 0.5;
   }
-  .animate-marquee,
-  .animate-ticker,
-  .animate-orbit,
-  .animate-rim,
-  .animate-pulse-ring,
-  .animate-drift,
-  .animate-shoot,
-  .animate-twinkle {
-    animation: none !important;
+  50% {
+    opacity: 1;
+  }
+}
+.breathe-dot {
+  animation: dotBreathe 2.6s var(--ease-breathe) infinite;
+}
+
+/* Paper (PaperSurface.kt), measured against the captures: a vertical fade from
+   bright to soft, a warm glow near the top left corner, and one faint dot every
+   4dp. The dots are a texture, not a pattern: they darken the paper by 6% and
+   dissolve when the render is drawn small. */
+.paper-grain {
+  background-color: var(--color-paper-bright);
+  background-image:
+    radial-gradient(circle at 2.5px 2.5px, rgb(58 42 18 / 0.08) 0.4px, transparent 0.8px),
+    radial-gradient(circle 200px at 40px 20px, rgb(255 245 215 / 0.4), transparent),
+    linear-gradient(to bottom, var(--color-paper-bright), var(--color-paper-soft));
+  background-size:
+    4px 4px,
+    100% 100%,
+    100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat;
+  color: var(--color-paper-ink);
+}
+
+/* ScaledCanvas (src/components/ui/ScaledCanvas.tsx): a plane laid out in the
+   app's dp and scaled to the width of its container, in CSS alone. The plane's
+   `100cqw` becomes a length through @property, and tan(atan2(a, b)) divides two
+   lengths into the plain number that scale() needs. */
+@property --canvas-inline {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.scaled-canvas {
+  container-type: inline-size;
+}
+.scaled-canvas-plane {
+  --canvas-inline: 100cqw;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--canvas-width) * 1px);
+  height: calc(var(--canvas-height) * 1px);
+  transform: scale(tan(atan2(var(--canvas-inline), calc(var(--canvas-width) * 1px))));
+  transform-origin: 0 0;
+}
+
+/* ConstellationMockup: the light that runs over a page link now and then, as
+   the app's shimmer does, done with opacity. Paused while the render is off
+   screen (no data-graph-active); a still, half lit link with reduced motion. */
+@keyframes graph-shimmer {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+}
+
+[data-graph-shimmer] {
+  opacity: 0.3;
+}
+
+/* A star breathes: its light swells a little and settles, each on its own
+   beat (--star-delay). */
+@keyframes graph-star-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.82;
+  }
+}
+
+/* A page arriving in the sky (GraphSvg `bornId`), on one 12s clock shared by
+   its star, its name and its lines: dark, then the star swells in and settles,
+   the name follows, the lines are drawn out from it, it rests, and it dims
+   before arriving again. */
+@keyframes graph-born-star {
+  0%,
+  10% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  24% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  36%,
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes graph-born-label {
+  0%,
+  26% {
+    opacity: 0;
+  }
+  38%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes graph-born-line {
+  0%,
+  30% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  52%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes graph-born-link {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  62%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-graph-shimmer] {
+    opacity: 0;
+    animation: graph-shimmer 9s var(--ease-fluid) var(--shimmer-delay, 0ms) infinite paused;
+  }
+  [data-graph-active] [data-graph-shimmer] {
+    animation-play-state: running;
+  }
+  [data-graph-active] [data-graph-star] {
+    animation: graph-star-breathe 6s var(--ease-breathe) var(--star-delay, 0ms) infinite;
+  }
+  [data-graph-active] [data-graph-born="star"] {
+    animation: graph-born-star 12s var(--ease-fluid) infinite;
+  }
+  [data-graph-active] [data-graph-born="label"] {
+    animation: graph-born-label 12s var(--ease-fluid) infinite;
+  }
+  [data-graph-active] [data-graph-born="line"] {
+    stroke-dasharray: 1;
+    animation: graph-born-line 12s var(--ease-fluid) var(--born-delay, 0ms) infinite;
+  }
+  [data-graph-active] [data-graph-born="link"] {
+    animation: graph-born-link 12s var(--ease-fluid) infinite;
+  }
+}
+
+/* The chevrons over the app's "+" rise and settle, the upper one a beat later
+   (--bob-delay), so the pair reads as travelling upward. */
+@keyframes chevron-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chevron-bob {
+    animation: chevron-bob 2750ms var(--ease-breathe) var(--bob-delay, 0ms) infinite;
   }
 }

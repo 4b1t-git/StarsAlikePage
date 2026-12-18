@@ -1,184 +1,159 @@
-import type { Metadata } from "next";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import PolicyIndex from "@/components/site/PolicyIndex";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteHeader from "@/components/site/SiteHeader";
+import Container from "@/components/ui/Container";
+import Disclosure from "@/components/ui/Disclosure";
+import RichText from "@/components/ui/RichText";
+import TextLink from "@/components/ui/TextLink";
+import { cx } from "@/components/ui/cx";
+import { pageMetadata } from "@/lib/metadata";
+import {
+  PRIVACY_SECTIONS,
+  PRIVACY_TITLE,
+  PRIVACY_UPDATED,
+  type PolicyBlock,
+} from "@/lib/privacy";
 import { PLAY_STORE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Política de privacidad",
+export const metadata = pageMetadata({
+  title: PRIVACY_TITLE,
   description:
-    "Cómo Stars Alike trata los datos de la aplicación y de este sitio web.",
-  robots: { index: true, follow: true },
-};
+    "Qué datos trata Stars Alike, para qué los usa, quién puede ver tu contenido y cómo eliminar tu cuenta.",
+  path: "/privacidad/",
+});
 
-const UPDATED = "1 de septiembre de 2026";
+const INDEX = PRIVACY_SECTIONS.map(({ id, heading }) => ({ id, heading }));
 
+/**
+ * Privacy policy (S9, S11). Navigation on the left (way back and index, in
+ * view from `md`), the document on the right at a reading measure. The text
+ * comes from src/lib/privacy.ts and is rendered as it is; nothing in it waits
+ * for a scroll reveal, so a direct visit to an anchor lands on finished text.
+ */
 export default function PrivacidadPage() {
   return (
-    <main className="relative isolate flex-1 px-6 py-28 sm:py-36">
-      <article className="mx-auto max-w-3xl">
-        <Link
-          href="/"
-          className="text-sm font-semibold text-star underline-offset-4 hover:underline"
-        >
-          ← Volver a Stars Alike
-        </Link>
+    <>
+      <SiteHeader />
+      <main id="contenido" tabIndex={-1} className="focus:outline-none">
+        <Container className="pt-24 pb-20 md:pb-24">
+          <div className="mt-8 md:mt-16 md:grid md:grid-cols-[12rem_minmax(0,1fr)] md:gap-12 lg:grid-cols-12 lg:gap-8">
+            <div className="lg:col-span-4">
+              <div className="md:sticky md:top-24">
+                <Link
+                  href="/"
+                  className="group/back inline-flex items-center gap-2 rounded-lg py-2 text-sm font-medium text-fg-secondary transition-colors duration-300 ease-fluid hover:text-fg md:-mt-2"
+                >
+                  <ArrowLeft
+                    aria-hidden="true"
+                    className="size-4 transition-transform duration-300 ease-fluid group-hover/back:-translate-x-0.5"
+                  />
+                  Volver a Stars Alike
+                </Link>
+                <PolicyIndex entries={INDEX} className="mt-8 hidden md:block" />
+              </div>
+            </div>
 
-        <p className="eyebrow mt-12">STARS ALIKE · PRIVACIDAD</p>
-        <h1 className="mt-4 font-[family-name:var(--font-serif)] text-4xl font-light leading-[1.05] text-paper-bright sm:text-6xl">
-          Política de privacidad
-        </h1>
-        <p className="mt-4 text-sm text-paper-bright/60">
-          Última actualización: {UPDATED}
-        </p>
+            <div className="max-w-prose lg:col-span-7 lg:col-start-6">
+              <header>
+                <h1 className="mt-6 text-4xl font-semibold tracking-tight text-fg md:mt-0 md:text-5xl">
+                  {PRIVACY_TITLE}
+                </h1>
+                <p className="mt-4 text-base text-fg-secondary">
+                  Última actualización:{" "}
+                  <time dateTime={PRIVACY_UPDATED.iso}>{PRIVACY_UPDATED.label}</time>
+                </p>
+              </header>
 
-        <div className="mt-12 space-y-12 text-base leading-8 text-paper-bright/75">
-          <section>
-            <h2 className="font-[family-name:var(--font-serif)] text-2xl text-paper-bright">
-              Alcance y responsable
-            </h2>
-            <p className="mt-4">
-              Esta política explica el tratamiento de datos en la aplicación
-              Android Stars Alike y en este sitio web, publicado en
-              starsalike.com. El responsable del tratamiento
-              es Stars Alike. Para consultas de privacidad puedes escribir a{" "}
-              <a
-                href="mailto:starsalike.soporte@gmail.com"
-                className="text-star underline underline-offset-4"
+              <Disclosure
+                className="mt-6 border-y border-line md:hidden"
+                summary={<span className="text-lg font-medium text-fg">En esta página</span>}
               >
-                starsalike.soporte@gmail.com
-              </a>
-              .
-            </p>
-          </section>
+                <ul>
+                  {INDEX.map(({ id, heading }) => (
+                    <li key={id}>
+                      <a
+                        href={`#${id}`}
+                        className="block py-2 text-base text-fg-secondary transition-colors duration-300 ease-fluid hover:text-fg"
+                      >
+                        {heading}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Disclosure>
 
-          <section>
-            <h2 className="font-[family-name:var(--font-serif)] text-2xl text-paper-bright">
-              Datos que trata la aplicación
-            </h2>
-            <ul className="mt-4 list-disc space-y-3 pl-5 marker:text-star">
-              <li>
-                <strong className="text-paper-bright">Cuenta:</strong> el
-                identificador de usuario y los datos básicos proporcionados al
-                iniciar sesión, como correo, nombre visible o imagen de perfil.
-              </li>
-              <li>
-                <strong className="text-paper-bright">Contenido:</strong>
-                diarios, páginas, bloques, etiquetas, imágenes, preferencias y
-                demás contenido que decidas guardar o sincronizar.
-              </li>
-              <li>
-                <strong className="text-paper-bright">Conexiones:</strong>
-                solicitudes, diarios compartidos y señales de presencia
-                necesarias para las funciones colaborativas que actives.
-              </li>
-              <li>
-                <strong className="text-paper-bright">Compras:</strong> estado
-                del producto y datos técnicos de la compra necesarios para
-                verificar y restaurar funciones premium. Google Play procesa el
-                pago; Stars Alike no recibe los datos completos de tu tarjeta.
-              </li>
-              <li>
-                <strong className="text-paper-bright">Diagnóstico:</strong>
-                información técnica sobre fallos, versión de la app y
-                dispositivo para detectar errores y mejorar la estabilidad.
-              </li>
-            </ul>
-          </section>
+              <article id="politica" className="mt-10 md:mt-12">
+                {PRIVACY_SECTIONS.map((section, index) => (
+                  <section
+                    key={section.id}
+                    id={section.id}
+                    aria-labelledby={`${section.id}-titulo`}
+                    className={cx(
+                      "scroll-mt-8",
+                      // The summary opens the document and carries its own surface.
+                      index === 0
+                        ? "rounded-3xl bg-surface-1 p-6 ring-1 ring-line inset-shadow-glass md:p-8"
+                        : "mt-16",
+                    )}
+                  >
+                    <h2
+                      id={`${section.id}-titulo`}
+                      className="text-2xl font-semibold tracking-tight text-fg"
+                    >
+                      {section.heading}
+                    </h2>
+                    {section.blocks.map((block, position) => (
+                      <Block key={position} block={block} />
+                    ))}
+                  </section>
+                ))}
+              </article>
 
-          <section>
-            <h2 className="font-[family-name:var(--font-serif)] text-2xl text-paper-bright">
-              Permisos y funciones opcionales
-            </h2>
-            <p className="mt-4">
-              El micrófono se solicita únicamente cuando activas el dictado. El
-              audio es procesado por el servicio de reconocimiento configurado
-              en tu dispositivo, que puede pertenecer a Android o a otro
-              proveedor. Stars Alike utiliza el texto resultante y no guarda una
-              grabación del dictado. Las notificaciones se usan para recordatorios
-              y temporizadores que configuras. Las búsquedas de portadas pueden
-              enviar el término de búsqueda a Unsplash.
-            </p>
-          </section>
+              {/* From `md` the way back is always in view, on the left. */}
+              <p className="mt-16 flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-8 text-sm">
+                <TextLink href="/" className="md:hidden">
+                  Volver a Stars Alike
+                </TextLink>
+                <TextLink href={PLAY_STORE_URL}>Ver la app en Google Play</TextLink>
+              </p>
+            </div>
+          </div>
+        </Container>
+      </main>
+      <SiteFooter current="privacidad" />
+    </>
+  );
+}
 
-          <section>
-            <h2 className="font-[family-name:var(--font-serif)] text-2xl text-paper-bright">
-              Proveedores
-            </h2>
-            <p className="mt-4">
-              Stars Alike utiliza servicios de Google Firebase para
-              autenticación, sincronización, almacenamiento, funciones de
-              servidor, protección de la app y diagnóstico; Google Play para
-              distribución y compras; Unsplash para la búsqueda opcional de
-              imágenes; y GitHub Pages para alojar este sitio.
-            </p>
-            <p className="mt-4">
-              Este sitio es estático y no incorpora analítica, cookies de
-              seguimiento ni perfilado. GitHub, como proveedor de alojamiento,
-              puede registrar la dirección IP y datos técnicos de la solicitud
-              para servir las páginas y proteger el servicio. No vendemos datos
-              personales ni los usamos para publicidad dirigida.
-            </p>
-          </section>
+/** A paragraph, or a list. Lists whose items open with a bold lead need no
+ *  bullets: the lead already marks where each one starts. */
+function Block({ block }: { block: PolicyBlock }) {
+  if (block.kind === "paragraph") {
+    return (
+      <p className="mt-4 text-base leading-7 text-fg-secondary">
+        <RichText content={block.text} />
+      </p>
+    );
+  }
 
-          <section>
-            <h2 className="font-[family-name:var(--font-serif)] text-2xl text-paper-bright">
-              Conservación y eliminación
-            </h2>
-            <p className="mt-4">
-              Conservamos los datos de tu cuenta mientras esta permanezca activa
-              o mientras sean necesarios para prestar el servicio. Desde Ajustes
-              puedes borrar tu actividad o eliminar permanentemente la cuenta,
-              sus diarios, páginas e imágenes y desvincular sus conexiones.
-              También puedes solicitar ayuda mediante el correo de contacto.
-            </p>
-            <p className="mt-4">
-              Algunos proveedores pueden conservar registros técnicos durante
-              sus propios plazos legales o de seguridad. Los datos de compras
-              también están sujetos a las obligaciones de Google Play.
-            </p>
-          </section>
+  const led = block.items.every(
+    (item) => typeof item !== "string" && typeof item[0] === "object" && "strong" in item[0],
+  );
 
-          <section>
-            <h2 className="font-[family-name:var(--font-serif)] text-2xl text-paper-bright">
-              Seguridad y tus decisiones
-            </h2>
-            <p className="mt-4">
-              La aplicación usa acceso autenticado e incorpora Firebase App
-              Check como una señal adicional para verificar solicitudes. Ningún
-              sistema es completamente infalible, por lo que revisamos y
-              actualizamos las medidas de protección junto con la aplicación.
-            </p>
-            <p className="mt-4">
-              Puedes consultar los permisos concedidos desde Android, dejar de
-              usar las funciones opcionales, exportar páginas en PDF y ejercer
-              tus derechos de acceso, corrección o eliminación escribiendo al
-              contacto indicado arriba.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-[family-name:var(--font-serif)] text-2xl text-paper-bright">
-              Cambios en esta política
-            </h2>
-            <p className="mt-4">
-              Podemos actualizar esta política cuando cambien las funciones o
-              los proveedores. Publicaremos aquí la nueva fecha de actualización
-              y, cuando corresponda, avisaremos dentro de la aplicación.
-            </p>
-          </section>
-        </div>
-
-        <div className="mt-16 flex flex-col gap-4 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <a
-            href={PLAY_STORE_URL}
-            className="font-semibold text-star underline decoration-star/35 underline-offset-4 hover:decoration-star"
-          >
-            Ver Stars Alike en Google Play →
-          </a>
-          <p className="text-sm text-paper-bright/55">
-            stars alike · hecho con cariño · 2026
-          </p>
-        </div>
-      </article>
-    </main>
+  return (
+    <ul
+      className={cx(
+        "mt-4 text-base leading-7 text-fg-secondary",
+        led ? "space-y-4" : "list-disc space-y-2 pl-4 marker:text-fg-tertiary",
+      )}
+    >
+      {block.items.map((item, index) => (
+        <li key={index}>
+          <RichText content={item} />
+        </li>
+      ))}
+    </ul>
   );
 }

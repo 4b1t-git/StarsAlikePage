@@ -1,174 +1,176 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import MockupStarfield from "./MockupStarfield";
+import ScaledCanvas from "@/components/ui/ScaledCanvas";
+import { AppIcon } from "@/components/ui/DeviceFrame";
+import { DEMO_ACCOUNT } from "@/lib/demoContent";
+import {
+  CLUSTER_SWEEP,
+  GRAPH_ICON as ICON,
+  GraphSvg,
+  LegendStar,
+  StatCell,
+  TAG_COLOR,
+  ToolButton,
+  buildGraph,
+  type GraphPositions,
+} from "@/components/mockups/constellationGraph";
 
-const DESIGN_W = 1280;
-const DESIGN_H = 800;
+/**
+ * The app's `Tu constelación` screen on a tablet (GraphViewScreen.kt), drawn on
+ * a 960 × 600 dp canvas: header, search, the four tools, the legend and the
+ * demo account's graph, over the twinkling sky. Used by the Benefits
+ * constellation row and the personalization showcase, inside a TabletFrame
+ * with `aspect="1280 / 800"` or `"960 / 600"` (same shape). The rail is not
+ * part of it: put `<NavRail activeIndex={2} />` on top. Accent and theme come
+ * from the enclosing scope (the labels and plain links use the theme ink).
+ *
+ * The graph follows the app's drawing code (constellationGraph.tsx) at a
+ * camera of 0.6 dp per world unit (density 2, zoom 1.2).
+ * Positions come from a force layout composed for this canvas (books spread
+ * around the middle, tags among their pages) and are fixed, so the picture is
+ * the same on every visit.
+ */
 
-type GraphNode = {
-  id: string;
-  label: string;
-  x: number;
-  y: number;
-  radius: number;
-  color: string;
+const W = 960;
+const H = 600;
+/** The screen of a large tablet; the graph keeps its 960 × 600 drawing, enlarged. */
+const WIDE_W = 1280;
+const WIDE_H = 800;
+
+/** Node centres in dp, keyed by notebook id, page id and `tag:` + tag. */
+const POSITIONS: GraphPositions = {
+  kyoto: [538, 282], sea: [381, 490], morning: [665, 340], reading: [215, 287],
+  letters: [663, 232], october: [802, 225], projects: [465, 107], stories: [390, 319],
+  dreams: [574, 493], sunsets: [572, 137], recipes: [815, 432],
+  unforgettable: [842, 304], looking: [371, 236], patagonia: [340, 402],
+  walking: [531, 330], temple: [583, 238], firstday: [512, 239], sea1: [441, 470],
+  unsaid: [473, 451], alarm: [592, 299], skylight: [601, 353], tuesday: [729, 352],
+  week: [542, 383], novels: [214, 352], poems: [155, 302], quotes: [275, 301],
+  dear2030: [684, 298], birthday: [695, 191], promises: [611, 269],
+  meteors: [742, 237], cold: [778, 185], garden: [493, 148], zine: [424, 151],
+  ceramics: [424, 119], lighthouse: [339, 331], map: [435, 331], library: [512, 506],
+  flying: [588, 424], ocean: [519, 453], stairs: [639, 454], harbor: [535, 178],
+  rooftop: [651, 152], desert: [580, 208], soup: [754, 444], bread: [774, 391],
+  concert: [844, 264], letter: [776, 317], light: [308, 248], strangers: [336, 278],
+  windows: [432, 248], fitzroy: [391, 361], wind: [383, 452], glacier: [422, 422],
+  "tag:gratitud": [722, 278], "tag:viajes": [493, 367], "tag:fotografía": [466, 213],
+  "tag:familia": [665, 414], "tag:ideas": [454, 286], "tag:naturaleza": [486, 323],
+  "tag:sueños": [490, 416], "tag:libros": [205, 236],
 };
 
-const NODES: GraphNode[] = [
-  { id: "tech", label: "Tecnología", x: 724, y: 184, radius: 11, color: "#7553df" },
-  { id: "history", label: "Historias", x: 616, y: 284, radius: 10, color: "#c9d94d" },
-  { id: "city", label: "Viaje a la Ciudad", x: 570, y: 356, radius: 8, color: "#7999ec" },
-  { id: "forgotten", label: "Inolvidable", x: 913, y: 309, radius: 10, color: "#70bce9" },
-  { id: "mods", label: "mods mine", x: 458, y: 500, radius: 10, color: "#7ed6ce" },
-  { id: "app", label: "Aplicación", x: 604, y: 498, radius: 11, color: "#7541d1" },
-  { id: "fix", label: "Arreglar app", x: 747, y: 520, radius: 11, color: "#70d2cb" },
-  { id: "math", label: "Matemáticas", x: 837, y: 430, radius: 9, color: "#c46b83" },
-  { id: "photo", label: "Proyectos de Fotografía", x: 920, y: 500, radius: 8, color: "#df9457" },
-  { id: "shop", label: "Compras", x: 618, y: 636, radius: 10, color: "#d796d4" },
-];
+/** Density 2, zoom 1.2: 0.6 dp per world unit, names at the 11 dp floor. */
+const GRAPH = buildGraph(POSITIONS, { dpPerWorld: 0.6, labelSize: 11 });
 
-const LEAVES = [
-  [724, 115], [684, 133], [766, 133], [660, 170], [788, 171], [657, 214], [792, 216], [697, 244], [756, 244],
-  [585, 310], [650, 314], [665, 265], [665, 359], [554, 394],
-  [930, 239], [973, 273], [978, 344], [921, 381], [864, 283],
-  [394, 442], [420, 470], [424, 536], [459, 573], [493, 522], [484, 446],
-  [565, 455], [575, 541], [642, 550], [665, 479], [668, 425],
-  [715, 456], [704, 548], [754, 590], [792, 557], [816, 491],
-  [798, 382], [875, 397], [886, 455], [794, 468],
-];
+/**
+ * The same screen zoomed in on three notebooks (2.2× the camera above): each
+ * one with its pages around it, the two tags they share and the links between
+ * their pages, spread out so every name reads. For a scene that explains the
+ * graph instead of showing all of it.
+ */
+const CLOSEUP_POSITIONS: GraphPositions = {
+  kyoto: [540, 300], firstday: [440, 222], temple: [642, 226], walking: [540, 410],
+  letters: [800, 340], birthday: [868, 240], dear2030: [706, 440], promises: [872, 436],
+  stories: [262, 380], lighthouse: [170, 300], map: [376, 468], library: [176, 470],
+  "tag:viajes": [404, 326], "tag:gratitud": [668, 334],
+};
 
-const LINKS: Array<[string, string]> = [
-  ["history", "city"], ["history", "app"], ["city", "app"], ["app", "fix"],
-  ["app", "math"], ["fix", "math"], ["fix", "photo"], ["forgotten", "math"],
-  ["history", "math"], ["app", "shop"],
-];
+const CLOSEUP = buildGraph(CLOSEUP_POSITIONS, { dpPerWorld: 1.1, labelSize: 12.5, near: true });
 
-function Graph() {
-  const nodeById = Object.fromEntries(NODES.map((node) => [node.id, node]));
-
+function Legend() {
   return (
-    <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${DESIGN_W} ${DESIGN_H}`} aria-hidden>
-      <defs>
-        <filter id="constellation-glow" x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="5" result="blur" />
-          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-      </defs>
-
-      <g stroke="rgba(255,255,255,.15)" strokeWidth="1">
-        {LINKS.map(([from, to]) => (
-          <line key={`${from}-${to}`} x1={nodeById[from].x} y1={nodeById[from].y} x2={nodeById[to].x} y2={nodeById[to].y} />
-        ))}
-        {LEAVES.map(([x, y], index) => {
-          const parent = NODES[index % 8];
-          return <line key={`leaf-link-${index}`} x1={parent.x} y1={parent.y} x2={x} y2={y} />;
-        })}
-      </g>
-
-      <g>
-        {LEAVES.map(([x, y], index) => (
-          <g key={`leaf-${index}`}>
-            <circle cx={x} cy={y} r="3.2" fill={NODES[index % 8].color} opacity=".95" />
-            {index % 3 === 0 && <text x={x} y={y + 11} textAnchor="middle" fill="rgba(255,255,255,.55)" fontSize="6">Página {index % 8 + 1}</text>}
-          </g>
-        ))}
-      </g>
-
-      <g>
-        {NODES.map((node) => (
-          <g key={node.id}>
-            <circle cx={node.x} cy={node.y} r={node.radius + 6} fill={node.color} opacity=".14" filter="url(#constellation-glow)" />
-            <circle cx={node.x} cy={node.y} r={node.radius} fill={node.color} />
-            <text x={node.x} y={node.y + node.radius + 12} textAnchor="middle" fill="rgba(255,255,255,.78)" fontSize="8">{node.label}</text>
-          </g>
-        ))}
-      </g>
-    </svg>
+    <div className="absolute bottom-[30px] left-1/2 flex -translate-x-1/2 items-center gap-[24px] rounded-[24px] border-[0.5px] border-mockup-ink/12 bg-cosmos-void/70 px-[22px] py-[10px] text-[12px] leading-[16px] whitespace-nowrap text-mockup-ink-soft">
+      <span className="flex items-center gap-[8px]">
+        <LegendStar
+          size={20.5}
+          fill={CLUSTER_SWEEP}
+          aura="color-mix(in srgb, var(--color-mockup-ink) 30%, transparent)"
+        />
+        Cuaderno
+      </span>
+      <span className="flex items-center gap-[8px]">
+        <LegendStar size={13} fill={CLUSTER_SWEEP} />
+        Página
+      </span>
+      <span className="flex items-center gap-[8px]">
+        <LegendStar size={16.7} fill={TAG_COLOR} aura="rgb(214 181 122 / 0.3)" />
+        #etiqueta
+      </span>
+      <span className="flex items-center gap-[8px]">
+        <span className="h-[2px] w-[16px] bg-star/60" />
+        Backlink
+      </span>
+      <span className="flex items-center gap-[8px]">
+        <span className="h-0 w-[16px] border-t-2 border-dotted border-tag-dream" />
+        Enlaces en común
+      </span>
+    </div>
   );
 }
 
-function GraphControl({ active, children }: { active?: boolean; children: React.ReactNode }) {
+export default function ConstellationMockup({
+  active,
+  starCount,
+  closeup = false,
+  wide = false,
+}: {
+  /** On a 1280 × 800 dp screen: the same graph, 1.2 times larger, centred. */
+  wide?: boolean;
+  active: boolean;
+  /** Zoomed in on three notebooks, with a page that keeps arriving. */
+  closeup?: boolean;
+  /** Stars of the sky; the default is the app's for an 800 dp tall screen. */
+  starCount?: number;
+}) {
   return (
-    <span className={`flex h-[38px] w-[38px] items-center justify-center rounded-[11px] border ${active ? "border-star/60 bg-star/10 text-star" : "border-mockup-hairline bg-mockup-panel text-mockup-ink-soft"}`}>
-      {children}
-    </span>
-  );
-}
+    <div
+      data-graph-active={active ? "" : undefined}
+      className="absolute inset-0 overflow-hidden bg-cosmos-void font-sans text-mockup-ink"
+    >
+      <MockupStarfield active={active} starCount={starCount} className="absolute inset-0 size-full" />
 
-export default function ConstellationMockup({ active }: { active: boolean }) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+      <ScaledCanvas width={wide ? WIDE_W : W} height={wide ? WIDE_H : H}>
+        <div
+          className={wide ? "absolute top-[40px] left-[64px] origin-top-left scale-[1.2]" : "absolute inset-0"}
+          style={{ width: W, height: H }}
+        >
+          <GraphSvg graph={closeup ? CLOSEUP : GRAPH} width={W} height={H} bornId={closeup ? "walking" : undefined} />
+        </div>
 
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const measure = () => {
-      const width = el.clientWidth;
-      if (width) setScale(width / DESIGN_W);
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    const io = new IntersectionObserver(measure, { rootMargin: "200px" });
-    io.observe(el);
-    return () => {
-      ro.disconnect();
-      io.disconnect();
-    };
-  }, []);
-
-  return (
-    <div ref={rootRef} className="absolute inset-0 overflow-hidden bg-cosmos-void font-[family-name:var(--font-sans)] text-mockup-ink">
-      <MockupStarfield active={active} className="absolute inset-0 h-full w-full" />
-
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width: DESIGN_W, height: DESIGN_H, transform: `scale(${scale})`, visibility: scale ? "visible" : "hidden" }}>
-        <Graph />
-
-        <header className="absolute left-[96px] top-[45px] z-20 w-[275px]">
-          <p className="font-[family-name:var(--font-pixel)] text-[11px] tracking-[0.3em] text-star">NODOS · VÍNCULOS</p>
-          <h1 className="mt-[22px] font-[family-name:var(--font-serif)] text-[38px] font-light leading-none text-mockup-ink">
-            Tu <span className="italic text-star">constelación</span>
-          </h1>
-          <p className="mt-[16px] font-[family-name:var(--font-serif)] text-[15px] font-semibold italic text-mockup-ink-ghost">Así se ve una mente conectada.</p>
-
-          <div className="mt-[24px] flex items-center">
-            {[["10", "DIARIOS"], ["41", "PÁGINAS"], ["3", "ETIQUETAS"]].map(([value, label], index) => (
-              <span key={label} className="flex items-center">
-                {index > 0 && <span className="mx-[15px] h-[28px] w-px bg-mockup-panel" />}
-                <span className="text-center">
-                  <span className="block font-[family-name:var(--font-serif)] text-[23px] leading-[24px] text-mockup-ink">{value}</span>
-                  <span className="mt-[5px] block font-[family-name:var(--font-pixel)] text-[8px] tracking-[0.2em] text-mockup-ink-ghost">{label}</span>
-                </span>
-              </span>
-            ))}
+        <header className="absolute top-[40px] left-[72px] leading-[normal]">
+          <p className="font-pixel text-[12px] leading-[14px] tracking-[3px] whitespace-pre text-star">
+            {"NODOS  ·  VÍNCULOS"}
+          </p>
+          <p className="mt-[14px] font-serif text-[38px] leading-[44px] font-light tracking-[-0.4px] text-mockup-ink">
+            Tu <span className="text-star italic">constelación</span>
+          </p>
+          <p className="mt-[6px] font-serif text-[14px] leading-[20px] text-mockup-ink/70 italic">
+            Así se ve una mente conectada.
+          </p>
+          <div className="mt-[18px] flex items-center gap-[16px]">
+            <StatCell value={DEMO_ACCOUNT.notebooks} label="CUADERNOS" />
+            <span className="h-[24px] w-[0.5px] bg-mockup-ink/18" />
+            <StatCell value={DEMO_ACCOUNT.pages} label="PÁGINAS" />
+            <span className="h-[24px] w-[0.5px] bg-mockup-ink/18" />
+            <StatCell value={DEMO_ACCOUNT.tags} label="ETIQUETAS" />
           </div>
         </header>
 
-        <div className="absolute right-[30px] top-[47px] z-20">
-          <div className="flex h-[38px] w-[292px] items-center gap-[10px] rounded-full border border-mockup-hairline bg-cosmos-void/75 px-[15px] text-[12px] text-mockup-ink-ghost backdrop-blur-md">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3-3" /></svg>
-            Buscar nodo, página o etiqueta...
+        <div className="absolute top-[40px] right-[24px] flex flex-col items-end gap-[8px] leading-[normal]">
+          <div className="flex h-[36px] w-[300px] items-center gap-[10px] rounded-full border-[0.5px] border-mockup-ink/14 bg-cosmos-dust/85 px-[14px]">
+            <AppIcon d={ICON.search} size={14} className="text-mockup-ink/85" />
+            <span className="text-[13px] text-mockup-ink-ghost">Buscar nodo, página o etiqueta…</span>
           </div>
-          <div className="mt-[9px] flex justify-end gap-[8px]">
-            <GraphControl active><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z" /><circle cx="7" cy="7" r="1" /></svg></GraphControl>
-            <GraphControl><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><circle cx="12" cy="12" r="3" /><circle cx="19" cy="6" r="2" /><circle cx="5" cy="18" r="2" /><path d="m12 9 5-2M7 16l5-2" /></svg></GraphControl>
-            <GraphControl><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /><circle cx="12" cy="12" r="3" /></svg></GraphControl>
-            <GraphControl><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M4 6h16M7 12h10M10 18h4" /></svg></GraphControl>
+          <div className="flex gap-[6px]">
+            <ToolButton d={ICON.tag} selected />
+            <ToolButton d={ICON.workspaces} />
+            <ToolButton d={ICON.center} />
+            <ToolButton d={ICON.filter} />
           </div>
         </div>
 
-        <div className="absolute bottom-[28px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-[22px] rounded-full border border-mockup-hairline bg-cosmos-void/85 px-[22px] py-[11px] backdrop-blur-md">
-          {[
-            ["bg-gradient-to-br from-[#7d67e8] via-[#7ed6ce] to-[#e59bcf]", "Diario"],
-            ["bg-star", "Página"],
-            ["bg-[#e4ad59]", "#etiqueta"],
-          ].map(([color, label]) => (
-            <span key={label} className="flex items-center gap-[7px] text-[11px] text-mockup-ink-soft"><i className={`h-[10px] w-[10px] rounded-full ${color}`} />{label}</span>
-          ))}
-          <span className="flex items-center gap-[7px] text-[11px] text-mockup-ink-soft"><i className="h-px w-[20px] bg-star/45" />Backlink</span>
-          <span className="flex items-center gap-[7px] text-[11px] text-mockup-ink-soft"><i className="w-[20px] border-t border-dotted border-[#9f8de9]" />Enlaces en común</span>
-        </div>
-      </div>
+        <Legend />
+      </ScaledCanvas>
     </div>
   );
 }

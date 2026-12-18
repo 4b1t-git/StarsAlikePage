@@ -1,189 +1,518 @@
-"use client";
+import type { ReactNode } from "react";
+import { AppIcon, SystemBars } from "@/components/ui/DeviceFrame";
+import { cx } from "@/components/ui/cx";
+import {
+  DEMO_TAGS,
+  demoBacklinksTo,
+  demoDate,
+  demoLinksFrom,
+  demoLinkTitle,
+  demoPage,
+  type DemoPage,
+  type DemoPageId,
+} from "@/lib/demoContent";
 
-import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+/**
+ * EditorMockup: the app's page editor as a coded render, in its two layouts.
+ *
+ *   EditorSheet   a phone, and a tablet held upright: the whole screen is the
+ *                 sheet, with the tags under the title and the cloud and ✦ on
+ *                 the paper.
+ *   EditorTablet  a tablet held sideways: page sidebar on the left (actions,
+ *                 facts, tags, references) and the paper on the right.
+ *
+ * Both take a `block`: what is being written under the page's text, such as
+ * a LiveSlashBlock. Both are drawn in the app's dp, one CSS pixel each, so
+ * place them inside a ScaledCanvas within a device frame. Server rendered. Values
+ * come from BookDetailScreen.kt, BlockEditor.kt, PageFormatToolbar.kt and
+ * PageSidebar.kt, checked against the captures. Decorative: describe the scene
+ * with a `role="img"` wrapper.
+ */
 
-type ViewState = "arbol" | "abril";
+/** Material icons the editor uses, as path data on a 24 unit grid. */
+const ICON = {
+  back: "M20 11H7.83l5.59-5.59L12 4l-8 8l8 8l1.41-1.41L7.83 13H20v-2z",
+  cloud:
+    "M12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5l1.53.11c1.56.1 2.78 1.41 2.78 2.96c0 1.65-1.35 3-3 3H6c-2.21 0-4-1.79-4-4c0-2.05 1.53-3.76 3.56-3.97l1.07-.11l.5-.95C8.08 7.14 9.94 6 12 6m0-2C9.11 4 6.6 5.64 5.35 8.04C2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5c0-2.64-2.05-4.78-4.65-4.96C18.67 6.59 15.64 4 12 4z",
+  cloudDone:
+    "M19.35 10.04C18.67 6.59 15.64 4 12 4C9.11 4 6.6 5.64 5.35 8.04C2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5c0-2.64-2.05-4.78-4.65-4.96zM19 18L6 18c-2.21 0-4-1.79-4-4c0-2.05 1.53-3.76 3.56-3.97l1.07-.11l.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5l1.53.11c1.56.1 2.78 1.41 2.78 2.96c0 1.65-1.35 3-3 3zM10 14.18l-2.09-2.09L6.5 13.5L10 17l6.01-6.01l-1.41-1.41z",
+  close:
+    "M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z",
+  add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  mic: "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zM17.3 11c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11L5 11c0 3.41 2.72 6.23 6 6.72L11 21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z",
+  link: "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4L11 7L7 7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9L7 15.1c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2L8 11v2zM17 7h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4L13 17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z",
+  title: "M5 4v3h5.5v12h3V7H19V4z",
+  bullets:
+    "M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5s1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5zM4 4.5c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5S5.5 6.83 5.5 6S4.83 4.5 4 4.5zM4 16.5c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5s1.5-.68 1.5-1.5s-.67-1.5-1.5-1.5zM7 19h14v-2L7 17v2zM7 13h14v-2L7 11v2zM7 5v2h14L21 5L7 5z",
+  numbers:
+    "M2 17h2v.5L3 17.5v1h1v.5L2 19v1h3v-4L2 16v1zM3 8h1L4 4L2 4v1h1v3zM2 11h1.8L2 13.1v.9h3v-1L3.2 13L5 10.9L5 10L2 10v1zM7 5v2h14L21 5L7 5zM7 19h14v-2L7 17v2zM7 13h14v-2L7 11v2z",
+  checkbox:
+    "M19 3L5 3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2L21 5c0-1.1-.9-2-2-2zM19 19L5 19L5 5h14v14zM17.99 9l-1.41-1.42l-6.59 6.59l-2.58-2.57l-1.42 1.41l4 3.99z",
+  quote: "M6 17h3l2-4L11 7L5 7v6h3zM14 17h3l2-4L19 7h-6v6h3z",
+  code: "M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6l6 6l1.4-1.4zM14.6 16.6l4.6-4.6l-4.6-4.6L16 6l6 6l-6 6l-1.4-1.4z",
+  rule: "M4 11h16v2h-16z",
+  alignLeft:
+    "M15 15L3 15v2h12v-2zM15 7L3 7v2h12L15 7zM3 13h18v-2L3 11v2zM3 21h18v-2L3 19v2zM3 3v2h18L21 3L3 3z",
+  alignCenter:
+    "M7 15v2h10v-2L7 15zM3 21h18v-2L3 19v2zM3 13h18v-2L3 11v2zM7 7v2h10L17 7L7 7zM3 3v2h18L21 3L3 3z",
+  alignRight:
+    "M3 21h18v-2L3 19v2zM9 17h12v-2L9 15v2zM3 13h18v-2L3 11v2zM9 9h12L21 7L9 7v2zM3 3v2h18L21 3L3 3z",
+  color:
+    "M2 20h20v4H2V20zM5.49 17h2.42l1.27-3.58h5.65L16.09 17h2.42L13.25 3h-2.5L5.49 17zM9.91 11.39l2.03-5.79h.12l2.03 5.79H9.91z",
+  book: "M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z",
+  connections:
+    "M15 16l0 1.26l-6-3l0-3.17l2.7-3.09l4.3 0l0-6l-6 0l0 4.9l-2.7 3.1l-4.3 0l0 6l5 0l7 3.5l0 2.5l6 0l0-6z",
+  lockOpen:
+    "M12 17c1.1 0 2-.9 2-2s-.9-2-2-2s-2 .9-2 2s.9 2 2 2zM18 8h-1L17 6c0-2.76-2.24-5-5-5S7 3.24 7 6h1.9c0-1.71 1.39-3.1 3.1-3.1c1.71 0 3.1 1.39 3.1 3.1v2L6 8c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2L20 10c0-1.1-.9-2-2-2zM18 20L6 20L6 10h12v10z",
+  share:
+    "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81c1.66 0 3-1.34 3-3s-1.34-3-3-3s-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65c0 1.61 1.31 2.92 2.92 2.92c1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z",
+  pdf: "M20 2L8 2c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2L22 4c0-1.1-.9-2-2-2zM11.5 9.5c0 .83-.67 1.5-1.5 1.5L9 11v2L7.5 13L7.5 7L10 7c.83 0 1.5.67 1.5 1.5v1zM16.5 11.5c0 .83-.67 1.5-1.5 1.5h-2.5L12.5 7L15 7c.83 0 1.5.67 1.5 1.5v3zM20.5 8.5L19 8.5v1h1.5L20.5 11L19 11v2h-1.5L17.5 7h3v1.5zM9 9.5h1v-1L9 8.5v1zM4 6L2 6v14c0 1.1.9 2 2 2h14v-2L4 20L4 6zM14 11.5h1v-3h-1v3z",
+} as const;
 
-const CAPTURE = "/mockups/tablet-editor-real-display.webp";
+/* ---------------------------------------------------------------- paper */
 
-function SidebarOverlay({
-  view,
-}: {
-  view: ViewState;
-}) {
-  const isArbol = view === "arbol";
-
+function PageTitle({ children }: { children: ReactNode }) {
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 font-[family-name:var(--font-pixel)]">
-      {!isArbol ? (
-        <div className="absolute left-[11.45%] top-[4.25%] flex h-[3.1%] w-[13.2%] items-center bg-[#050505] text-[0.77cqw] tracking-[0.16em] text-white/60">
-          PÁGINA DE&nbsp;<span className="text-[#b392e6]">PERSONAJES</span>
-        </div>
-      ) : null}
+    <p className="text-center font-serif text-[30px] leading-[34px] font-light italic">
+      {children}
+    </p>
+  );
+}
 
-      <span className="absolute left-[20.55%] top-[43.45%] flex h-[3.55%] w-[4.05%] items-center justify-end bg-[#050505] pr-[0.2%] font-[family-name:var(--font-serif)] text-[0.9cqw] text-white/78">
-        22 jun
-      </span>
-      <span className="absolute left-[22.55%] top-[50.25%] flex h-[2.8%] w-[2.05%] items-center justify-end bg-[#050505] pr-[0.2%] font-[family-name:var(--font-serif)] text-[0.9cqw] text-white/78">
-        {isArbol ? "127" : "17"}
-      </span>
-      <span className="absolute left-[22.55%] top-[56.55%] flex h-[2.8%] w-[2.05%] items-center justify-end bg-[#050505] pr-[0.2%] font-[family-name:var(--font-serif)] text-[0.9cqw] text-white/78">
-        {isArbol ? "3" : "0"}
-      </span>
+/**
+ * The blocks of a page. Lines are 28dp tall; the app trims the first and last
+ * line of every block, so consecutive blocks sit closer than that.
+ */
+/** What draws a paper's cloud: it gets both glyphs and where the cloud goes. */
+export type CloudSlot = (cloud: { plain: string; done: string; size: number; className: string }) => ReactNode;
 
-      <div className="absolute left-[7.55%] top-[67.15%] flex h-[5.75%] w-[16.85%] items-center justify-between rounded-[0.38cqw] border border-white/[0.09] bg-[#111112] px-[0.72%] font-[family-name:var(--font-serif)] text-[0.88cqw] text-white/58">
-        <span className="flex items-center gap-[0.48cqw]">
-          <span className="h-[0.45cqw] w-[0.45cqw] rounded-full bg-[#78bd9d]" />
-          {isArbol ? "#Historia" : "#personajes"}
-        </span>
-        <svg className="h-[0.72cqw] w-[0.72cqw] text-white/32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-          <path d="m18 6-12 12M6 6l12 12" />
-        </svg>
-      </div>
+function staticCloud(saved: boolean): CloudSlot {
+  return function Cloud({ plain, done, size, className }) {
+    return <AppIcon d={saved ? done : plain} size={size} className={className} />;
+  };
+}
 
-      {!isArbol ? (
-        <span className="absolute left-[21.8%] top-[10.15%] font-mono text-[0.72cqw] text-[#b392e6]">1</span>
-      ) : null}
+function PageBody({ page, children }: { page: DemoPage; children?: ReactNode }) {
+  return (
+    <div className="font-serif text-[16px] leading-[28px] text-pretty [&>*+*]:-mt-[6.3px]">
+      {page.paragraphs.map((runs, index) => (
+        <p key={index}>
+          {runs.map((run) =>
+            typeof run === "string" ? (
+              run
+            ) : (
+              <span
+                key={run.link}
+                className="text-star underline decoration-1 underline-offset-[3px]"
+              >
+                {demoLinkTitle(run.link)}
+              </span>
+            ),
+          )}
+        </p>
+      ))}
+      {children}
     </div>
   );
 }
 
-function ArbolPage({ setView }: { setView: (view: ViewState) => void }) {
-  const abrilLink = (label: string) => (
-    <button
-      type="button"
-      onClick={(event) => {
-        event.stopPropagation();
-        setView("abril");
-      }}
-      className="font-medium text-[#b392e6] decoration-[#b392e6]/45 underline-offset-[0.35cqw] hover:underline"
+function TagChip({ children }: { children: ReactNode }) {
+  return (
+    <span className="flex items-center rounded-full border-[0.5px] border-paper-ink-soft/25 px-[10px] py-[4px] text-[12px]">
+      {children}
+    </span>
+  );
+}
+
+/* -------------------------------------------------------------- toolbar */
+
+const separator = <span className="mx-[6px] h-[18px] w-[0.5px] shrink-0 bg-mockup-ink/18" />;
+
+function ToolbarButton({ children, active }: { children: ReactNode; active?: boolean }) {
+  return (
+    <span
+      className={cx(
+        "relative flex h-[36px] w-[38px] shrink-0 items-center justify-center text-[15px] font-semibold",
+        active ? "scale-[1.12] text-star" : "text-mockup-ink/85",
+      )}
     >
-      {label}
-    </button>
-  );
-
-  return (
-    <div className="absolute left-[28.05%] right-[3.2%] top-[3.25%] bottom-[14.95%] z-20 overflow-hidden paper-grain">
-      <div className="mx-auto h-full w-[86%] overflow-hidden pb-[3cqw] pt-[1.15cqw] text-paper-ink">
-        <h1 className="mb-[2.8cqw] text-center font-[family-name:var(--font-serif)] text-[3.45cqw] font-light italic leading-none">
-          El árbol
-        </h1>
-        <div className="flex flex-col gap-[3.25cqw] font-[family-name:var(--font-serif)] text-[1.25cqw] leading-[2.18]">
-          <div className="flex gap-[1.1cqw]">
-            <span className="mt-[0.4cqw] shrink-0 select-none font-mono text-[0.9cqw] text-paper-ink/28">=</span>
-            <p className="flex-1 text-justify">
-              Entonces, yo estaba en el bosque leyendo, cuando de pronto {abrilLink("abril")} fue a la banca, en ese árbol donde tantos momentos pasé. Ella estaba tan tranquila, como si lo que yo hubiera vivido no fuera nada. Para ella, claro, no lo era, pero yo me sentía impotente; que una persona pudiera vivir tantas cosas, pasar por tanto y no dejar marca alguna.
-            </p>
-          </div>
-          <div className="flex items-start gap-[1.1cqw] pl-[2.05cqw]">
-            <span className="mt-[1.35cqw] h-px flex-1 bg-paper-ink/18" />
-            <p className="w-[62%] shrink-0 text-justify">
-              En ese entonces yo era alguien a quien admiraba, alguien que miraba a un futuro, que tenía potencial. Ahora sin más, {abrilLink("abril")} mira en mi dirección y solo ve... «¿Qué es lo que ves en mí, {abrilLink("abril")}?» pregunté. Ella, mientras sostenía una sonrisa que yo no podría mantener ni con todas mis fuerzas, contestó: «¿Qué cosa no podría ver en ti? Eres lo mejor que tengo».
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+      {children}
+      {active ? (
+        <span className="absolute bottom-0 h-[2px] w-[22px] rounded-full bg-star" />
+      ) : null}
+    </span>
   );
 }
 
-function AbrilPage({ setView }: { setView: (view: ViewState) => void }) {
-  return (
-    <div className="absolute left-[28.05%] right-[3.2%] top-[3.25%] bottom-[14.95%] z-20 overflow-hidden paper-grain">
-      <div className="mx-auto h-full w-[86%] overflow-hidden pb-[3cqw] pt-[1.15cqw] text-paper-ink">
-        <h1 className="mb-[2.8cqw] text-center font-[family-name:var(--font-serif)] text-[3.45cqw] font-light italic leading-none">abril</h1>
-        <div className="flex gap-[1.1cqw] font-[family-name:var(--font-serif)] text-[1.25cqw] leading-[2.18]">
-          <span className="mt-[0.4cqw] shrink-0 select-none font-mono text-[0.9cqw] text-paper-ink/28">=</span>
-          <p className="flex-1 text-justify">
-            Abril es una chica de pelo rubio cenizo y ojos castaños profundos, poseedora de una intuición casi sobrenatural para ver a través de las personas. A menudo se la encuentra leyendo bajo la sombra del viejo árbol, sumergida en sus pensamientos, creando una barrera invisible pero palpable. A pesar de su actitud tranquila y distante, hay una calidez oculta en ella que reserva solo para aquellos en quienes confía plenamente.
-          </p>
-        </div>
-
-        <div className="mt-[6cqw] border-t border-paper-ink/10 pt-[1.6cqw]">
-          <p className="mb-[1.4cqw] font-[family-name:var(--font-pixel)] text-[0.7cqw] uppercase tracking-[0.22em] text-paper-ink/38">Referencias</p>
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              setView("arbol");
-            }}
-            className="flex w-full items-center gap-[1cqw] rounded-[0.8cqw] bg-[#b392e6]/10 p-[1.1cqw] text-left ring-1 ring-[#b392e6]/20 transition-colors hover:bg-[#b392e6]/18"
-          >
-            <span className="flex h-[2.25cqw] w-[2.25cqw] items-center justify-center rounded-[0.55cqw] bg-[#b392e6]/20 text-[#b392e6]">↗</span>
-            <span className="font-[family-name:var(--font-serif)]">
-              <span className="block text-[1.25cqw] font-medium">El árbol</span>
-              <span className="block text-[0.9cqw] italic text-paper-ink/48">Historias</span>
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CapturedEditorScreen({
-  view,
-  setView,
-}: {
-  view: ViewState;
-  setView: (view: ViewState) => void;
-}) {
+/**
+ * The floating format bar. It scrolls sideways when the sheet is narrower than
+ * its buttons, so on a small screen the last ones wait past the edge.
+ */
+function FormatToolbar({ className }: { className?: string }) {
   return (
     <div
-      className="relative aspect-[2800/1586] w-full overflow-hidden rounded-[1.35rem] bg-[#050505] sm:rounded-[1.55rem] [--color-star:#b392e6]"
-      style={{ containerType: "inline-size" }}
+      className={cx(
+        "absolute overflow-hidden rounded-full border-[0.5px] border-mockup-ink/15 bg-cosmos-dust px-[10px] py-[6px]",
+        className,
+      )}
     >
-      <Image
-        src={CAPTURE}
-        alt=""
-        fill
-        sizes="(max-width: 1200px) 100vw, 1200px"
-        className="pointer-events-none object-cover"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-[31.7%] z-[1] h-[11.1%] w-[0.75%] bg-[#050505]"
-      />
-      <SidebarOverlay view={view} />
-      {view === "arbol" ? <ArbolPage setView={setView} /> : <AbrilPage setView={setView} />}
+      <div className="flex items-center overflow-hidden">
+        <ToolbarButton>
+          <AppIcon d={ICON.mic} size={18} />
+        </ToolbarButton>
+        <ToolbarButton>
+          <AppIcon d={ICON.link} size={18} />
+        </ToolbarButton>
+        <ToolbarButton>
+          <span className="font-medium">/</span>
+        </ToolbarButton>
+        {separator}
+        <ToolbarButton>
+          <span className="font-bold">B</span>
+        </ToolbarButton>
+        <ToolbarButton>
+          <span className="italic">I</span>
+        </ToolbarButton>
+        <ToolbarButton>
+          <span className="underline">U</span>
+        </ToolbarButton>
+        <ToolbarButton>
+          <span className="line-through">S</span>
+        </ToolbarButton>
+        {separator}
+        <ToolbarButton>H2</ToolbarButton>
+        <ToolbarButton>H3</ToolbarButton>
+        {[ICON.bullets, ICON.numbers, ICON.checkbox, ICON.quote, ICON.code, ICON.rule].map((d) => (
+          <ToolbarButton key={d}>
+            <AppIcon d={d} size={18} />
+          </ToolbarButton>
+        ))}
+        {separator}
+        <ToolbarButton active>
+          <AppIcon d={ICON.alignLeft} size={18} />
+        </ToolbarButton>
+        <ToolbarButton>
+          <AppIcon d={ICON.alignCenter} size={18} />
+        </ToolbarButton>
+        <ToolbarButton>
+          <AppIcon d={ICON.alignRight} size={18} />
+        </ToolbarButton>
+        {separator}
+        <ToolbarButton>Aa</ToolbarButton>
+        <ToolbarButton>
+          <AppIcon d={ICON.color} size={18} />
+        </ToolbarButton>
+      </div>
     </div>
   );
 }
 
-export default function EditorMockup() {
-  const [view, setView] = useState<ViewState>("arbol");
-  const transition = "transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), filter 0.8s cubic-bezier(0.25, 1, 0.5, 1)";
-  const isArbol = view === "arbol";
-  const activeStyle: CSSProperties = {
-    position: "absolute",
-    inset: 0,
-    transition,
-    transform: "translate3d(0, 0, 0) scale(1)",
-    opacity: 1,
-    filter: "drop-shadow(0 40px 80px rgba(0,0,0,0.5))",
-    zIndex: 10,
-  };
-  const inactiveStyle: CSSProperties = {
-    ...activeStyle,
-    transform: "translate3d(40%, 0, -200px) scale(0.85)",
-    opacity: 0.7,
-    filter: "none",
-    zIndex: 0,
-  };
+/* --------------------------------------------------------------- layouts */
 
+/**
+ * The sheet that fills a phone (or an upright tablet). It takes the width of
+ * its canvas and wraps its text to it, as the app does.
+ *
+ * `scrolled` is how far the page has been scrolled, as a CSS length: the title
+ * and text slide up under the fixed back arrow, cloud and ✦.
+ */
+export function EditorSheet({
+  page: pageId,
+  block,
+  cloud,
+  scrolled = "0px",
+}: {
+  page: DemoPageId;
+  /** Draws the cloud in the corner, in place of the plain one (see CloudSlot). */
+  cloud?: CloudSlot;
+  /** The block being written, under the page's text. */
+  block?: ReactNode;
+  scrolled?: string;
+}) {
+  const page = demoPage(pageId);
   return (
-    <div className="mx-auto mt-16 max-w-[1200px] overflow-hidden px-4 pb-24 sm:px-6 xl:overflow-visible">
-      <div className="relative aspect-[2800/1586] w-full" style={{ perspective: "2000px", transformStyle: "preserve-3d" }}>
-        <div onClick={() => { if (!isArbol) setView("arbol"); }} style={isArbol ? activeStyle : inactiveStyle}>
-          <div className="rounded-[1.7rem] border border-white/12 bg-white/[0.045] p-1.5 sm:rounded-[2rem] sm:p-2">
-            <CapturedEditorScreen view="arbol" setView={setView} />
+    <div className="absolute inset-0 bg-cosmos-void leading-[normal]">
+      <div className="paper-grain absolute inset-[6px] overflow-hidden rounded-[12px]">
+        <div className="px-[24px]" style={{ paddingTop: `calc(44px - ${scrolled})` }}>
+          <PageTitle>{page.title}</PageTitle>
+
+          <div className="mt-[20px] flex flex-wrap gap-[6px]">
+            {page.tags.map((tag) => (
+              <TagChip key={tag}>
+                <span
+                  className="mr-[6px] size-[6px] rounded-full"
+                  style={{ backgroundColor: DEMO_TAGS[tag] }}
+                />
+                {tag}
+                <AppIcon d={ICON.close} size={11} className="ml-[6px] text-paper-ink-soft/60" />
+              </TagChip>
+            ))}
+            <TagChip>
+              <AppIcon d={ICON.add} size={11} className="mr-[4px] text-paper-ink-soft" />
+              <span className="text-paper-ink-soft">etiqueta</span>
+            </TagChip>
           </div>
+
+          <div className="mt-[12px] mb-[20px] h-[0.5px] bg-paper-rule" />
+
+          <PageBody page={page}>{block}</PageBody>
         </div>
-        <div onClick={() => { if (isArbol) setView("abril"); }} style={!isArbol ? activeStyle : inactiveStyle}>
-          <div className="rounded-[1.7rem] border border-white/12 bg-white/[0.045] p-1.5 sm:rounded-[2rem] sm:p-2">
-            <CapturedEditorScreen view="abril" setView={setView} />
+      </div>
+
+      {/* Fixed chrome, on the paper */}
+      <AppIcon d={ICON.back} size={20} className="absolute top-[18px] left-[18px] text-paper-ink" />
+      {(cloud ?? staticCloud(false))({
+        plain: ICON.cloud,
+        done: ICON.cloudDone,
+        size: 18,
+        className: "absolute top-[19px] right-[59px] text-paper-ink-soft/55",
+      })}
+      <span className="absolute top-[8px] right-[8px] flex size-[40px] items-center justify-center text-[20px] leading-none text-star">
+        ✦
+      </span>
+
+      <FormatToolbar className="inset-x-[16px] bottom-[24px]" />
+    </div>
+  );
+}
+
+function SidebarLabel({ children }: { children: ReactNode }) {
+  return <p className="font-pixel text-[10px] tracking-[2px] text-mockup-ink/40">{children}</p>;
+}
+
+function SidebarReference({ children }: { children: ReactNode }) {
+  return (
+    <p className="my-[3px] flex items-center gap-[8px] rounded-[6px] border-[0.5px] border-mockup-ink/10 bg-mockup-ink/3 px-[10px] py-[8px] font-serif text-[12px] text-mockup-ink/85">
+      <AppIcon d={ICON.link} size={13} className="text-star" />
+      {children}
+    </p>
+  );
+}
+
+/** The panel beside the paper: the page's actions, facts, tags and links. */
+function PageSidebar({ page, words }: { page: DemoPage; words: number }) {
+  const backlinks = demoBacklinksTo(page.id);
+  const links = demoLinksFrom(page.id);
+  return (
+    <div className="w-[260px] shrink-0 overflow-hidden border-r-[0.5px] border-mockup-ink/8 px-[18px] py-[20px]">
+      <div className="flex items-center">
+        <span className="flex size-[36px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-mockup-ink/12 bg-mockup-ink/4 text-mockup-ink/70">
+          <AppIcon d={ICON.back} size={18} />
+        </span>
+        <AppIcon d={ICON.book} size={14} className="mx-[6px] text-mockup-ink/55" />
+        <span className="truncate font-pixel text-[12px] tracking-[2px] text-mockup-ink/55">
+          PÁGINA DE <span className="font-bold text-star uppercase">{page.notebook.title}</span>
+        </span>
+      </div>
+
+      <div className="mt-[28px]">
+        <SidebarLabel>ACCIONES</SidebarLabel>
+        <div className="mt-[6px]">
+          {[
+            { label: "Conexiones", icon: ICON.connections, count: backlinks.length },
+            { label: "Bloqueo de página", icon: ICON.lockOpen },
+            { label: "Compartir", icon: ICON.share },
+            { label: "Exportar PDF", icon: ICON.pdf },
+          ].map(({ label, icon, count }) => (
+            <p key={label} className="flex items-center gap-[12px] px-[6px] py-[11px] text-[14px] text-mockup-ink/92">
+              <AppIcon d={icon} size={18} className="text-mockup-ink/75" />
+              {label}
+              {count ? <span className="ml-auto text-[12px] text-star/85">{count}</span> : null}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-[20px]">
+        <SidebarLabel>INFORMACIÓN</SidebarLabel>
+        <div className="mt-[4px]">
+          {[
+            ["Creada", demoDate(page.date)],
+            ["Palabras", words],
+            ["Enlaces", links.length],
+          ].map(([label, value]) => (
+            <p
+              key={label}
+              className="flex border-t-[0.5px] border-mockup-ink/8 py-[12px] text-[13px] text-mockup-ink/55"
+            >
+              {label}
+              <span className="ml-auto font-medium text-mockup-ink/95">{value}</span>
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-[20px]">
+        <div className="flex items-center justify-between">
+          <SidebarLabel>ETIQUETAS</SidebarLabel>
+          <span className="flex size-[22px] items-center justify-center rounded-full border-[0.5px] border-mockup-ink/12 bg-mockup-ink/4 text-mockup-ink/70">
+            <AppIcon d={ICON.add} size={12} />
+          </span>
+        </div>
+        <div className="mt-[6px]">
+          {page.tags.map((tag) => (
+            <p
+              key={tag}
+              className="my-[3px] flex items-center gap-[6px] rounded-[6px] border-[0.5px] border-mockup-ink/10 bg-mockup-ink/4 px-[10px] py-[6px] text-[12px] text-mockup-ink/75"
+            >
+              <span className="size-[6px] rounded-full" style={{ backgroundColor: DEMO_TAGS[tag] }} />#{tag}
+              <AppIcon d={ICON.close} size={12} className="ml-auto text-mockup-ink/30" />
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-[20px]">
+        <SidebarLabel>REFERENCIAS</SidebarLabel>
+        <div className="mt-[6px]">
+          {links.map((link) => (
+            <SidebarReference key={link.id}>{link.title}</SidebarReference>
+          ))}
+        </div>
+      </div>
+      <div className="mt-[20px]">
+        <SidebarLabel>SE REFERENCIA EN</SidebarLabel>
+        <div className="mt-[6px]">
+          {backlinks.map((link) => (
+            <SidebarReference key={link.id}>{link.title}</SidebarReference>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Words of a page, counted as the app's sidebar counts them. */
+function countWords(page: DemoPage): number {
+  return page.paragraphs
+    .map((runs) => runs.map((run) => (typeof run === "string" ? run : demoLinkTitle(run.link))).join(""))
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+}
+
+/**
+ * The page's backlinks at the foot of the paper, above the toolbar, as both
+ * layouts draw them: a rule, the label and one card per page that links here
+ * (title in the serif, notebook below). Measured on editor.png.
+ */
+function PaperBacklinks({ page }: { page: DemoPage }) {
+  const backlinks = demoBacklinksTo(page.id);
+  if (backlinks.length === 0) return null;
+  return (
+    <div>
+      <div className="h-[0.5px] bg-paper-rule" />
+      <p className="mt-[16px] font-pixel text-[11px] leading-[14px] tracking-[2.5px] text-paper-ink-soft">
+        SE REFERENCIA EN
+      </p>
+      <div className="mt-[10px] flex flex-col gap-[9.5px]">
+        {backlinks.map((link) => (
+          <div
+            key={link.id}
+            className="flex h-[57px] items-center gap-[10px] rounded-[8px] border-[0.75px] border-star/40 bg-star/8 px-[12px]"
+          >
+            <AppIcon d={ICON.link} size={14} className="text-star" />
+            <div className="pl-[2px]">
+              <p className="font-serif text-[15px] leading-[20px] font-semibold text-paper-ink">
+                {link.title}
+              </p>
+              <p className="text-[12px] leading-[17px] text-paper-ink-soft/90">{link.notebook.title}</p>
+            </div>
           </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** One random sequence per seed, so a render always shows the same sky. */
+function seeded(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * The night sky behind the tablet editor, still: the same stars as
+ * MockupStarfield (height × 70 / 150 of them, 1 to 5 device pixels across at
+ * density 1.5, alpha .15 to .7) without the twinkle or a canvas. Only the
+ * margins the panel leaves open get stars, so the markup stays small.
+ */
+function StillSky({ width, height }: { width: number; height: number }) {
+  const random = seeded(20261126);
+  const stars = Array.from({ length: Math.round((height * 70) / 150) }, () => ({
+    x: random() * width,
+    y: random() * height,
+    r: (random() * 2 + 0.5) / 1.5,
+    a: random() * 0.55 + 0.15,
+  })).filter((star) => star.x < 80 || star.y < 32 || star.y > height - 40);
+  return (
+    <svg aria-hidden="true" className="absolute inset-0 size-full text-mockup-ink">
+      {stars.map((star, index) => (
+        <circle
+          key={index}
+          cx={star.x.toFixed(1)}
+          cy={star.y.toFixed(1)}
+          r={star.r.toFixed(2)}
+          fill="currentColor"
+          opacity={star.a.toFixed(2)}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * The editor on a tablet held sideways, `width` × `height` dp (the canvas it
+ * fills; 960 × 600 is a small tablet). The navigation rail goes on top as its
+ * own layer: `<NavRail activeIndex={1} width={…} height={…} />`. The cloud in
+ * the paper's corner has its check when `saved`. `backlinks={false}` leaves the
+ * foot of the paper free for a `block` that opens a menu.
+ */
+export function EditorTablet({
+  page: pageId,
+  width = 960,
+  height = 600,
+  block,
+  cloud,
+  backlinks = true,
+  saved = true,
+}: {
+  page: DemoPageId;
+  width?: number;
+  height?: number;
+  block?: ReactNode;
+  /** Draws the cloud in the corner, in place of the one `saved` picks. */
+  cloud?: CloudSlot;
+  backlinks?: boolean;
+  saved?: boolean;
+}) {
+  const page = demoPage(pageId);
+  return (
+    <div className="absolute inset-0 bg-cosmos-void leading-[normal] text-mockup-ink">
+      <StillSky width={width} height={height} />
+      <SystemBars device="tablet" />
+      <div className="absolute top-[32px] right-[8px] bottom-[40px] left-[80px] flex overflow-hidden rounded-[14px] border-[0.5px] border-mockup-ink/15 bg-cosmos-void">
+        <PageSidebar page={page} words={countWords(page)} />
+        <div className="relative flex-1">
+          <div className="paper-grain absolute top-[8px] right-[16px] bottom-[8px] left-[8px] flex flex-col overflow-hidden rounded-[14px] px-[24px] pt-[28px] pb-[94px]">
+            <PageTitle>{page.title}</PageTitle>
+            <div className="mt-[20px] flex-1">
+              <PageBody page={page}>{block}</PageBody>
+            </div>
+            {backlinks ? <PaperBacklinks page={page} /> : null}
+          </div>
+          {(cloud ?? staticCloud(saved))({
+            plain: ICON.cloud,
+            done: ICON.cloudDone,
+            size: 18,
+            className: "absolute top-[19px] right-[31px] text-paper-ink-soft/55",
+          })}
+          <FormatToolbar className="right-[32px] bottom-[24px] left-[24px]" />
         </div>
       </div>
     </div>

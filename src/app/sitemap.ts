@@ -1,23 +1,15 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
+import { PRIVACY_UPDATED } from "@/lib/privacy";
+import { HOME_UPDATED, SITE_URL } from "@/lib/site";
 
 // Rendered once at build time; required by `output: "export"`.
 export const dynamic = "force-static";
 
+/** Dates say when the content changed, never when the site was built: a date
+ * that moves on every deploy teaches search engines to ignore it. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   return [
-    {
-      url: `${SITE_URL}/`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/privacidad/`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
+    { url: `${SITE_URL}/`, lastModified: HOME_UPDATED },
+    { url: `${SITE_URL}/privacidad/`, lastModified: PRIVACY_UPDATED.iso },
   ];
 }

@@ -1,8 +1,10 @@
-export const ACCENT_CYCLE_MS = 11_000;
-export const ACCENT_SWEEP_FRACTION = 0.75;
-export const ACCENT_SELECTION_MS = 900;
-
-/** Exact accent order and values used by the Android app's AccentPalettes. */
+/**
+ * The app's seven accent palettes, in the app's order, with their Spanish
+ * names and exact values (app repository: ui/theme/Palette.kt, and
+ * `palette_*` in res/values/strings.xml). Turquesa is the free default; the
+ * other six come with Premium. Device renders only: the page chrome accent is
+ * always Turquesa (`--color-accent` in globals.css).
+ */
 export const ACCENT_PALETTES = [
   { id: "turquoise", name: "Turquesa", color: "#40E0D0" },
   { id: "rose", name: "Rosa", color: "#E38AA8" },
