@@ -1,9 +1,10 @@
-import { Check } from "@phosphor-icons/react/dist/ssr";
+import { Check, Plus } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
 import ProofLine, { PROOF_POINTS } from "@/components/ui/ProofLine";
 import Reveal from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
+import Starfield from "@/components/ui/Starfield";
 import { cx } from "@/components/ui/cx";
 
 /**
@@ -49,12 +50,14 @@ const FREE_REASSURANCE = PROOF_POINTS.slice(1);
 
 function Plan({
   name,
+  tagline,
   items,
   featured = false,
   action,
   reassurance,
 }: {
   name: string;
+  tagline: string;
   items: readonly string[];
   featured?: boolean;
   action: ReactNode;
@@ -66,10 +69,15 @@ function Plan({
       className={cx(
         "flex flex-col rounded-3xl p-6 md:p-8 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 lg:p-10",
         featured
-          ? "bg-surface-1 ring-1 ring-accent/30 shadow-device inset-shadow-glass"
+          ? "relative isolate overflow-hidden bg-surface-1 ring-1 ring-accent/40 shadow-device inset-shadow-glass"
           : "ring-1 ring-line",
       )}
     >
+      {/* Premium is the lit card: its own piece of sky, the accent on its
+          edge and on every line it adds. Gratis stays an outline. */}
+      {featured ? (
+        <Starfield seed={7031} count={56} gather="top" className="absolute inset-0 -z-10" />
+      ) : null}
       <header>
         <h3
           id={`plan-${name.toLowerCase()}`}
@@ -77,6 +85,9 @@ function Plan({
         >
           {name}
         </h3>
+        <p className={cx("mt-2 text-base", featured ? "font-medium text-accent" : "text-fg-tertiary")}>
+          {tagline}
+        </p>
       </header>
 
       <ul className="mt-8 flex flex-col gap-4">
@@ -85,11 +96,11 @@ function Plan({
             key={item}
             className={cx("flex items-start gap-3 text-base", featured ? "text-fg" : "text-fg-secondary")}
           >
-            <Check
-              aria-hidden="true"
-              weight={featured ? "bold" : "regular"}
-              className={cx("mt-1 size-4 shrink-0", featured ? "text-accent" : "text-fg-tertiary")}
-            />
+            {featured ? (
+              <Plus aria-hidden="true" weight="bold" className="mt-1 size-4 shrink-0 text-accent" />
+            ) : (
+              <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-fg-tertiary" />
+            )}
             {item}
           </li>
         ))}
@@ -123,12 +134,14 @@ export default function Plans() {
       <Reveal className="mt-16 grid gap-6 md:mt-20 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto_auto] lg:gap-x-8 lg:gap-y-0">
         <Plan
           name="Gratis"
+          tagline="Lo esencial para escribir"
           items={FREE}
           action={<PlayStoreButton />}
           reassurance={<ProofLine points={FREE_REASSURANCE} />}
         />
         <Plan
           name="Premium"
+          tagline="Todo lo de Gratis, y además"
           featured
           items={PREMIUM}
           action={

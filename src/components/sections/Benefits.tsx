@@ -1,7 +1,7 @@
 import Kbd from "@/components/ui/Kbd";
 import LinkButtonHint from "@/components/ui/LinkButtonHint";
-import Reveal from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
+import AlsoIncluded from "./benefits/AlsoIncluded";
 import BenefitRow from "./benefits/BenefitRow";
 import ConstellationScene from "./benefits/ConstellationScene";
 import DevicesScene from "./benefits/DevicesScene";
@@ -15,13 +15,6 @@ import VaultVignette from "./benefits/VaultVignette";
  * Copy is S6; `/` renders as a key hint and linking shows the app's link
  * button, which is how the app links pages now (L22).
  */
-
-const ALSO_INCLUDED = [
-  "Modo enfoque con Pomodoro",
-  "Widget Continuar escribiendo",
-  "Etiquetas",
-  "Logros",
-] as const;
 
 export default function Benefits() {
   return (
@@ -71,18 +64,7 @@ export default function Benefits() {
         </BenefitRow>
       </div>
 
-      {/* Closing row: names only, as plain text on the same column lines as
-          the rows above. No chips and no icons: four names need neither. */}
-      <Reveal className="mt-16 grid gap-4 lg:mt-24 lg:grid-cols-12 lg:items-baseline lg:gap-x-12 xl:gap-x-16">
-        <h3 className="text-base font-semibold text-fg lg:col-span-4 lg:text-xl lg:tracking-tight">
-          También incluye
-        </h3>
-        <ul className="flex flex-col gap-2 text-lg text-fg-secondary sm:flex-row sm:flex-wrap sm:gap-x-8 lg:col-span-8">
-          {ALSO_INCLUDED.map((label) => (
-            <li key={label}>{label}</li>
-          ))}
-        </ul>
-      </Reveal>
+      <AlsoIncluded />
     </Section>
   );
 }
