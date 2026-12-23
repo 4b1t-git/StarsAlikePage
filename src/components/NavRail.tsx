@@ -1,10 +1,11 @@
 import { AppIcon } from "@/components/ui/DeviceFrame";
 import ScaledCanvas from "@/components/ui/ScaledCanvas";
 import { cx } from "@/components/ui/cx";
+import { mockupCover } from "@/lib/assets";
 import { DEMO_ACCOUNT } from "@/lib/demoContent";
 
 /**
- * The tablet navigation rail (DashboardScreen.kt): the account's monogram, the
+ * The tablet navigation rail (DashboardScreen.kt): the account's photo, the
  * four sections as stars on one hairline (Inicio, Cuadernos, Constelación, Tu
  * historia) and Ajustes under a short divider. It sits above a screen on its
  * own canvas and stays put while the screen changes, as in the app.
@@ -23,7 +24,7 @@ import { DEMO_ACCOUNT } from "@/lib/demoContent";
 /** Centre of the rail, in dp from the left edge. */
 const RAIL_X = 32;
 const ROW = 56;
-/** The sections live between the monogram and the divider. */
+/** The sections live between the photo and the divider. */
 const BODY_TOP = 132;
 const BODY_BOTTOM = 120.5;
 
@@ -49,11 +50,9 @@ export default function NavRail({
   const rail = (
     <>
       <span
-        className="absolute flex size-[40px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-star font-serif text-[13px] leading-none font-medium text-mockup-ink"
-        style={{ left: RAIL_X, top: 76 }}
-      >
-        {DEMO_ACCOUNT.monogram}
-      </span>
+        className="absolute size-[40px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-star"
+        style={{ left: RAIL_X, top: 76, background: mockupCover(DEMO_ACCOUNT.photo) }}
+      />
 
       <span
         className="absolute w-px -translate-x-1/2 bg-mockup-ink/20"

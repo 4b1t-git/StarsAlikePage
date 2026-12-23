@@ -27,7 +27,7 @@ import HeroLive from "./hero/HeroLive";
  */
 
 const TABLET_SRC = asset("/mockups/showcase-tablet-poster.webp");
-const PHONE_SRC = asset("/mockups/phone-inicio.webp");
+const PHONE_SRC = asset("/mockups/showcase-phone-poster.webp");
 
 export default function Hero() {
   return (
