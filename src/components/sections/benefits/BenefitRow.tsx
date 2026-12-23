@@ -9,13 +9,11 @@ import { cx } from "@/components/ui/cx";
  * column lines, so copy blocks and scenes align from row to row.
  */
 export default function BenefitRow({
-  icon,
   title,
   children,
   scene,
   flip = false,
 }: {
-  icon: ReactNode;
   title: string;
   children: ReactNode;
   scene: ReactNode;
@@ -29,10 +27,7 @@ export default function BenefitRow({
           flip ? "lg:col-start-9" : "lg:col-start-1",
         )}
       >
-        <span className="flex size-10 items-center justify-center rounded-xl bg-surface-1 text-accent ring-1 ring-white/10 inset-shadow-glass">
-          {icon}
-        </span>
-        <h3 className="mt-6 text-2xl font-semibold tracking-tight text-fg md:text-3xl">
+        <h3 className="text-2xl font-semibold tracking-tight text-fg md:text-3xl">
           {title}
         </h3>
         <p className="mt-4 text-lg text-fg-secondary">{children}</p>

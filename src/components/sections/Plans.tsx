@@ -1,4 +1,4 @@
-import { Check, Feather, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { Check } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
 import ProofLine, { PROOF_POINTS } from "@/components/ui/ProofLine";
@@ -41,7 +41,7 @@ const PREMIUM = [
   "Más logros",
 ] as const;
 
-const PREMIUM_REASSURANCE = ["Cancela cuando quieras", "Pago seguro con Google Play"] as const;
+const PREMIUM_REASSURANCE = ["Cancela cuando quieras", "El cobro lo gestiona Google Play"] as const;
 
 /* Under the Play button: the two install facts from the hero's proof line
    (the first, "Gratis para escribir sin límite", is this column's own list). */
@@ -49,14 +49,12 @@ const FREE_REASSURANCE = PROOF_POINTS.slice(1);
 
 function Plan({
   name,
-  icon,
   items,
   featured = false,
   action,
   reassurance,
 }: {
   name: string;
-  icon: ReactNode;
   items: readonly string[];
   featured?: boolean;
   action: ReactNode;
@@ -72,16 +70,7 @@ function Plan({
           : "ring-1 ring-line",
       )}
     >
-      <header className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className={cx(
-            "flex size-10 shrink-0 items-center justify-center rounded-full",
-            featured ? "bg-accent/10 text-accent ring-1 ring-accent/30" : "bg-surface-2 text-fg-secondary ring-1 ring-line",
-          )}
-        >
-          {icon}
-        </span>
+      <header>
         <h3
           id={`plan-${name.toLowerCase()}`}
           className={cx("text-2xl tracking-tight text-fg", featured ? "font-semibold" : "font-medium")}
@@ -134,7 +123,6 @@ export default function Plans() {
       <Reveal className="mt-16 grid gap-6 md:mt-20 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto_auto] lg:gap-x-8 lg:gap-y-0">
         <Plan
           name="Gratis"
-          icon={<Feather className="size-5" />}
           items={FREE}
           action={<PlayStoreButton />}
           reassurance={<ProofLine points={FREE_REASSURANCE} />}
@@ -142,7 +130,6 @@ export default function Plans() {
         <Plan
           name="Premium"
           featured
-          icon={<Sparkle className="size-5" />}
           items={PREMIUM}
           action={
             <p className="text-sm text-fg-secondary">

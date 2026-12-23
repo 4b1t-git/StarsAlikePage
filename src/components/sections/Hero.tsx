@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { asset } from "@/lib/assets";
 import Container from "@/components/ui/Container";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
@@ -51,14 +50,9 @@ export default function Hero() {
 
       <Container className="relative">
         <div className="relative z-10 mt-8 max-w-hero md:mt-16 lg:mt-20">
-          <p className="flex animate-hero-rise items-center gap-2 text-sm font-medium text-fg-secondary">
-            <Sparkle aria-hidden="true" className="size-4 text-accent" />
-            App de notas para Android
-          </p>
-
           <h1
             id="inicio-titulo"
-            className="mt-6 animate-hero-rise pb-1 text-4xl font-semibold tracking-tight text-hero-gradient [--rise-delay:80ms] sm:text-5xl"
+            className="animate-hero-rise pb-1 text-4xl font-semibold tracking-tight text-hero-gradient [--rise-delay:80ms] sm:text-5xl"
           >
             <span className="block">El cuaderno que vas a querer</span>
             <span className="block">abrir cada día.</span>
