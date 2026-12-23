@@ -195,6 +195,14 @@
       transform: translateY(4rem);
       filter: blur(12px);
     }
+    /* On touch devices the reveal is rise and fade only. Blurring a whole
+       scene (a device with a live canvas in it) for a second is the one part
+       of the reveal a phone's graphics chip pays dearly for. */
+    @media (pointer: coarse) {
+      :root[data-reveal-ready] [data-reveal]:not([data-revealed]) {
+        filter: none;
+      }
+    }
 
     [data-reveal][data-revealed] {
       transition-property: opacity, transform, filter;
@@ -1516,11 +1524,6 @@
     radial-gradient(circle 22rem at 30% 94%, rgb(107 42 99 / 0.2), transparent),
     linear-gradient(to bottom, #12132e, #07070f);
 }
-.premium-seal-text,
-.premium-comet-head {
-  transform-box: fill-box;
-  transform-origin: center;
-}
 @media (prefers-reduced-motion: no-preference) {
   .premium-seal-text {
     animation: premium-seal-turn 60s linear infinite;
@@ -1544,4 +1547,15 @@
     transform: scale(1.1);
     opacity: 1;
   }
+}
+
+/* ==========================================================================
+   Nothing runs off screen (src/components/site/OffscreenPause.tsx)
+   A section that is not near the viewport holds every CSS animation inside
+   it. The scripted loops (skies, meteors, the vault's veil) pause themselves.
+   ========================================================================== */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
 }

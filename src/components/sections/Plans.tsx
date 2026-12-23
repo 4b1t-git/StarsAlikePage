@@ -80,27 +80,35 @@ function PremiumSky() {
         </defs>
         <path d="M70 170 262 62" stroke="url(#premium-comet-tail)" strokeWidth="5" strokeLinecap="round" opacity="0.18" />
         <path d="M120 142 262 62" stroke="url(#premium-comet-tail)" strokeWidth="1.5" strokeLinecap="round" />
-        <g transform="translate(262 62)">
-          <g className="premium-comet-head">
-            <circle r="26" fill="url(#premium-comet-glow)" />
-            <path d="M-30 0H30M0 -22V22" stroke="#fff3d6" strokeWidth="0.75" strokeLinecap="round" opacity="0.7" />
-            <path d={fourPointStar(0, 0, 7)} fill="#fff3d6" />
-          </g>
-        </g>
       </svg>
+      {/* The head is its own element, over the tail's end (262, 62 of 320 x
+          200), so its breathing is a composited transform. */}
+      <span className="absolute top-[38%] right-2 block aspect-320/200 w-3/5 max-w-xs">
+        <svg
+          viewBox="-32 -32 64 64"
+          className="premium-comet-head absolute top-[31%] left-[81.875%] w-1/5 -translate-1/2 overflow-visible"
+        >
+          <circle r="26" fill="url(#premium-comet-glow)" />
+          <path d="M-30 0H30M0 -22V22" stroke="#fff3d6" strokeWidth="0.75" strokeLinecap="round" opacity="0.7" />
+          <path d={fourPointStar(0, 0, 7)} fill="#fff3d6" />
+        </svg>
+      </span>
 
-      <svg viewBox="-38 -38 76 76" className="absolute top-5 right-5 size-20 lg:top-7 lg:right-7">
-        <defs>
-          <path id="premium-seal-ring" d="M0 -27a27 27 0 1 1 0 54a27 27 0 1 1 0 -54" />
-        </defs>
-        <g className="premium-seal-text">
+      <span className="absolute top-5 right-5 block size-20 lg:top-7 lg:right-7">
+        {/* The lettering turns as one element (composited); the star stays. */}
+        <svg viewBox="-38 -38 76 76" className="premium-seal-text absolute inset-0">
+          <defs>
+            <path id="premium-seal-ring" d="M0 -27a27 27 0 1 1 0 54a27 27 0 1 1 0 -54" />
+          </defs>
           <text className="fill-premium-gold font-pixel" fontSize="10.5" letterSpacing="2.3">
             <textPath href="#premium-seal-ring">PREMIUM · STARSALIKE · PREMIUM · STARSALIKE ·</textPath>
           </text>
-        </g>
-        <circle r="17" className="fill-premium-gold/10 stroke-premium-gold/75" strokeWidth="1" />
-        <path d={fourPointStar(0, 0, 11)} className="fill-premium-gold" />
-      </svg>
+        </svg>
+        <svg viewBox="-38 -38 76 76" className="absolute inset-0">
+          <circle r="17" className="fill-premium-gold/10 stroke-premium-gold/75" strokeWidth="1" />
+          <path d={fourPointStar(0, 0, 11)} className="fill-premium-gold" />
+        </svg>
+      </span>
 
       {/* The double gold rule: the card's edge, and a hairline 8 inside it. */}
       <span className="absolute inset-0 rounded-3xl ring-1 ring-premium-gold/55 ring-inset" />
