@@ -5,6 +5,7 @@ import ProofLine, { PROOF_POINTS } from "@/components/ui/ProofLine";
 import Reveal from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import Starfield from "@/components/ui/Starfield";
+import { fourPointStar } from "@/lib/star";
 import { cx } from "@/components/ui/cx";
 
 /**
@@ -48,13 +49,6 @@ const PREMIUM_REASSURANCE = ["Cancela cuando quieras", "El cobro lo gestiona Goo
    (the first, "Gratis para escribir sin límite", is this column's own list). */
 const FREE_REASSURANCE = PROOF_POINTS.slice(1);
 
-/* The app's four point star (PremiumMemberCard.kt, `fourPointStar`), drawn
-   around the origin: four concave sides meeting at the centre. */
-function fourPointStar(radius: number): string {
-  const r = radius;
-  return `M0 ${-r}Q0 0 ${r} 0Q0 0 0 ${r}Q0 0 ${-r} 0Q0 0 0 ${-r}Z`;
-}
-
 /**
  * PremiumSky: what makes the Premium card the app's member card
  * (PremiumMemberCard.kt) rather than a surface of the page. Night sky with
@@ -90,7 +84,7 @@ function PremiumSky() {
           <g className="premium-comet-head">
             <circle r="26" fill="url(#premium-comet-glow)" />
             <path d="M-30 0H30M0 -22V22" stroke="#fff3d6" strokeWidth="0.75" strokeLinecap="round" opacity="0.7" />
-            <path d={fourPointStar(7)} fill="#fff3d6" />
+            <path d={fourPointStar(0, 0, 7)} fill="#fff3d6" />
           </g>
         </g>
       </svg>
@@ -105,7 +99,7 @@ function PremiumSky() {
           </text>
         </g>
         <circle r="17" className="fill-premium-gold/10 stroke-premium-gold/75" strokeWidth="1" />
-        <path d={fourPointStar(11)} className="fill-premium-gold" />
+        <path d={fourPointStar(0, 0, 11)} className="fill-premium-gold" />
       </svg>
 
       {/* The double gold rule: the card's edge, and a hairline 8 inside it. */}
@@ -188,7 +182,7 @@ function Plan({
           >
             {featured ? (
               <svg aria-hidden="true" viewBox="-8 -8 16 16" className="mt-1 size-4 shrink-0">
-                <path d={fourPointStar(7)} className="fill-premium-gold" />
+                <path d={fourPointStar(0, 0, 7)} className="fill-premium-gold" />
               </svg>
             ) : (
               <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-fg-tertiary" />

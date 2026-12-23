@@ -11,6 +11,11 @@ import { cx } from "@/components/ui/cx";
  * breathes. Both devices are on Inicio, as the
  * captures show them, so nothing moves when one takes the other's place.
  *
+ * The swap must never be seen. So the render is not even fetched until the
+ * device has finished rising (its code would stall the page mid entrance),
+ * and it only fades in once it is whole: its covers decoded and the app's
+ * typefaces loaded. Until then the capture stands.
+ *
  * The skies animate only while the hero is on screen; the tablet's only from
  * `md`, where it is whole. Without JavaScript the captures stay.
  */
@@ -36,23 +41,59 @@ const NAV = { tablet: 0, phone: 0 };
 
 const SCOPE = { "--color-star": "#40E0D0" } as CSSProperties;
 
+/** The longest the swap waits for covers or typefaces before going ahead. */
+const READY_TIMEOUT = 5000;
+
+/** Resolves when the device around `element` has finished its entrance. */
+function entranceDone(element: Element): Promise<unknown> {
+  const frame = element.closest(".animate-hero-rise-slow");
+  const running = frame?.getAnimations?.() ?? [];
+  return Promise.all(running.map((animation) => animation.finished.catch(() => undefined)));
+}
+
+/** Resolves when every CSS background image under `root` is decoded. */
+function backgroundsDecoded(root: Element): Promise<unknown> {
+  const urls = new Set<string>();
+  for (const node of root.querySelectorAll("*")) {
+    const value = getComputedStyle(node).backgroundImage;
+    for (const match of value.matchAll(/url\(["']?([^"')]+)["']?\)/g)) urls.add(match[1]);
+  }
+  return Promise.all(
+    [...urls].map((url) => {
+      const image = new Image();
+      image.src = url;
+      return image.decode().catch(() => undefined);
+    }),
+  );
+}
+
+const nextFrame = () => new Promise((resolve) => window.requestAnimationFrame(resolve));
+
 export default function HeroLive({ device }: { device: "tablet" | "phone" }) {
   const ref = useRef<HTMLDivElement>(null);
   const [parts, setParts] = useState<[Screen, Chrome] | null>(null);
   const [shown, setShown] = useState(false);
   const [active, setActive] = useState(false);
 
-  // Load the render once the page has settled, never in the way of first paint.
+  // Load the render once the device has risen and the page is idle, never in
+  // the way of first paint or of the entrance.
   useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
     let cancelled = false;
+    let idle: number | undefined;
+    let timer = 0;
     const load = () =>
       LOADERS[device]()
         .then((loaded) => {
           if (!cancelled) setParts(loaded);
         })
         .catch(() => undefined);
-    const idle = window.requestIdleCallback?.(load, { timeout: 2500 });
-    const timer = idle === undefined ? window.setTimeout(load, 1200) : 0;
+    void entranceDone(element).then(() => {
+      if (cancelled) return;
+      idle = window.requestIdleCallback?.(load, { timeout: 2500 });
+      if (idle === undefined) timer = window.setTimeout(load, 400);
+    });
     return () => {
       cancelled = true;
       if (idle !== undefined) window.cancelIdleCallback(idle);
@@ -60,11 +101,24 @@ export default function HeroLive({ device }: { device: "tablet" | "phone" }) {
     };
   }, [device]);
 
-  // Fade in a frame after it is in the page, so the transition has a start.
+  // Fade in only once the render is whole. It is in the page (transparent)
+  // from here on, so its covers and typefaces are already being fetched.
   useEffect(() => {
-    if (!parts) return;
-    const frame = window.requestAnimationFrame(() => setShown(true));
-    return () => window.cancelAnimationFrame(frame);
+    const element = ref.current;
+    if (!parts || !element) return;
+    let cancelled = false;
+    const whole = nextFrame()
+      .then(nextFrame)
+      .then(() => Promise.all([backgroundsDecoded(element), document.fonts.ready]));
+    const patience = new Promise((resolve) => window.setTimeout(resolve, READY_TIMEOUT));
+    void Promise.race([whole, patience])
+      .then(nextFrame)
+      .then(() => {
+        if (!cancelled) setShown(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [parts]);
 
   // The sky moves only while the hero is in view (and the tablet is whole).
