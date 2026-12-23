@@ -288,9 +288,10 @@ export function Cover({
  * A notebook on Inicio (NotebookCard, 160 × 220): its cover under a dark wash,
  * the title in Fraunces and "3 PÁG · 21 NOV". A notebook without a cover is
  * the app's coverless card, near black in both themes, with an accent star.
- * The newest one wears the accent border, breathing.
+ * Every card wears the app's breathing accent border (BreathingAccentBorder.kt):
+ * a faint outline that a light travels around once, then rests.
  */
-export function NotebookCard({ notebook, newest = false }: { notebook: DemoNotebook; newest?: boolean }) {
+export function NotebookCard({ notebook }: { notebook: DemoNotebook }) {
   const cover = notebook.cover;
   const portrait = cover ? cover.aspect < 1 : false;
   return (
@@ -322,12 +323,9 @@ export function NotebookCard({ notebook, newest = false }: { notebook: DemoNoteb
       </div>
       <span
         aria-hidden="true"
-        className={cx(
-          "pointer-events-none absolute inset-0 rounded-[16px] border",
-          newest ? "border-[1.5px] border-star" : "border-star/20",
-        )}
+        className="pointer-events-none absolute inset-0 rounded-[16px] border-2 border-star/16"
       />
-      {newest ? <span aria-hidden="true" className="mockup-breathe absolute inset-0 rounded-[16px]" /> : null}
+      <span aria-hidden="true" className="notebook-comet rounded-[16px]" />
     </div>
   );
 }

@@ -908,22 +908,82 @@
   animation: showcase-reveal 850ms var(--ease-app) both;
 }
 
-/* The newest notebook's border breathing (breathingAccentBorder.kt): an inner
-   glow of the accent swells and fades on an 11s cycle. Opacity only; still
-   with reduced motion. */
-.mockup-breathe {
+/* A notebook's breathing border on Inicio (BreathingAccentBorder.kt). Over a
+   resting outline at 16%, a light of the accent travels once around the card
+   and then rests: an 11s cycle, the first three quarters of it the sweep.
+
+     position   smoothstep of the sweep, from three o'clock, clockwise
+     light      sin(pi * sweep): it rises to the half way point and fades
+     reach      0.22 of the border on each side, smoothstep falloff, 74% peak
+
+   The ring is a mask; the light is a sweep gradient on a square behind it
+   that only turns and fades, so the compositor does all of it. Every card
+   starts together, as in the app, where they read one clock. */
+.notebook-comet {
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  overflow: hidden;
   pointer-events: none;
-  box-shadow: inset 0 0 14px color-mix(in srgb, var(--color-star) 45%, transparent);
-  opacity: 0;
-  animation: mockup-breathe 11s var(--ease-breathe) infinite;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
-@keyframes mockup-breathe {
-  0%,
+.notebook-comet::before {
+  --comet: var(--color-star);
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* Wider than the card's diagonal (160 x 220: 272). */
+  width: 288px;
+  height: 288px;
+  margin: -144px;
+  background: conic-gradient(
+    from 90deg,
+    color-mix(in srgb, var(--comet) 74%, transparent) 0%,
+    color-mix(in srgb, var(--comet) 62.4%, transparent) 5.5%,
+    color-mix(in srgb, var(--comet) 37%, transparent) 11%,
+    color-mix(in srgb, var(--comet) 11.6%, transparent) 16.5%,
+    transparent 22%,
+    transparent 78%,
+    color-mix(in srgb, var(--comet) 11.6%, transparent) 83.5%,
+    color-mix(in srgb, var(--comet) 37%, transparent) 89%,
+    color-mix(in srgb, var(--comet) 62.4%, transparent) 94.5%,
+    color-mix(in srgb, var(--comet) 74%, transparent) 100%
+  );
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .notebook-comet::before {
+    animation:
+      notebook-comet-turn 11s infinite,
+      notebook-comet-light 11s infinite;
+  }
+}
+@keyframes notebook-comet-turn {
+  0% {
+    rotate: 0deg;
+    /* Exactly smoothstep. */
+    animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 1);
+  }
+  75%,
+  100% {
+    rotate: 360deg;
+  }
+}
+@keyframes notebook-comet-light {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+  }
+  37.5% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+  }
+  75%,
   100% {
     opacity: 0;
-  }
-  40% {
-    opacity: 1;
   }
 }
 
