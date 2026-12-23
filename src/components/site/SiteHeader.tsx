@@ -211,10 +211,12 @@ export default function SiteHeader() {
             aria-label="Principal"
             className={cx(
               "site-nav pointer-events-auto relative mt-6 flex w-full items-center justify-between gap-1 rounded-full py-2",
-              "transition-[max-width,padding,translate,opacity] duration-700 ease-fluid",
-              "focus-within:translate-y-0 focus-within:opacity-100",
+              // It leaves by sliding out, never by fading: opacity on the bar would
+              // switch its glass off (no backdrop blur) for as long as the fade lasts.
+              "transition-[max-width,padding,translate] duration-700 ease-fluid",
+              "focus-within:translate-y-0",
               pill ? "max-w-84 px-2 md:max-w-xl" : "max-w-full px-0",
-              away ? "-translate-y-24 opacity-0" : "translate-y-0 opacity-100",
+              away ? "-translate-y-32" : "translate-y-0",
             )}
           >
             {/* The pill's glass, on its own layer so it can fade in: the open
