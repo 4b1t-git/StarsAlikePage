@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon, SystemBars } from "@/components/ui/DeviceFrame";
 import ScaledCanvas from "@/components/ui/ScaledCanvas";
 import { cx } from "@/components/ui/cx";
+import { mockupCover } from "@/lib/assets";
 import { DEMO_ACCOUNT } from "@/lib/demoContent";
 import { PHONE_H, PHONE_W } from "./canvas";
 import { fastOutLinearIn, linearOutSlowIn, prefersReducedMotion } from "@/lib/easing";
@@ -13,7 +14,7 @@ import { ComposeIcon, HistoryIcon, HomeStarIcon, ICON, NotebookIcon } from "./pa
 /**
  * The phone's system bars and bottom bar (DashboardScreen.kt), drawn above the
  * screen and kept still while it changes, as in the app: the account's
- * monogram, the pill with the four sections (Inicio, Cuadernos, Constelación,
+ * photo, the pill with the four sections (Inicio, Cuadernos, Constelación,
  * Tu historia) and the "+" with its two chevrons. Measured on the phone
  * captures (411 × 923 dp).
  *
@@ -145,7 +146,10 @@ export default function PhoneChrome({
           />
           <circle cx="26" cy="26" r="19.5" className="fill-mockup-ink/8" />
         </svg>
-        <span className="relative">{DEMO_ACCOUNT.monogram}</span>
+        <span
+          className="relative size-[39px] rounded-full"
+          style={{ background: mockupCover(DEMO_ACCOUNT.photo) }}
+        />
       </span>
 
       <div className="absolute top-[834px] left-[76px] flex h-[56px] w-[255px] items-center rounded-full border-[0.5px] border-mockup-ink/8 bg-mockup-nav px-[6px] shadow-[0_12px_28px_rgb(0_0_0/0.35)]">

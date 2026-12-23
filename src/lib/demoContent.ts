@@ -606,6 +606,8 @@ export function demoBacklinksTo(id: DemoPageId): DemoPage[] {
 export const DEMO_ACCOUNT = {
   name: "Alex",
   monogram: "AL",
+  /** The profile photo (public/mockups): a figure under the Milky Way. */
+  photo: "avatar.webp",
   notebooks: 14,
   pages: 39,
   words: 544,

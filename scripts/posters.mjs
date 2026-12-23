@@ -4,7 +4,7 @@
  *
  *   public/mockups/constellation-poster.webp   Benefits, the tablet constellation
  *   public/mockups/showcase-tablet-poster.webp Showcase, tablet on Inicio
- *   public/mockups/showcase-phone-poster.webp  Showcase, phone on Inicio
+ *   public/mockups/showcase-phone-poster.webp  Showcase and hero, phone on Inicio
  *
  * Each one is the live render, in its default look (Inicio, Cosmos, Turquesa),
  * photographed from a running copy of the site with motion reduced. Run it
@@ -52,8 +52,9 @@ const POSTERS = [
     file: "showcase-phone-poster.webp",
     section: "#personalizacion",
     screen: '[role="img"] [style*="aspect-ratio"] >> nth=1',
-    width: 508,
-    height: 1140,
+    // Also the hero's phone, which is larger than the showcase's.
+    width: 720,
+    height: 1616,
   },
 ];
 

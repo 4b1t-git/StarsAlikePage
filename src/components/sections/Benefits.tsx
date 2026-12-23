@@ -1,17 +1,7 @@
-import {
-  Devices,
-  LockKey,
-  PencilSimpleLine,
-  Sparkle,
-  SquaresFour,
-  Tag,
-  Timer,
-  Trophy,
-} from "@phosphor-icons/react/dist/ssr";
 import Kbd from "@/components/ui/Kbd";
 import LinkButtonHint from "@/components/ui/LinkButtonHint";
-import Reveal from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
+import AlsoIncluded from "./benefits/AlsoIncluded";
 import BenefitRow from "./benefits/BenefitRow";
 import ConstellationScene from "./benefits/ConstellationScene";
 import DevicesScene from "./benefits/DevicesScene";
@@ -26,13 +16,6 @@ import VaultVignette from "./benefits/VaultVignette";
  * button, which is how the app links pages now (L22).
  */
 
-const ALSO_INCLUDED = [
-  { label: "Modo enfoque con Pomodoro", Icon: Timer },
-  { label: "Widget Continuar escribiendo", Icon: SquaresFour },
-  { label: "Etiquetas", Icon: Tag },
-  { label: "Logros", Icon: Trophy },
-] as const;
-
 export default function Benefits() {
   return (
     <Section id="funciones" labelledBy="funciones-titulo">
@@ -44,7 +27,6 @@ export default function Benefits() {
 
       <div className="mt-12 flex flex-col gap-20 md:mt-20 lg:gap-24">
         <BenefitRow
-          icon={<PencilSimpleLine aria-hidden="true" className="size-5" />}
           title="Escribe sin distracciones"
           scene={<EditorScene />}
         >
@@ -55,7 +37,6 @@ export default function Benefits() {
 
         <BenefitRow
           flip
-          icon={<Sparkle aria-hidden="true" className="size-5" />}
           title="Cada página se vuelve una estrella"
           scene={<ConstellationScene />}
         >
@@ -64,7 +45,6 @@ export default function Benefits() {
         </BenefitRow>
 
         <BenefitRow
-          icon={<LockKey aria-hidden="true" className="size-5" />}
           title="Solo para ti"
           scene={<VaultVignette />}
         >
@@ -75,7 +55,6 @@ export default function Benefits() {
 
         <BenefitRow
           flip
-          icon={<Devices aria-hidden="true" className="size-5" />}
           title="Del teléfono a tu tablet"
           scene={<DevicesScene />}
         >
@@ -85,24 +64,7 @@ export default function Benefits() {
         </BenefitRow>
       </div>
 
-      {/* Closing row: names only, as a line of small chips, on the same
-          column lines as the rows above. */}
-      <Reveal className="mt-16 grid gap-4 lg:mt-24 lg:grid-cols-12 lg:items-center lg:gap-x-12 xl:gap-x-16">
-        <h3 className="text-base font-semibold text-fg lg:col-span-4 lg:text-xl lg:tracking-tight">
-          También incluye
-        </h3>
-        <ul className="flex flex-wrap gap-2 lg:col-span-8">
-          {ALSO_INCLUDED.map(({ label, Icon }) => (
-            <li
-              key={label}
-              className="flex items-center gap-2 rounded-full bg-surface-1 py-2 pr-4 pl-3 text-sm font-medium text-fg ring-1 ring-white/10 inset-shadow-glass"
-            >
-              <Icon aria-hidden="true" className="size-4 text-accent" />
-              {label}
-            </li>
-          ))}
-        </ul>
-      </Reveal>
+      <AlsoIncluded />
     </Section>
   );
 }

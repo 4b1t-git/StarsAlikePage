@@ -34,7 +34,7 @@ export default function PlayStoreButton({
       className={cx(
         "group/play relative inline-flex shrink-0 items-center rounded-full bg-fg font-semibold text-canvas",
         "transition-[background-color,box-shadow,scale] duration-300 ease-fluid",
-        "hover:bg-fg/90 hover:shadow-[0_0_0_4px_rgb(64_224_208/0.18)] active:scale-[0.98]",
+        "hover:bg-fg/90 hover:ring-4 hover:ring-accent/18 active:scale-[0.98]",
         compact
           ? "min-h-9 gap-2 px-3 py-2 text-sm"
           : "min-h-12 gap-2 px-3 py-2 text-base",

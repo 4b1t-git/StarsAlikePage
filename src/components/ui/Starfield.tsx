@@ -62,27 +62,45 @@ export default function Starfield({
   gather?: Gather;
   className?: string;
 }) {
+  const stars = sky(seed, count, gather);
+  // The still stars are one drawing. A star that twinkles is its own element,
+  // so its opacity is animated by the compositor alone: inside the drawing it
+  // would repaint part of a sky sized layer on every frame.
   return (
-    <svg aria-hidden="true" className={cx("pointer-events-none size-full text-fg", className)}>
-      {sky(seed, count, gather).map((star, index) => (
-        <circle
-          key={index}
-          cx={`${star.x}%`}
-          cy={`${star.y}%`}
-          r={star.r}
-          fill="currentColor"
-          opacity={star.opacity}
-          className={star.twinkle === null ? undefined : "animate-star-twinkle"}
-          style={
-            star.twinkle === null
-              ? undefined
-              : ({
-                  "--star-opacity": star.opacity,
-                  animationDelay: `${star.twinkle}ms`,
-                } as CSSProperties)
-          }
-        />
-      ))}
-    </svg>
+    <div aria-hidden="true" className={cx("pointer-events-none size-full text-fg", className)}>
+      <svg className="absolute inset-0 size-full">
+        {stars.map((star, index) =>
+          star.twinkle === null ? (
+            <circle
+              key={index}
+              cx={`${star.x}%`}
+              cy={`${star.y}%`}
+              r={star.r}
+              fill="currentColor"
+              opacity={star.opacity}
+            />
+          ) : null,
+        )}
+      </svg>
+      {stars.map((star, index) =>
+        star.twinkle === null ? null : (
+          <span
+            key={index}
+            className="absolute -translate-1/2 animate-star-twinkle rounded-full bg-current"
+            style={
+              {
+                left: `${star.x}%`,
+                top: `${star.y}%`,
+                width: star.r * 2,
+                height: star.r * 2,
+                opacity: star.opacity,
+                "--star-opacity": star.opacity,
+                animationDelay: `${star.twinkle}ms`,
+              } as CSSProperties
+            }
+          />
+        ),
+      )}
+    </div>
   );
 }

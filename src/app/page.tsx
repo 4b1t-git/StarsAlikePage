@@ -1,5 +1,6 @@
 import JsonLd from "@/components/site/JsonLd";
 import SiteHeader from "@/components/site/SiteHeader";
+import OffscreenPause from "@/components/site/OffscreenPause";
 import SiteFooter from "@/components/site/SiteFooter";
 import Hero from "@/components/sections/Hero";
 import Tagline from "@/components/sections/Tagline";
@@ -37,6 +38,7 @@ export default function HomePage() {
         <FinalCta />
       </main>
       <SiteFooter />
+      <OffscreenPause />
       <JsonLd data={MOBILE_APPLICATION} />
       <JsonLd data={FAQ_PAGE} />
     </>

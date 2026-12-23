@@ -195,6 +195,14 @@
       transform: translateY(4rem);
       filter: blur(12px);
     }
+    /* On touch devices the reveal is rise and fade only. Blurring a whole
+       scene (a device with a live canvas in it) for a second is the one part
+       of the reveal a phone's graphics chip pays dearly for. */
+    @media (pointer: coarse) {
+      :root[data-reveal-ready] [data-reveal]:not([data-revealed]) {
+        filter: none;
+      }
+    }
 
     [data-reveal][data-revealed] {
       transition-property: opacity, transform, filter;
@@ -1196,4 +1204,358 @@
   .chevron-bob {
     animation: chevron-bob 2750ms var(--ease-breathe) var(--bob-delay, 0ms) infinite;
   }
+}
+
+/* ==========================================================================
+   "También incluye" (src/components/sections/benefits/AlsoIncluded.tsx)
+   Four drawn icons, each on its own slow loop once its row is revealed. The
+   rules outside the media query are the resting drawing (no JavaScript,
+   reduced motion). Transform, opacity and one dash offset on a 56 px stroke.
+   ========================================================================== */
+.also-icon [data-part] {
+  transform-box: view-box;
+}
+.also-icon [data-part="timer"],
+.also-icon [data-part="timer-hand"] {
+  transform-origin: 28px 30px;
+}
+.also-icon [data-part="timer-arc"] {
+  stroke-dashoffset: 0.3;
+}
+.also-icon [data-part="timer-hand"] {
+  transform: rotate(252deg);
+}
+.also-icon [data-part="widget-line-1"] {
+  transform-origin: 14px 28px;
+}
+.also-icon [data-part="widget-line-2"] {
+  transform-origin: 14px 34px;
+}
+.also-icon [data-part="widget-caret"] {
+  transform: translate(18px, 6px);
+}
+.also-icon [data-part^="tag-"] {
+  transform-origin: 19px 28px;
+}
+.also-icon [data-part="tag-back-a"] {
+  transform: rotate(-26deg);
+}
+.also-icon [data-part="tag-back-b"] {
+  transform: rotate(26deg);
+}
+.also-icon [data-part^="medal-"] {
+  transform-origin: 28px 24px;
+}
+.also-icon [data-part="medal-ripple"] {
+  opacity: 0;
+}
+.also-icon [data-part="medal-rays"] {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-revealed] .also-icon [data-part="timer"] {
+    animation: also-timer-ring 8s var(--ease-fluid) infinite;
+  }
+  [data-revealed] .also-icon [data-part="timer-arc"] {
+    animation: also-timer-arc 8s linear infinite;
+  }
+  [data-revealed] .also-icon [data-part="timer-hand"] {
+    animation: also-timer-hand 8s linear infinite;
+  }
+  [data-revealed] .also-icon [data-part="widget-line-1"] {
+    animation: also-line-1 7s linear 600ms infinite both;
+  }
+  [data-revealed] .also-icon [data-part="widget-line-2"] {
+    animation: also-line-2 7s linear 600ms infinite both;
+  }
+  [data-revealed] .also-icon [data-part="widget-caret"] {
+    animation:
+      also-caret 7s linear 600ms infinite both,
+      caret-blink 1s var(--ease-app) infinite;
+  }
+  [data-revealed] .also-icon [data-part="widget-arrow"] {
+    animation: also-arrow 7s var(--ease-fluid) 600ms infinite both;
+  }
+  [data-revealed] .also-icon [data-part="tag-back-a"] {
+    animation: also-tag-a 6s var(--ease-fluid) 1200ms infinite both;
+  }
+  [data-revealed] .also-icon [data-part="tag-back-b"] {
+    animation: also-tag-b 6s var(--ease-fluid) 1200ms infinite both;
+  }
+  [data-revealed] .also-icon [data-part="tag-eyelet"] {
+    animation: also-eyelet 6s var(--ease-fluid) 1200ms infinite both;
+  }
+  [data-revealed] .also-icon [data-part="medal-star"] {
+    animation: also-star 6.5s var(--ease-fluid) 1800ms infinite both;
+  }
+  [data-revealed] .also-icon [data-part="medal-rays"] {
+    animation: also-rays 6.5s var(--ease-fluid) 1800ms infinite both;
+  }
+  [data-revealed] .also-icon [data-part="medal-ripple"] {
+    animation: also-ripple 6.5s var(--ease-fluid) 1800ms infinite both;
+  }
+}
+
+/* Timer: the ring fills with the hand, the whole timer rings, the ring clears. */
+@keyframes also-timer-arc {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  78%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes also-timer-hand {
+  0% {
+    transform: rotate(0deg);
+  }
+  78%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes also-timer-ring {
+  0%,
+  78% {
+    transform: scale(1);
+    animation-timing-function: var(--ease-fluid);
+  }
+  81% {
+    transform: scale(1.08);
+    animation-timing-function: var(--ease-spring-bouncy);
+  }
+  94%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Widget: two lines are written behind the caret, then the page clears. */
+@keyframes also-line-1 {
+  0%,
+  8% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  28%,
+  90% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  97%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes also-line-2 {
+  0%,
+  30% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  44%,
+  90% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  97%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes also-caret {
+  0%,
+  8% {
+    transform: translate(0, 0);
+  }
+  28% {
+    transform: translate(26px, 0);
+  }
+  30% {
+    transform: translate(0, 6px);
+  }
+  44%,
+  92% {
+    transform: translate(18px, 6px);
+    animation-timing-function: var(--ease-fluid);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes also-arrow {
+  0%,
+  50% {
+    transform: translateX(0);
+  }
+  56% {
+    transform: translateX(3px);
+    animation-timing-function: var(--ease-spring-bouncy);
+  }
+  70%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* Tags: closed, the two behind swing out on the eyelet, hold, fold back. */
+@keyframes also-tag-a {
+  0%,
+  10% {
+    transform: rotate(0deg);
+    animation-timing-function: var(--ease-spring);
+  }
+  34%,
+  78% {
+    transform: rotate(-26deg);
+    animation-timing-function: var(--ease-app);
+  }
+  92%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes also-tag-b {
+  0%,
+  15% {
+    transform: rotate(0deg);
+    animation-timing-function: var(--ease-spring);
+  }
+  39%,
+  78% {
+    transform: rotate(26deg);
+    animation-timing-function: var(--ease-app);
+  }
+  92%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes also-eyelet {
+  0%,
+  40% {
+    transform: scale(1);
+  }
+  46% {
+    transform: scale(1.7);
+    animation-timing-function: var(--ease-spring-bouncy);
+  }
+  60%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Medal: the star lands with a spring, light leaves it, it turns away. */
+@keyframes also-star {
+  0% {
+    transform: scale(0.4) rotate(-90deg);
+    animation-timing-function: var(--ease-spring-bouncy);
+  }
+  18%,
+  86% {
+    transform: scale(1) rotate(0deg);
+    animation-timing-function: var(--ease-app);
+  }
+  100% {
+    transform: scale(0.4) rotate(90deg);
+  }
+}
+@keyframes also-rays {
+  0%,
+  6% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40%,
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+@keyframes also-ripple {
+  0%,
+  5% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.5;
+  }
+  36%,
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   The Premium card (src/components/sections/Plans.tsx)
+   The app's member card (PremiumMemberCard.kt): always night sky, gold and
+   ivory. It is an object shown on the page, like a device render, so it keeps
+   the app's own sky gradient, nebula and typefaces; the page's turquoise turns
+   gold inside it.
+   ========================================================================== */
+@theme {
+  --color-premium-gold: #e5c07b;
+  --color-card-ivory: #f8f1dc;
+}
+.premium-card {
+  --color-accent: var(--color-premium-gold);
+  --color-fg-secondary: rgb(248 241 220 / 0.72);
+  background:
+    radial-gradient(circle 24rem at 80% 14%, rgb(91 59 168 / 0.3), transparent),
+    radial-gradient(circle 26rem at 24% 52%, rgb(46 60 153 / 0.36), transparent),
+    radial-gradient(circle 11rem at 88% 46%, rgb(229 192 123 / 0.1), transparent),
+    radial-gradient(circle 22rem at 30% 94%, rgb(107 42 99 / 0.2), transparent),
+    linear-gradient(to bottom, #12132e, #07070f);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .premium-seal-text {
+    animation: premium-seal-turn 60s linear infinite;
+  }
+  .premium-comet-head {
+    animation: premium-comet-breathe 5s var(--ease-breathe) infinite;
+  }
+}
+@keyframes premium-seal-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes premium-comet-breathe {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Nothing runs off screen (src/components/site/OffscreenPause.tsx)
+   A section that is not near the viewport holds every CSS animation inside
+   it. The scripted loops (skies, meteors, the vault's veil) pause themselves.
+   ========================================================================== */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
 }
