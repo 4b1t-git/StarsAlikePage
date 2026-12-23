@@ -1494,3 +1494,54 @@
     opacity: 0;
   }
 }
+
+/* ==========================================================================
+   The Premium card (src/components/sections/Plans.tsx)
+   The app's member card (PremiumMemberCard.kt): always night sky, gold and
+   ivory. It is an object shown on the page, like a device render, so it keeps
+   the app's own sky gradient, nebula and typefaces; the page's turquoise turns
+   gold inside it.
+   ========================================================================== */
+@theme {
+  --color-premium-gold: #e5c07b;
+  --color-card-ivory: #f8f1dc;
+}
+.premium-card {
+  --color-accent: var(--color-premium-gold);
+  --color-fg-secondary: rgb(248 241 220 / 0.72);
+  background:
+    radial-gradient(circle 24rem at 80% 14%, rgb(91 59 168 / 0.3), transparent),
+    radial-gradient(circle 26rem at 24% 52%, rgb(46 60 153 / 0.36), transparent),
+    radial-gradient(circle 11rem at 88% 46%, rgb(229 192 123 / 0.1), transparent),
+    radial-gradient(circle 22rem at 30% 94%, rgb(107 42 99 / 0.2), transparent),
+    linear-gradient(to bottom, #12132e, #07070f);
+}
+.premium-seal-text,
+.premium-comet-head {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .premium-seal-text {
+    animation: premium-seal-turn 60s linear infinite;
+  }
+  .premium-comet-head {
+    animation: premium-comet-breathe 5s var(--ease-breathe) infinite;
+  }
+}
+@keyframes premium-seal-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes premium-comet-breathe {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}

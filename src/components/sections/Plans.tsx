@@ -1,4 +1,4 @@
-import { Check, Plus } from "@phosphor-icons/react/dist/ssr";
+import { Check } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
 import ProofLine, { PROOF_POINTS } from "@/components/ui/ProofLine";
@@ -48,8 +48,76 @@ const PREMIUM_REASSURANCE = ["Cancela cuando quieras", "El cobro lo gestiona Goo
    (the first, "Gratis para escribir sin límite", is this column's own list). */
 const FREE_REASSURANCE = PROOF_POINTS.slice(1);
 
+/* The app's four point star (PremiumMemberCard.kt, `fourPointStar`), drawn
+   around the origin: four concave sides meeting at the centre. */
+function fourPointStar(radius: number): string {
+  const r = radius;
+  return `M0 ${-r}Q0 0 ${r} 0Q0 0 0 ${r}Q0 0 ${-r} 0Q0 0 0 ${-r}Z`;
+}
+
+/**
+ * PremiumSky: what makes the Premium card the app's member card
+ * (PremiumMemberCard.kt) rather than a surface of the page. Night sky with
+ * its nebula (the `premium-card` background, globals.css), stars, the comet
+ * with its gold head in the room the list leaves on the right, the seal
+ * across from the wordmark and the double gold
+ * rule. Decorative: everything here is hidden from assistive technology.
+ */
+function PremiumSky() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <Starfield seed={7031} count={64} gather="top" className="absolute inset-0" />
+
+      <svg
+        viewBox="0 0 320 200"
+        className="absolute top-[38%] right-2 w-3/5 max-w-xs overflow-visible"
+      >
+        <defs>
+          <linearGradient id="premium-comet-tail" gradientUnits="userSpaceOnUse" x1="70" y1="170" x2="262" y2="62">
+            <stop offset="0" stopColor="#e5c07b" stopOpacity="0" />
+            <stop offset="0.7" stopColor="#e5c07b" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#fff3d6" />
+          </linearGradient>
+          <radialGradient id="premium-comet-glow">
+            <stop offset="0" stopColor="#fff3d6" stopOpacity="0.9" />
+            <stop offset="0.3" stopColor="#e5c07b" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#e5c07b" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <path d="M70 170 262 62" stroke="url(#premium-comet-tail)" strokeWidth="5" strokeLinecap="round" opacity="0.18" />
+        <path d="M120 142 262 62" stroke="url(#premium-comet-tail)" strokeWidth="1.5" strokeLinecap="round" />
+        <g transform="translate(262 62)">
+          <g className="premium-comet-head">
+            <circle r="26" fill="url(#premium-comet-glow)" />
+            <path d="M-30 0H30M0 -22V22" stroke="#fff3d6" strokeWidth="0.75" strokeLinecap="round" opacity="0.7" />
+            <path d={fourPointStar(7)} fill="#fff3d6" />
+          </g>
+        </g>
+      </svg>
+
+      <svg viewBox="-38 -38 76 76" className="absolute top-5 right-5 size-20 lg:top-7 lg:right-7">
+        <defs>
+          <path id="premium-seal-ring" d="M0 -27a27 27 0 1 1 0 54a27 27 0 1 1 0 -54" />
+        </defs>
+        <g className="premium-seal-text">
+          <text className="fill-premium-gold font-pixel" fontSize="10.5" letterSpacing="2.3">
+            <textPath href="#premium-seal-ring">PREMIUM · STARSALIKE · PREMIUM · STARSALIKE ·</textPath>
+          </text>
+        </g>
+        <circle r="17" className="fill-premium-gold/10 stroke-premium-gold/75" strokeWidth="1" />
+        <path d={fourPointStar(11)} className="fill-premium-gold" />
+      </svg>
+
+      {/* The double gold rule: the card's edge, and a hairline 8 inside it. */}
+      <span className="absolute inset-0 rounded-3xl ring-1 ring-premium-gold/55 ring-inset" />
+      <span className="absolute inset-2 rounded-2xl ring-1 ring-premium-gold/30 ring-inset" />
+    </div>
+  );
+}
+
 function Plan({
   name,
+  stamp,
   tagline,
   items,
   featured = false,
@@ -57,6 +125,8 @@ function Plan({
   reassurance,
 }: {
   name: string;
+  /** The small line above the name: the card's wordmark on Premium. */
+  stamp: string;
   tagline: string;
   items: readonly string[];
   featured?: boolean;
@@ -69,35 +139,57 @@ function Plan({
       className={cx(
         "flex flex-col rounded-3xl p-6 md:p-8 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0 lg:p-10",
         featured
-          ? "relative isolate overflow-hidden bg-surface-1 ring-1 ring-accent/40 shadow-device inset-shadow-glass"
+          ? "premium-card device-render relative isolate overflow-hidden shadow-device"
           : "ring-1 ring-line",
       )}
     >
-      {/* Premium is the lit card: its own piece of sky, the accent on its
-          edge and on every line it adds. Gratis stays an outline. */}
-      {featured ? (
-        <Starfield seed={7031} count={56} gather="top" className="absolute inset-0 -z-10" />
-      ) : null}
+      {featured ? <PremiumSky /> : null}
+
+      {/* Same structure in both cards, different material: Gratis is the
+          page's own type on an outline; Premium is the app's member card. */}
       <header>
+        <p
+          aria-hidden="true"
+          className={cx(
+            "leading-7",
+            featured
+              ? "font-pixel text-lg tracking-[0.22em] text-premium-gold"
+              : "font-mono text-xs tracking-widest text-fg-tertiary uppercase",
+          )}
+        >
+          {stamp}
+        </p>
         <h3
           id={`plan-${name.toLowerCase()}`}
-          className={cx("text-2xl tracking-tight text-fg", featured ? "font-semibold" : "font-medium")}
+          className={cx(
+            "mt-6 text-4xl",
+            featured ? "font-serif font-normal text-card-ivory" : "font-medium tracking-tight text-fg",
+          )}
         >
           {name}
         </h3>
-        <p className={cx("mt-2 text-base", featured ? "font-medium text-accent" : "text-fg-tertiary")}>
+        <p className={cx("mt-2 text-base", featured ? "text-card-ivory/72" : "text-fg-tertiary")}>
           {tagline}
         </p>
+        <div
+          aria-hidden="true"
+          className={cx(
+            "mt-6 border-t",
+            featured ? "border-dashed border-premium-gold/45" : "border-line",
+          )}
+        />
       </header>
 
-      <ul className="mt-8 flex flex-col gap-4">
+      <ul className="mt-6 flex flex-col gap-4">
         {items.map((item) => (
           <li
             key={item}
-            className={cx("flex items-start gap-3 text-base", featured ? "text-fg" : "text-fg-secondary")}
+            className={cx("flex items-start gap-3 text-base", featured ? "text-card-ivory" : "text-fg-secondary")}
           >
             {featured ? (
-              <Plus aria-hidden="true" weight="bold" className="mt-1 size-4 shrink-0 text-accent" />
+              <svg aria-hidden="true" viewBox="-8 -8 16 16" className="mt-1 size-4 shrink-0">
+                <path d={fourPointStar(7)} className="fill-premium-gold" />
+              </svg>
             ) : (
               <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-fg-tertiary" />
             )}
@@ -134,6 +226,7 @@ export default function Plans() {
       <Reveal className="mt-16 grid gap-6 md:mt-20 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto_auto] lg:gap-x-8 lg:gap-y-0">
         <Plan
           name="Gratis"
+          stamp="Sin costo"
           tagline="Lo esencial para escribir"
           items={FREE}
           action={<PlayStoreButton />}
@@ -141,11 +234,12 @@ export default function Plans() {
         />
         <Plan
           name="Premium"
+          stamp="STARSALIKE"
           tagline="Todo lo de Gratis, y además"
           featured
           items={PREMIUM}
           action={
-            <p className="text-sm text-fg-secondary">
+            <p className="text-sm text-card-ivory/72">
               Elige plan mensual, trimestral, anual o un pago único para siempre. Google Play muestra el
               precio en tu moneda.
             </p>
