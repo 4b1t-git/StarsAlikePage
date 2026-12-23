@@ -72,8 +72,8 @@ export function PhoneHome({ active }: { active: boolean }) {
 
       <SectionRule label="ÚLTIMOS CUADERNOS" className="absolute top-[280px] right-[24px] left-[24px]" />
       <div className="absolute top-[318px] left-[38.5px] flex gap-[13.5px]">
-        {NOTEBOOKS.slice(0, 3).map((notebook, index) => (
-          <NotebookCard key={notebook.id} notebook={notebook} newest={index === 0} />
+        {NOTEBOOKS.slice(0, 3).map((notebook) => (
+          <NotebookCard key={notebook.id} notebook={notebook} />
         ))}
       </div>
 

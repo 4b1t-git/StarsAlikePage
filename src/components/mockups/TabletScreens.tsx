@@ -78,8 +78,8 @@ export function TabletHome({ active }: { active: boolean }) {
 
       <SectionRule label="ÚLTIMOS CUADERNOS" action="VER TODOS →" className="absolute top-[183px] right-[25px] left-[72px]" />
       <div className="absolute top-[213px] left-[72px] flex gap-[16px]">
-        {NOTEBOOKS.slice(0, 7).map((notebook, index) => (
-          <NotebookCard key={notebook.id} notebook={notebook} newest={index === 0} />
+        {NOTEBOOKS.slice(0, 7).map((notebook) => (
+          <NotebookCard key={notebook.id} notebook={notebook} />
         ))}
       </div>
 

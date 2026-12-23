@@ -21,7 +21,7 @@ export const FAQ: readonly FaqItem[] = [
   {
     question: "¿Cuánto cuesta Premium?",
     answer:
-      "Hay planes mensual, trimestral y anual, además de un pago único para siempre. Google Play muestra el precio en tu moneda antes de confirmar. No hay prueba gratuita, pero todo lo esencial para escribir ya es gratis.",
+      "Los planes y sus precios están dentro de la app, en tu moneda. Escribir es gratis, así que puedes usarla el tiempo que quieras y decidir después.",
   },
   {
     question: "¿En qué dispositivos funciona?",
