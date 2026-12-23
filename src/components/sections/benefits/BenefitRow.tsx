@@ -22,7 +22,7 @@ export default function BenefitRow({
   flip?: boolean;
 }) {
   return (
-    <article className="grid items-center gap-12 lg:grid-cols-12 lg:gap-x-12 xl:gap-x-16">
+    <article className="grid items-center gap-8 lg:grid-cols-12 lg:gap-y-12 lg:gap-x-12 xl:gap-x-16">
       <Reveal
         className={cx(
           "max-w-xl lg:col-span-4 lg:row-start-1",

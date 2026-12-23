@@ -22,7 +22,6 @@ import useScrollspy, { READING_LINE } from "./useScrollspy";
 
 const NAV_LINKS = [
   { id: "funciones", label: "Funciones" },
-  { id: "como-funciona", label: "Cómo funciona" },
   { id: "premium", label: "Premium" },
   { id: "preguntas", label: "Preguntas" },
 ] as const;
