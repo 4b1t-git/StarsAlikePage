@@ -1,9 +1,12 @@
 "use client";
 
+import { useRef } from "react";
 import MockupStarfield from "./MockupStarfield";
 import ScaledCanvas from "@/components/ui/ScaledCanvas";
 import { AppIcon } from "@/components/ui/DeviceFrame";
 import { DEMO_ACCOUNT } from "@/lib/demoContent";
+import StorySheet from "@/components/mockups/StorySheet";
+import { useConstellationStory } from "@/components/mockups/constellationStory";
 import {
   CLUSTER_SWEEP,
   GRAPH_ICON as ICON,
@@ -75,7 +78,13 @@ const CLOSEUP_POSITIONS: GraphPositions = {
   "tag:viajes": [404, 326], "tag:gratitud": [668, 334],
 };
 
+/** The page whose story the close constellation tells, and where its star is. */
+const STORY_PAGE = "walking";
+const STORY_BOX = { left: 344, top: 108, width: 384, height: 384 };
+
 const CLOSEUP = buildGraph(CLOSEUP_POSITIONS, { dpPerWorld: 1.1, labelSize: 12.5, near: true });
+const STORY_NODE = CLOSEUP.nodes.find((node) => node.id === STORY_PAGE);
+const STORY_STAR = [STORY_NODE?.x ?? 0, STORY_NODE?.y ?? 0] as const;
 
 function Legend() {
   return (
@@ -122,8 +131,11 @@ export default function ConstellationMockup({
   /** Stars of the sky; the default is the app's for an 800 dp tall screen. */
   starCount?: number;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  const story = useConstellationStory(root, active && closeup);
   return (
     <div
+      ref={root}
       data-graph-active={active ? "" : undefined}
       className="absolute inset-0 overflow-hidden bg-cosmos-void font-sans text-mockup-ink"
     >
@@ -134,7 +146,15 @@ export default function ConstellationMockup({
           className={wide ? "absolute top-[40px] left-[64px] origin-top-left scale-[1.2]" : "absolute inset-0"}
           style={{ width: W, height: H }}
         >
-          <GraphSvg graph={closeup ? CLOSEUP : GRAPH} width={W} height={H} bornId={closeup ? "walking" : undefined} />
+          <GraphSvg
+            graph={closeup ? CLOSEUP : GRAPH}
+            width={W}
+            height={H}
+            bornId={closeup ? STORY_PAGE : undefined}
+            bornStage={story?.stage}
+            build={!closeup}
+          />
+          {closeup && story ? <StorySheet story={story} box={STORY_BOX} star={STORY_STAR} /> : null}
         </div>
 
         <header className="absolute top-[40px] left-[72px] leading-[normal]">

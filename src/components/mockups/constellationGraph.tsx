@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { AppIcon } from "@/components/ui/DeviceFrame";
 import { DEMO_NOTEBOOKS, DEMO_PAGES, DEMO_TAGS, demoLinksFrom } from "@/lib/demoContent";
 
@@ -174,22 +174,61 @@ function arrowhead(edge: GraphEdge, dpPerWorld: number): string {
 }
 
 /**
+ * When each part of the sky arrives while it is being built (`build`), in ms:
+ * the notebooks one after another, each one's pages around it a moment later,
+ * then the tags, and last the links between pages. A line leaves with the
+ * later of its two ends, so nothing is tied to a star that is not there yet.
+ */
+function buildDelays(graph: Graph) {
+  const node = new Map<GraphNode, number>();
+  const books = graph.nodes.filter((n) => n.type === "book");
+  const tags = graph.nodes.filter((n) => n.type === "tag");
+  // The whole build takes about the same time whatever the size of the sky.
+  const bookStep = Math.min(130, 1300 / Math.max(1, books.length));
+  books.forEach((book, index) => node.set(book, index * bookStep));
+  const pagesOf = new Map<GraphNode, number>();
+  for (const edge of graph.edges) {
+    if (edge.link || edge.from.type !== "book") continue;
+    const nth = pagesOf.get(edge.from) ?? 0;
+    pagesOf.set(edge.from, nth + 1);
+    node.set(edge.to, (node.get(edge.from) ?? 0) + 380 + nth * 110);
+  }
+  const pagesDone = Math.max(0, ...node.values());
+  tags.forEach((tag, index) => node.set(tag, pagesDone + 200 + index * Math.min(90, 600 / Math.max(1, tags.length))));
+  const nodesDone = Math.max(0, ...node.values()) + 500;
+  const links = graph.edges.filter((edge) => edge.link);
+  const linkStep = Math.min(140, 1600 / Math.max(1, links.length));
+  const link = new Map<GraphEdge, number>(links.map((edge, index) => [edge, nodesDone + index * linkStep]));
+  return { node, link, done: nodesDone + links.length * linkStep + 900 };
+}
+
+/**
  * The graph as one SVG over a `width` × `height` dp canvas. Under an ancestor
- * with `data-graph-active` it is alive (globals.css): the page links shimmer,
- * the stars breathe, and the node `bornId`, if given, keeps arriving: its star
- * lights up, then its name, then every line that ties it to the rest is drawn.
- * Still (no ancestor, reduced motion) it shows the whole graph.
+ * with `data-graph-active` it is alive (globals.css): the page links shimmer
+ * and the stars breathe.
+ *
+ * `build` draws the sky in, every time the ancestor becomes active: notebooks,
+ * their pages, the tags and then the links, each line drawn from one star to
+ * the other. `bornId` with `bornStage` tells the story of one page instead:
+ * 0 it is not in the sky yet, 1 its star lights up, 2 its name shows and the
+ * lines to its notebook and its tags are drawn, 3 the links to the pages it
+ * mentions (and from the ones that mention it) are drawn. Still (no ancestor,
+ * reduced motion, no stage) it shows the whole graph.
  */
 export function GraphSvg({
   graph,
   width,
   height,
   bornId,
+  bornStage,
+  build = false,
 }: {
   graph: Graph;
   width: number;
   height: number;
   bornId?: string;
+  bornStage?: number;
+  build?: boolean;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const auraId = (color: string) => `aura-${uid}-${color.slice(1)}`;
@@ -197,9 +236,30 @@ export function GraphSvg({
   const { dpPerWorld, labelSize, near } = graph.camera;
   const touchesBorn = (edge: GraphEdge) => edge.from.id === bornId || edge.to.id === bornId;
   const origin = (node: GraphNode): CSSProperties => ({ transformOrigin: `${node.x}px ${node.y}px` });
+  const delays = build ? buildDelays(graph) : null;
+  const beat = (node: GraphNode) => `${Math.round((node.x * 37 + node.y * 11) % 6000)}ms`;
+
+  /** Wraps a node's drawing so it can arrive with the build, on the node's own beat. */
+  const arriving = (node: GraphNode, key: string, child: ReactNode) =>
+    delays ? (
+      <g
+        key={key}
+        data-graph-build="node"
+        style={{ ...origin(node), "--build-delay": `${Math.round(delays.node.get(node) ?? 0)}ms` } as CSSProperties}
+      >
+        {child}
+      </g>
+    ) : (
+      child
+    );
 
   return (
-    <svg className="absolute inset-0 size-full" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <svg
+      className="absolute inset-0 size-full"
+      viewBox={`0 0 ${width} ${height}`}
+      aria-hidden="true"
+      data-born-stage={bornId ? bornStage : undefined}
+    >
       <defs>
         {colors.map((color) => (
           <radialGradient key={color} id={auraId(color)}>
@@ -219,12 +279,20 @@ export function GraphSvg({
             // A line to the arriving star is drawn out from that star.
             const born = touchesBorn(edge);
             const [a, b] = born && edge.to.id === bornId ? [edge.to, edge.from] : [edge.from, edge.to];
+            const delay = delays
+              ? Math.max(delays.node.get(edge.from) ?? 0, delays.node.get(edge.to) ?? 0) - 120
+              : (index % 3) * 220;
             return (
               <line
                 key={`${edge.from.id}-${edge.to.id}`}
                 data-graph-born={born ? "line" : undefined}
-                pathLength={born ? 1 : undefined}
-                style={born ? ({ "--born-delay": `${index % 3 * 220}ms` } as CSSProperties) : undefined}
+                data-graph-build={delays ? "line" : undefined}
+                pathLength={born || delays ? 1 : undefined}
+                style={
+                  born || delays
+                    ? ({ "--born-delay": `${delay}ms`, "--build-delay": `${Math.round(delay)}ms` } as CSSProperties)
+                    : undefined
+                }
                 x1={a.x}
                 y1={a.y}
                 x2={b.x}
@@ -238,72 +306,106 @@ export function GraphSvg({
       <g className="text-star" stroke="currentColor" fill="none">
         {graph.edges
           .filter((edge) => edge.link)
-          .map((edge, index) => (
-            <g key={`${edge.from.id}-${edge.to.id}`} data-graph-born={touchesBorn(edge) ? "link" : undefined}>
-              <line
-                x1={edge.from.x}
-                y1={edge.from.y}
-                x2={edge.to.x}
-                y2={edge.to.y}
-                strokeWidth={1.4 * dpPerWorld}
-                strokeOpacity={near ? 0.45 : 0.12}
-              />
-              <line
-                data-graph-shimmer=""
-                style={{ "--shimmer-delay": `${(index * 1370) % 9000}ms` } as CSSProperties}
-                x1={edge.from.x}
-                y1={edge.from.y}
-                x2={edge.to.x}
-                y2={edge.to.y}
-                strokeWidth={1.4 * dpPerWorld}
-                strokeOpacity="0.5"
-              />
-              <path d={arrowhead(edge, dpPerWorld)} strokeWidth={1.2 * dpPerWorld} strokeOpacity="0.42" />
-            </g>
-          ))}
+          .map((edge, index) => {
+            const born = touchesBorn(edge);
+            const delay = delays ? Math.round(delays.link.get(edge) ?? 0) : index * 260;
+            const drawn = born || delays !== null;
+            return (
+              <g
+                key={`${edge.from.id}-${edge.to.id}`}
+                data-graph-born={born ? "link" : undefined}
+                data-graph-build={delays ? "link" : undefined}
+                style={drawn ? ({ "--born-delay": `${delay}ms`, "--build-delay": `${delay}ms` } as CSSProperties) : undefined}
+              >
+                <line
+                  data-graph-link="line"
+                  pathLength={drawn ? 1 : undefined}
+                  x1={edge.from.x}
+                  y1={edge.from.y}
+                  x2={edge.to.x}
+                  y2={edge.to.y}
+                  strokeWidth={1.4 * dpPerWorld}
+                  strokeOpacity={near ? 0.45 : 0.12}
+                />
+                <line
+                  data-graph-shimmer=""
+                  style={
+                    {
+                      // While the sky is being built the light waits for the lines.
+                      "--shimmer-delay": `${((index * 1370) % 9000) + (delays ? delays.done : 0)}ms`,
+                    } as CSSProperties
+                  }
+                  x1={edge.from.x}
+                  y1={edge.from.y}
+                  x2={edge.to.x}
+                  y2={edge.to.y}
+                  strokeWidth={1.4 * dpPerWorld}
+                  strokeOpacity="0.5"
+                />
+                <path
+                  data-graph-link="arrow"
+                  d={arrowhead(edge, dpPerWorld)}
+                  strokeWidth={1.2 * dpPerWorld}
+                  strokeOpacity="0.42"
+                />
+              </g>
+            );
+          })}
       </g>
 
       {graph.nodes.map((node) =>
-        node.type === "page" ? null : (
-          <circle
-            key={`aura-${node.id}`}
-            data-graph-star="aura"
-            style={{ ...origin(node), "--star-delay": `${(node.x * 37 + node.y * 11) % 6000}ms` } as CSSProperties}
-            cx={node.x}
-            cy={node.y}
-            r={node.tip * (node.type === "book" ? 1.9 : 1.55)}
-            fill={`url(#${auraId(node.color)})`}
-            opacity={node.type === "book" ? 1 : 0.65}
-          />
+        node.type === "page"
+          ? null
+          : arriving(
+              node,
+              `aura-${node.id}`,
+              <circle
+                key={`aura-${node.id}`}
+                data-graph-star="aura"
+                style={{ ...origin(node), "--star-delay": beat(node) } as CSSProperties}
+                cx={node.x}
+                cy={node.y}
+                r={node.tip * (node.type === "book" ? 1.9 : 1.55)}
+                fill={`url(#${auraId(node.color)})`}
+                opacity={node.type === "book" ? 1 : 0.65}
+              />,
+            ),
+      )}
+      {graph.nodes.map((node) =>
+        arriving(
+          node,
+          node.id,
+          <path
+            key={node.id}
+            data-graph-born={node.id === bornId ? "star" : undefined}
+            data-graph-star={node.id === bornId ? undefined : node.type === "page" ? "page" : "star"}
+            style={{ ...origin(node), "--star-delay": beat(node) } as CSSProperties}
+            d={sparkle(node.x, node.y, node.tip)}
+            fill={node.color}
+            stroke={node.color}
+            strokeWidth={1.2 * dpPerWorld}
+          />,
         ),
       )}
-      {graph.nodes.map((node) => (
-        <path
-          key={node.id}
-          data-graph-born={node.id === bornId ? "star" : undefined}
-          data-graph-star={node.id === bornId ? undefined : "star"}
-          style={{ ...origin(node), "--star-delay": `${(node.x * 37 + node.y * 11) % 6000}ms` } as CSSProperties}
-          d={sparkle(node.x, node.y, node.tip)}
-          fill={node.color}
-          stroke={node.color}
-          strokeWidth={1.2 * dpPerWorld}
-        />
-      ))}
 
       <g className="fill-mockup-ink font-sans" fontSize={labelSize} textAnchor="middle">
         {graph.nodes
           .filter((node) => graph.labelled.has(node))
-          .map((node) => (
-            <text
-              key={`label-${node.id}`}
-              data-graph-born={node.id === bornId ? "label" : undefined}
-              x={node.x}
-              y={labelBaseline(node, graph.camera).toFixed(1)}
-              fillOpacity={near && node.type === "page" ? 0.72 : LABEL_ALPHA[node.type]}
-            >
-              {node.label}
-            </text>
-          ))}
+          .map((node) =>
+            arriving(
+              node,
+              `label-${node.id}`,
+              <text
+                key={`label-${node.id}`}
+                data-graph-born={node.id === bornId ? "label" : undefined}
+                x={node.x}
+                y={labelBaseline(node, graph.camera).toFixed(1)}
+                fillOpacity={near && node.type === "page" ? 0.72 : LABEL_ALPHA[node.type]}
+              >
+                {node.label}
+              </text>,
+            ),
+          )}
       </g>
     </svg>
   );

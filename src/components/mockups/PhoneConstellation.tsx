@@ -1,9 +1,12 @@
 "use client";
 
+import { useRef } from "react";
 import MockupStarfield from "@/components/MockupStarfield";
 import { AppIcon } from "@/components/ui/DeviceFrame";
 import ScaledCanvas from "@/components/ui/ScaledCanvas";
 import { DEMO_ACCOUNT } from "@/lib/demoContent";
+import StorySheet from "./StorySheet";
+import { useConstellationStory } from "./constellationStory";
 import {
   GRAPH_ICON,
   GraphSvg,
@@ -61,7 +64,13 @@ const CLOSEUP_POSITIONS: GraphPositions = {
   "tag:viajes": [96, 400], "tag:gratitud": [320, 404],
 };
 
+/** The page whose story the close constellation tells, and where its star is. */
+const STORY_PAGE = "walking";
+const STORY_BOX = { left: 18, top: 244, width: 375, height: 404 };
+
 const CLOSEUP = buildGraph(CLOSEUP_POSITIONS, { dpPerWorld: 0.72, labelSize: 12, labelAdvance: 0.46, near: true });
+const STORY_NODE = CLOSEUP.nodes.find((node) => node.id === STORY_PAGE);
+const STORY_STAR = [STORY_NODE?.x ?? 0, STORY_NODE?.y ?? 0] as const;
 
 export default function PhoneConstellation({
   active,
@@ -73,14 +82,24 @@ export default function PhoneConstellation({
   /** Zoomed in on three notebooks, with a page that keeps arriving. */
   closeup?: boolean;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  const story = useConstellationStory(root, active && closeup);
   return (
     <div
+      ref={root}
       data-graph-active={active ? "" : undefined}
       className="absolute inset-0 overflow-hidden bg-cosmos-void font-sans text-mockup-ink"
     >
       <MockupStarfield active={active} starCount={starCount} className="absolute inset-0 size-full" />
       <ScaledCanvas width={PHONE_W} height={PHONE_H}>
-        <GraphSvg graph={closeup ? CLOSEUP : GRAPH} width={PHONE_W} height={PHONE_H} bornId={closeup ? "walking" : undefined} />
+        <GraphSvg
+          graph={closeup ? CLOSEUP : GRAPH}
+          width={PHONE_W}
+          height={PHONE_H}
+          bornId={closeup ? STORY_PAGE : undefined}
+          bornStage={story?.stage}
+          build={!closeup}
+        />
 
         <p className="absolute top-[83px] left-[14px] font-pixel text-[12px] leading-[14px] tracking-[0.145em] whitespace-pre text-star">
           {"NODOS  ·  VÍNCULOS"}
@@ -112,6 +131,7 @@ export default function PhoneConstellation({
         <span className="absolute top-[775.5px] left-[188.5px] flex size-[35px] items-center justify-center rounded-full border-[0.5px] border-mockup-ink/14 bg-mockup-ink/[0.1] text-mockup-ink/80">
           <AppIcon d={ICON.chevronUp} size={20} />
         </span>
+        {closeup && story ? <StorySheet story={story} box={STORY_BOX} star={STORY_STAR} /> : null}
       </ScaledCanvas>
     </div>
   );

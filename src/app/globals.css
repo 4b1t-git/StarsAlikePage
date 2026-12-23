@@ -153,6 +153,11 @@
     outline-offset: 3px;
   }
 
+  /* A section a link has scrolled to takes the focus, without a ring. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
   ::selection {
     background-color: rgb(64 224 208 / 0.28);
     color: var(--color-fg);
@@ -295,6 +300,40 @@
   }
   .state-in {
     animation: state-in 420ms var(--ease-fluid) both;
+  }
+}
+
+/* The caret of the page being written in the constellation's story: a fine
+   accent bar that takes no room, so the text never shifts around it. */
+.story-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+.story-caret::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 1.5px;
+  border-radius: 1px;
+  background: var(--color-star);
+}
+@keyframes caret-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-caret::after {
+    animation: caret-blink 1s var(--ease-app) infinite;
   }
 }
 
@@ -954,7 +993,8 @@
 }
 
 /* A star breathes: its light swells a little and settles, each on its own
-   beat (--star-delay). */
+   beat (--star-delay). Notebooks, tags and their auras breathe; the many small
+   page stars only glimmer, which costs less and keeps the sky calm. */
 @keyframes graph-star-breathe {
   0%,
   100% {
@@ -962,78 +1002,50 @@
     opacity: 1;
   }
   50% {
-    transform: scale(1.1);
-    opacity: 0.82;
+    transform: scale(1.06);
+    opacity: 0.86;
   }
 }
 
-/* A page arriving in the sky (GraphSvg `bornId`), on one 12s clock shared by
-   its star, its name and its lines: dark, then the star swells in and settles,
-   the name follows, the lines are drawn out from it, it rests, and it dims
-   before arriving again. */
-@keyframes graph-born-star {
+@keyframes graph-page-glimmer {
   0%,
-  10% {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  24% {
+  100% {
     opacity: 1;
-    transform: scale(1.5);
   }
-  36%,
-  90% {
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* The sky being built (GraphSvg `build`): each star swells in on its own
+   --build-delay, each line is drawn from one star to the other, and a link's
+   arrowhead shows once its line has arrived. */
+@keyframes graph-build-node {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
     opacity: 1;
     transform: scale(1);
   }
-  100% {
-    opacity: 0;
-    transform: scale(1);
-  }
 }
 
-@keyframes graph-born-label {
-  0%,
-  26% {
-    opacity: 0;
-  }
-  38%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes graph-born-line {
-  0%,
-  30% {
+@keyframes graph-build-line {
+  from {
     stroke-dashoffset: 1;
-    opacity: 1;
   }
-  52%,
-  90% {
+  to {
     stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
   }
 }
 
-@keyframes graph-born-link {
-  0%,
-  44% {
+@keyframes graph-build-fade {
+  from {
     opacity: 0;
   }
-  62%,
-  90% {
+  to {
     opacity: 1;
-  }
-  100% {
-    opacity: 0;
   }
 }
 
@@ -1045,21 +1057,126 @@
   [data-graph-active] [data-graph-shimmer] {
     animation-play-state: running;
   }
-  [data-graph-active] [data-graph-star] {
-    animation: graph-star-breathe 6s var(--ease-breathe) var(--star-delay, 0ms) infinite;
+  [data-graph-active] [data-graph-star="star"],
+  [data-graph-active] [data-graph-star="aura"] {
+    animation: graph-star-breathe 7s var(--ease-breathe) var(--star-delay, 0ms) infinite;
   }
-  [data-graph-active] [data-graph-born="star"] {
-    animation: graph-born-star 12s var(--ease-fluid) infinite;
+  [data-graph-active] [data-graph-star="page"] {
+    animation: graph-page-glimmer 8s var(--ease-breathe) var(--star-delay, 0ms) infinite;
   }
-  [data-graph-active] [data-graph-born="label"] {
-    animation: graph-born-label 12s var(--ease-fluid) infinite;
+
+  [data-graph-active] [data-graph-build="node"] {
+    animation: graph-build-node 900ms var(--ease-spring) var(--build-delay, 0ms) both;
   }
-  [data-graph-active] [data-graph-born="line"] {
+  [data-graph-active] [data-graph-build="line"],
+  [data-graph-active] [data-graph-build="link"] [data-graph-link="line"] {
     stroke-dasharray: 1;
-    animation: graph-born-line 12s var(--ease-fluid) var(--born-delay, 0ms) infinite;
+    animation: graph-build-line 800ms var(--ease-fluid) var(--build-delay, 0ms) both;
   }
-  [data-graph-active] [data-graph-born="link"] {
-    animation: graph-born-link 12s var(--ease-fluid) infinite;
+  [data-graph-active] [data-graph-build="link"] [data-graph-link="arrow"] {
+    animation: graph-build-fade 400ms var(--ease-fluid) calc(var(--build-delay, 0ms) + 600ms) both;
+  }
+
+  /* One page's story (GraphSvg `bornStage`). Each part rests hidden until its
+     stage and arrives with a transition; going back to stage 0 everything
+     fades out together, and only then are the lines wound back. */
+  [data-born-stage] [data-graph-born="star"] {
+    transition:
+      opacity 500ms var(--ease-fluid),
+      transform 1100ms var(--ease-spring-bouncy);
+  }
+  [data-born-stage] [data-graph-born="label"] {
+    transition: opacity 700ms var(--ease-fluid) 150ms;
+  }
+  [data-born-stage] [data-graph-born="line"],
+  [data-born-stage] [data-graph-born="link"] [data-graph-link="line"] {
+    stroke-dasharray: 1;
+    transition:
+      stroke-dashoffset 1000ms var(--ease-fluid) var(--born-delay, 0ms),
+      opacity 300ms var(--ease-fluid);
+  }
+  [data-born-stage] [data-graph-born="link"] [data-graph-link="arrow"] {
+    transition: opacity 400ms var(--ease-fluid) calc(var(--born-delay, 0ms) + 800ms);
+  }
+  [data-born-stage] [data-graph-born="link"] [data-graph-shimmer] {
+    transition: visibility 0s 1800ms;
+  }
+
+  [data-born-stage="0"] [data-graph-born="star"] {
+    opacity: 0;
+    transform: scale(0.2);
+    transition:
+      opacity 400ms var(--ease-fluid),
+      transform 0s 400ms;
+  }
+  [data-born-stage="0"] [data-graph-born="label"],
+  [data-born-stage="1"] [data-graph-born="label"] {
+    opacity: 0;
+    transition: opacity 400ms var(--ease-fluid);
+  }
+  [data-born-stage="0"] [data-graph-born="line"],
+  [data-born-stage="1"] [data-graph-born="line"],
+  [data-born-stage="0"] [data-graph-born="link"] [data-graph-link="line"],
+  [data-born-stage="1"] [data-graph-born="link"] [data-graph-link="line"],
+  [data-born-stage="2"] [data-graph-born="link"] [data-graph-link="line"] {
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      opacity 400ms var(--ease-fluid),
+      stroke-dashoffset 0s 400ms;
+  }
+  [data-born-stage="0"] [data-graph-born="link"] [data-graph-link="arrow"],
+  [data-born-stage="1"] [data-graph-born="link"] [data-graph-link="arrow"],
+  [data-born-stage="2"] [data-graph-born="link"] [data-graph-link="arrow"] {
+    opacity: 0;
+    transition: opacity 400ms var(--ease-fluid);
+  }
+  [data-born-stage="0"] [data-graph-born="link"] [data-graph-shimmer],
+  [data-born-stage="1"] [data-graph-born="link"] [data-graph-shimmer],
+  [data-born-stage="2"] [data-graph-born="link"] [data-graph-shimmer] {
+    visibility: hidden;
+    transition: none;
+  }
+}
+
+/* The pill's icon that becomes active (PillTab): up to 1.16 in 150 ms on the
+   app's decelerate, then a stiff spring back to rest. */
+@keyframes nav-bump {
+  0% {
+    transform: scale(1);
+    animation-timing-function: var(--ease-app-decelerate);
+  }
+  36% {
+    transform: scale(1.16);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-bump {
+    animation: nav-bump 420ms both;
+  }
+}
+
+/* Cuadernos (LibraryScreens.tsx): a notebook's card arrives on its turn
+   (--card-delay), as the app's gallery brings its cards in. */
+@keyframes library-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .library-card {
+    animation: library-card-in 900ms var(--ease-spring) var(--card-delay, 0ms) both;
   }
 }
 

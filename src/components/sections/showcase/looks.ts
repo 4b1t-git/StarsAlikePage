@@ -12,7 +12,7 @@ import { ACCENT_PALETTES, type AccentPaletteId } from "@/lib/accentPalettes";
 
 export const SCREENS = [
   { id: "inicio", label: "Inicio", nav: 0 },
-  { id: "cuaderno", label: "Cuaderno", nav: 1 },
+  { id: "cuaderno", label: "Cuadernos", nav: 1 },
   { id: "constelacion", label: "Constelación", nav: 2 },
 ] as const;
 

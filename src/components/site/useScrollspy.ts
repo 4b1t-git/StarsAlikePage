@@ -1,5 +1,6 @@
 "use client";
 
+import { ANCHOR_EVENT } from "./CleanAnchors";
 import { useEffect, useState } from "react";
 import { FOOTER_ID } from "@/lib/site";
 
@@ -27,7 +28,8 @@ export const READING_LINE = "-33% 0px -66% 0px";
  *
  * The last sections of a page may be unable to scroll as high as the reading
  * zone: once the site footer (FOOTER_ID) shows whole, the section named in the
- * address wins if it is on screen, so the link a reader just followed is the
+ * address wins if it is on screen (CleanAnchors remembers it, since the address
+ * itself is kept clean), so the link a reader just followed is the
  * one that is marked.
  *
  *   const reading = useScrollspy("main section[id]", READING_LINE);
@@ -47,7 +49,7 @@ export default function useScrollspy(
 
     const update = () => {
       const linked = atEnd
-        ? sections.find((section) => `#${section.id}` === window.location.hash)
+        ? sections.find((section) => section.id === document.documentElement.dataset.anchor)
         : undefined;
       const current =
         linked && linked.getBoundingClientRect().top > 0
@@ -78,11 +80,11 @@ export default function useScrollspy(
     const footer = document.getElementById(FOOTER_ID);
     if (footer) end.observe(footer);
 
-    window.addEventListener("hashchange", update);
+    window.addEventListener(ANCHOR_EVENT, update);
     return () => {
       zone.disconnect();
       end.disconnect();
-      window.removeEventListener("hashchange", update);
+      window.removeEventListener(ANCHOR_EVENT, update);
     };
   }, [selector, rootMargin]);
 
