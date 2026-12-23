@@ -41,25 +41,29 @@ const H = 600;
 const WIDE_W = 1280;
 const WIDE_H = 800;
 
-/** Node centres in dp, keyed by notebook id, page id and `tag:` + tag. */
+/**
+ * Node centres in dp, keyed by notebook id, page id and `tag:` + tag. The sky
+ * is laid out to be read: notebooks on three staggered rows, each with its
+ * pages fanned above it, and the tags in the gaps between the rows, next to
+ * the notebooks they touch.
+ */
 const POSITIONS: GraphPositions = {
-  kyoto: [538, 282], sea: [381, 490], morning: [665, 340], reading: [215, 287],
-  letters: [663, 232], october: [802, 225], projects: [465, 107], stories: [390, 319],
-  dreams: [574, 493], sunsets: [572, 137], recipes: [815, 432],
-  unforgettable: [842, 304], looking: [371, 236], patagonia: [340, 402],
-  walking: [531, 330], temple: [583, 238], firstday: [512, 239], sea1: [441, 470],
-  unsaid: [473, 451], alarm: [592, 299], skylight: [601, 353], tuesday: [729, 352],
-  week: [542, 383], novels: [214, 352], poems: [155, 302], quotes: [275, 301],
-  dear2030: [684, 298], birthday: [695, 191], promises: [611, 269],
-  meteors: [742, 237], cold: [778, 185], garden: [493, 148], zine: [424, 151],
-  ceramics: [424, 119], lighthouse: [339, 331], map: [435, 331], library: [512, 506],
-  flying: [588, 424], ocean: [519, 453], stairs: [639, 454], harbor: [535, 178],
-  rooftop: [651, 152], desert: [580, 208], soup: [754, 444], bread: [774, 391],
-  concert: [844, 264], letter: [776, 317], light: [308, 248], strangers: [336, 278],
-  windows: [432, 248], fitzroy: [391, 361], wind: [383, 452], glacier: [422, 422],
-  "tag:gratitud": [722, 278], "tag:viajes": [493, 367], "tag:fotografía": [466, 213],
-  "tag:familia": [665, 414], "tag:ideas": [454, 286], "tag:naturaleza": [486, 323],
-  "tag:sueños": [490, 416], "tag:libros": [205, 236],
+  kyoto: [460.3, 298.9], sea: [776.4, 285.4], morning: [366.2, 467.6], reading: [864.2, 457],
+  letters: [284.8, 294.5], october: [365.1, 123.8], projects: [702.8, 466.1], stories: [540.9, 463.8],
+  dreams: [857, 135.1], sunsets: [538, 128.7], recipes: [208.7, 460], unforgettable: [127.1, 296.5],
+  looking: [612.7, 292], patagonia: [702.5, 122.1],
+  "tag:gratitud": [331.7, 209.4], "tag:viajes": [493.2, 209.5], "tag:fotografía": [418.9, 371.2], "tag:familia": [246.8, 368.2],
+  "tag:ideas": [579.5, 373.2], "tag:naturaleza": [666, 208.7], "tag:sueños": [825.8, 209.4], "tag:libros": [745.6, 366.3],
+  walking: [413.5, 269.5], temple: [454.5, 242.1], firstday: [500.6, 260.1], sea1: [800.5, 232.7],
+  unsaid: [750, 234.4], alarm: [394.1, 418.1], skylight: [420.3, 459.4], tuesday: [312.7, 452.9],
+  week: [345.1, 417.1], novels: [873.1, 399.8], poems: [915.4, 428.4], quotes: [824.7, 414.8],
+  dear2030: [288.8, 237.1], birthday: [239.2, 253.4], promises: [333.7, 261.6], meteors: [387.6, 66.8],
+  cold: [334.2, 71.1], garden: [750.2, 431.9], zine: [658.9, 429.1], ceramics: [705, 408],
+  lighthouse: [566.4, 410.7], map: [516.7, 414.8], library: [880.3, 79.3], flying: [798, 126.1],
+  ocean: [829, 85.2], stairs: [910.3, 120.5], harbor: [587.1, 94.4], rooftop: [493.8, 90.2],
+  desert: [541.3, 67.8], soup: [189.7, 408.6], bread: [237.5, 413.3], concert: [155.7, 247.6],
+  letter: [105.5, 241.9], light: [572.8, 250.2], strangers: [660.6, 264.7], windows: [621.3, 233.3],
+  fitzroy: [706.8, 62.9], wind: [660.6, 84.2], glacier: [752.9, 88.2],
 };
 
 /** Density 2, zoom 1.2: 0.6 dp per world unit, names at the 11 dp floor. */

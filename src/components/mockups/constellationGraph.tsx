@@ -107,6 +107,24 @@ function visibleLabels(nodes: GraphNode[], camera: GraphCamera): Set<GraphNode> 
       y + size * 0.24 + pad,
     ];
     if (placed.some((p) => box[0] < p[2] && p[0] < box[2] && box[1] < p[3] && p[1] < box[3])) continue;
+    // In the whole sky a page's name also gives way to any star it would be
+    // written over, so the names that remain read cleanly.
+    if (
+      !camera.near &&
+      node.type === "page" &&
+      nodes.some((other) => {
+        const reach = other.tip * 0.7;
+        return (
+          other !== node &&
+          box[0] < other.x + reach &&
+          other.x - reach < box[2] &&
+          box[1] < other.y + reach &&
+          other.y - reach < box[3]
+        );
+      })
+    ) {
+      continue;
+    }
     placed.push(box);
     kept.add(node);
   }

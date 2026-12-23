@@ -1,7 +1,7 @@
 "use client";
 
 import { fastOutSlowIn } from "@/lib/easing";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Fingerprint } from "@phosphor-icons/react";
 import { cx } from "@/components/ui/cx";
 
@@ -48,6 +48,8 @@ const SMEAR_X = 7;
 const SMEAR_Y = 3;
 const REVEAL_MS = 600;
 const REVEAL_DELAY_MS = 120;
+/** Locking: the app veils at once; here the dust gathers back so the loop never snaps. */
+const VEIL_MS = 900;
 /** The writing shows nothing before this point of the reveal, and is sharp by the second. */
 const SMEAR_HOLDS_UNTIL = 0.25;
 const SMEAR_GONE_BY = 0.85;
@@ -249,6 +251,7 @@ export default function VaultVignette() {
   const paperRef = useRef<HTMLDivElement>(null);
   const writingRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const smearedRef = useRef<HTMLDivElement>(null);
   const dustRef = useRef<ReturnType<typeof createDust>>(null);
 
   // `ready` turns the no JavaScript blur into the app's veil of dots.
@@ -276,13 +279,24 @@ export default function VaultVignette() {
     return () => window.clearTimeout(timer);
   }, [playing, phase]);
 
+  // The loop below reads the lock from here, so a change of phase never
+  // rebuilds the veil: it only gives the running loop a new place to go.
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
   // The dust. While the page is veiled it floats where the words were; on
   // unlocking it lifts over 600ms as the writing comes into focus under it;
-  // once open nothing is drawn. Locking is immediate, as in the app.
+  // once open nothing is drawn. Locking gathers it back, a little slower, so
+  // the page never snaps shut. The veil is laid once (and again only when the
+  // paper changes size): laying it means blurring the writing on the CPU, and
+  // doing that at the moment of unlocking made the reveal stutter.
   useEffect(() => {
     const paper = paperRef.current;
     const writing = writingRef.current;
     const canvas = canvasRef.current;
+    const smeared = smearedRef.current;
     if (!paper || !writing || !canvas) return;
     const dust = (dustRef.current ??= createDust(canvas));
     // Without WebGL there is no dust: the writing rests under its blur and
@@ -292,26 +306,37 @@ export default function VaultVignette() {
     let scale = 1;
     let cancelled = false;
     let frame = 0;
+    let laid = "";
+    // Where the reveal is, where it is going, and where and when it set off.
+    let reveal = openRef.current ? 1 : 0;
+    let target = reveal;
+    let from = reveal;
+    let changedAt = 0;
+    let drawnOpen = false;
 
-    const show = (reveal: number) => {
+    // The writing comes into focus by crossing from a copy that is already
+    // blurred to the sharp one. Only opacities change, so the browser never
+    // has to blur the text again on a frame, which is what made it stutter.
+    const show = () => {
       const smear = 1 - Math.min(1, Math.max(0, (reveal - SMEAR_HOLDS_UNTIL) / (SMEAR_GONE_BY - SMEAR_HOLDS_UNTIL)));
-      writing.style.opacity = String(smoothstep(SMEAR_HOLDS_UNTIL, 1, reveal));
-      writing.style.filter = smear > 0.02 ? `blur(${(SMEAR_Y * scale * smear).toFixed(2)}px)` : "none";
+      const ink = smoothstep(SMEAR_HOLDS_UNTIL, 1, reveal);
+      writing.style.opacity = (ink * (1 - smear)).toFixed(3);
+      if (smeared) smeared.style.opacity = (ink * smear).toFixed(3);
     };
 
     const lay = () => {
       if (cancelled) return;
-      scale = parseFloat(getComputedStyle(writing).fontSize) / 16 || 1;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const fontSize = getComputedStyle(writing).fontSize;
+      const key = `${paper.clientWidth}x${paper.clientHeight}@${ratio}/${fontSize}/${document.fonts?.status ?? ""}`;
+      if (key === laid) return;
+      laid = key;
+      scale = parseFloat(fontSize) / 16 || 1;
+      if (smeared) smeared.style.filter = `blur(${(SMEAR_Y * scale).toFixed(2)}px)`;
       const cell = DUST_CELL * scale;
-      dust.lay(
-        paper.clientWidth,
-        paper.clientHeight,
-        Math.min(window.devicePixelRatio || 1, 2),
-        cell,
-        smearedWriting(paper, writing, scale, cell / 2),
-      );
-      dust.draw(open ? 1 : 0, performance.now() / 1000);
-      show(open ? 1 : 0);
+      dust.lay(paper.clientWidth, paper.clientHeight, ratio, cell, smearedWriting(paper, writing, scale, cell / 2));
+      dust.draw(reveal, performance.now() / 1000);
+      show();
       setReady(true);
     };
     lay();
@@ -320,12 +345,25 @@ export default function VaultVignette() {
     void document.fonts?.ready.then(lay);
 
     if (playing) {
-      const start = performance.now();
       const tick = (now: number) => {
-        const reveal = open ? fastOutSlowIn(Math.min(1, Math.max(0, (now - start - REVEAL_DELAY_MS) / REVEAL_MS))) : 0;
-        dust.draw(reveal, now / 1000);
-        show(reveal);
-        if (reveal < 1) frame = window.requestAnimationFrame(tick);
+        const wanted = openRef.current ? 1 : 0;
+        if (wanted !== target) {
+          from = reveal;
+          target = wanted;
+          changedAt = now;
+        }
+        if (reveal !== target) {
+          const [delay, duration] = target === 1 ? [REVEAL_DELAY_MS, REVEAL_MS] : [0, VEIL_MS];
+          const progress = Math.min(1, Math.max(0, (now - changedAt - delay) / duration));
+          reveal = progress >= 1 ? target : from + (target - from) * fastOutSlowIn(progress);
+          show();
+        }
+        // Open, the canvas is cleared once and then left alone.
+        if (reveal < 1 || !drawnOpen) {
+          dust.draw(reveal, now / 1000);
+          drawnOpen = reveal >= 1;
+        }
+        frame = window.requestAnimationFrame(tick);
       };
       frame = window.requestAnimationFrame(tick);
     }
@@ -334,7 +372,7 @@ export default function VaultVignette() {
       resize.disconnect();
       window.cancelAnimationFrame(frame);
     };
-  }, [playing, open]);
+  }, [playing]);
 
   return (
     <div
@@ -367,27 +405,21 @@ export default function VaultVignette() {
           />
 
           {/* The writing. Before the veil is ready it rests under a blur. */}
-          <div
+          <Writing
             ref={writingRef}
             className={cx(
-              "px-[8cqw] pt-[9cqw] font-serif text-paper-ink",
               // Until the dust is ready (and without JavaScript or WebGL) it
               // rests under a blur that clears as the page opens; once the
               // dust is ready the effect above drives it instead.
               !ready && "transition-[filter] duration-[600ms] ease-app",
               !ready && !open && "blur-xs",
             )}
-          >
-            <p className="px-[6cqw] text-center text-[6.6cqw] leading-[1.15] font-light italic">
-              {PRIVATE_PAGE.title}
-            </p>
-            <span aria-hidden="true" className="mt-[5cqw] mb-[4.5cqw] block h-px bg-paper-rule/70" />
-            {PRIVATE_PAGE.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="text-[4.1cqw] leading-[1.7] text-pretty">
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          />
+          {/* Its smeared copy, which the writing crosses from as it opens. */}
+          <Writing
+            ref={smearedRef}
+            className="pointer-events-none absolute inset-0 opacity-0 will-change-[opacity]"
+          />
 
           {/* The veil: ink dots where the writing is, dissolving as it opens. */}
           <canvas
@@ -428,16 +460,18 @@ export default function VaultVignette() {
         <span
           aria-hidden="true"
           className={cx(
-            "absolute size-24 rounded-full ring-1 ring-accent/60 md:size-40",
-            phase === "veiled" && "scale-75 opacity-0",
-            phase === "pressing" && "scale-75 opacity-90",
-            open && "scale-125 opacity-0 transition-[opacity,transform] duration-1000 ease-fluid",
+            "absolute size-24 rounded-full ring-1 ring-accent/60 transition-[opacity,transform] ease-fluid md:size-40",
+            // It rests unseen and small, shows under the finger, and widens
+            // away as the page opens; it returns to rest while out of sight.
+            phase === "veiled" && "scale-75 opacity-0 duration-0",
+            phase === "pressing" && "scale-75 opacity-90 duration-300",
+            open && "scale-125 opacity-0 duration-1000",
           )}
         />
         <span
           className={cx(
             "relative flex items-center justify-center transition-[opacity,transform] ease-spring",
-            phase === "veiled" && "scale-100 opacity-100 duration-700",
+            phase === "veiled" && "scale-100 opacity-100 delay-300 duration-700",
             phase === "pressing" && "scale-90 opacity-100 duration-200",
             open && "scale-75 opacity-0 duration-500",
           )}
@@ -448,6 +482,21 @@ export default function VaultVignette() {
           </span>
         </span>
       </div>
+    </div>
+  );
+}
+
+/** The private page's title, rule and text, set on the sheet. */
+function Writing({ ref, className }: { ref: RefObject<HTMLDivElement | null>; className?: string }) {
+  return (
+    <div ref={ref} aria-hidden="true" className={cx("px-[8cqw] pt-[9cqw] font-serif text-paper-ink", className)}>
+      <p className="px-[6cqw] text-center text-[6.6cqw] leading-[1.15] font-light italic">{PRIVATE_PAGE.title}</p>
+      <span aria-hidden="true" className="mt-[5cqw] mb-[4.5cqw] block h-px bg-paper-rule/70" />
+      {PRIVATE_PAGE.paragraphs.map((paragraph) => (
+        <p key={paragraph} className="text-[4.1cqw] leading-[1.7] text-pretty">
+          {paragraph}
+        </p>
+      ))}
     </div>
   );
 }

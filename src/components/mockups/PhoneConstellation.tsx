@@ -23,29 +23,27 @@ import { ICON } from "./parts";
  * captures' 411 × 923 dp canvas: "NODOS · VÍNCULOS", the title alone, the four
  * tools, the account's figures, the search field, the folded legend and the
  * demo account's graph. The graph is the tablet's drawing (constellationGraph)
- * with the phone camera, and every star stands where constellation.png shows
- * it: notebooks, tags and pages were located on the capture by colour.
+ * with the phone camera, laid out to be read: notebooks on staggered rows,
+ * each with its pages fanned above it, and the tags between the rows.
  */
 
 const POSITIONS: GraphPositions = {
-  recipes: [275.8, 332], unforgettable: [137.1, 381.1], morning: [327.8, 401.9],
-  reading: [249.9, 403.8], sunsets: [190.9, 424.8], patagonia: [84.2, 455.8],
-  projects: [321.1, 474.1], looking: [106.3, 502.1], kyoto: [175.2, 519.2],
-  dreams: [298.1, 547.4], stories: [104.6, 565.5], letters: [193.9, 571.6],
-  sea: [284.4, 602.5], october: [107.6, 622.7],
-  "tag:gratitud": [125.7, 420.6], "tag:libros": [270.1, 431.8], "tag:viajes": [293.5, 437.9],
-  "tag:ideas": [264.6, 469.5], "tag:sueños": [301.1, 522.5], "tag:fotografía": [142.7, 523.4],
-  "tag:naturaleza": [167.6, 552.8], "tag:familia": [309.1, 492.5],
-  bread: [292, 299.4], soup: [305, 324.6], tuesday: [331.8, 357.7], concert: [117.5, 365.7],
-  alarm: [353.9, 384.4], skylight: [357.7, 413.5], wind: [53.3, 444.2], light: [180.4, 480],
-  firstday: [221.7, 501.1], stairs: [327.6, 533.3], flying: [320.6, 572.8], birthday: [189, 606.1],
-  unsaid: [313, 623.8], cold: [106.7, 654.9], meteors: [75, 620.2], novels: [238.3, 383.4],
-  quotes: [229.9, 452.2], walking: [181.3, 554.1], temple: [180.4, 503], sea1: [219.4, 593.9],
-  week: [280.2, 454.9], poems: [272, 394.7], dear2030: [219.6, 545.5], promises: [238.3, 525.1],
-  garden: [302.3, 459.6], zine: [241, 473.3], ceramics: [295.6, 484.6], lighthouse: [72.4, 569.9],
-  map: [200.2, 506.1], library: [331.2, 555.2], ocean: [209.7, 561.3], harbor: [184.6, 465.3],
-  rooftop: [153.7, 470.9], desert: [170.1, 398.1], letter: [171.6, 448.4], strangers: [71.6, 507.4],
-  windows: [255.8, 501.5], fitzroy: [109.3, 465.1], glacier: [157.1, 526.3],
+  kyoto: [112.4, 417.3], sea: [138.1, 705.2], morning: [339.3, 419.5], reading: [256.7, 708.6],
+  letters: [223.6, 415.3], october: [338.8, 608.3], projects: [316.4, 516.8], stories: [85.8, 319.7],
+  dreams: [105.4, 613.4], sunsets: [200.5, 512.5], recipes: [200.8, 318], unforgettable: [316.9, 318.2],
+  looking: [222.7, 610.2], patagonia: [84.2, 509.5],
+  "tag:gratitud": [271.3, 369.9], "tag:viajes": [153.8, 467.9], "tag:fotografía": [273.5, 563.7], "tag:familia": [154.5, 366.4],
+  "tag:ideas": [271.6, 466.5], "tag:naturaleza": [157.2, 565.6], "tag:sueños": [154.9, 663.9], "tag:libros": [272.1, 659.6],
+  walking: [109.3, 387], temple: [136, 399], firstday: [85.9, 404.3], sea1: [152.4, 677.7],
+  unsaid: [122.6, 678.7], alarm: [368.6, 419.7], skylight: [309.9, 416.2], tuesday: [355.6, 393.8],
+  week: [326.7, 393.1], novels: [261.5, 678], poems: [285.5, 696.3], quotes: [233.4, 688.4],
+  dear2030: [197.1, 396], birthday: [225.8, 384.6], promises: [251.5, 400.6], meteors: [320.9, 581],
+  cold: [352.5, 578.5], garden: [291, 499.5], zine: [317.5, 485.7], ceramics: [343.5, 501.3],
+  lighthouse: [100.9, 292.1], map: [71.5, 294.2], library: [119.5, 584.3], flying: [89.1, 587.5],
+  ocean: [73.6, 613.6], stairs: [134.8, 610.2], harbor: [202.2, 479.9], rooftop: [228.5, 497],
+  desert: [174.8, 494.5], soup: [189.2, 291.1], bread: [217.4, 293.9], concert: [333.6, 293],
+  letter: [303.9, 289.7], light: [249.7, 598.3], strangers: [227.3, 578.8], windows: [199.2, 590.2],
+  fitzroy: [112.9, 494.3], wind: [86.5, 477.9], glacier: [59.8, 491.7],
 };
 
 /** Phone density at the capture's zoom: stars measured on the capture. */
