@@ -8,7 +8,7 @@ import { cx } from "@/components/ui/cx";
  * the page ships and paints first (it stays the LCP image); once the browser
  * is idle the coded screen loads and fades in over it, alive as in the app:
  * the sky twinkles, the bar's chevrons bob, the dot of the page being written
- * breathes. The tablet is the open notebook, the phone is Inicio, both as the
+ * breathes. Both devices are on Inicio, as the
  * captures show them, so nothing moves when one takes the other's place.
  *
  * The skies animate only while the hero is on screen; the tablet's only from
@@ -21,7 +21,7 @@ type Chrome = ComponentType<{ activeIndex: number }>;
 const LOADERS = {
   tablet: () =>
     Promise.all([
-      import("@/components/mockups/TabletScreens").then((m) => m.TabletNotebook as Screen),
+      import("@/components/mockups/TabletScreens").then((m) => m.TabletHome as Screen),
       import("@/components/mockups/TabletChrome").then((m) => m.default as Chrome),
     ]),
   phone: () =>
@@ -32,7 +32,7 @@ const LOADERS = {
 };
 
 /** The section each screen lights in the rail or the bottom bar. */
-const NAV = { tablet: 1, phone: 0 };
+const NAV = { tablet: 0, phone: 0 };
 
 const SCOPE = { "--color-star": "#40E0D0" } as CSSProperties;
 

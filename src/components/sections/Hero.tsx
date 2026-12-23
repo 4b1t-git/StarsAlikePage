@@ -15,20 +15,19 @@ import HeroLive from "./hero/HeroLive";
  * captures of the demo account. With JavaScript the coded screens fade in
  * over the captures once the page is idle and the devices come alive
  * (hero/HeroLive), and the app's occasional meteors cross the sky
- * (ui/ShootingStars). The tablet shows the open notebook `Kioto en
- * otoño` (its cover photo and its pages); the phone shows Inicio (`Buenos
- * días, Alex`). The tablet capture is the LCP candidate: 180 KB, intrinsic
- * size, high fetch priority.
+ * (ui/ShootingStars). Both devices show Inicio (`Buenos días, Alex`): the
+ * tablet with the last notebooks in a row and the page to keep writing, the
+ * phone with the same account in one column. The tablet image is the LCP
+ * candidate: 96 KB, the showcase's own poster of the same screen.
  *
  * Composition. From `lg` the phone stands beside the headline, whole within
  * the first screen at 1440 x 900, and drops over the top right of the tablet,
- * which rises from below with the photo of Kyoto already in view. Below `lg`
+ * which rises from below with the greeting already in view. Below `lg`
  * the tablet follows the copy and the phone overlaps it on the right; on
- * phones the tablet runs off the right edge, so the photo stays clear on the
- * left and the phone leads at a readable size.
+ * phones only the phone shows.
  */
 
-const TABLET_SRC = asset("/mockups/tablet-cuaderno.webp");
+const TABLET_SRC = asset("/mockups/showcase-tablet-poster.webp");
 const PHONE_SRC = asset("/mockups/phone-inicio.webp");
 
 export default function Hero() {
@@ -87,9 +86,9 @@ export default function Hero() {
           >
             <Image
               src={TABLET_SRC}
-              alt="El cuaderno Kioto en otoño abierto en una tablet: su foto de portada, con un templo dorado entre arces rojos, y sus tres páginas, entre ellas Lo que aprendí caminando."
-              width={1920}
-              height={1200}
+              alt="Inicio de Stars Alike en una tablet: Buenos días, Alex, las cifras de la cuenta, los últimos cuadernos en fila y la página para seguir escribiendo."
+              width={1600}
+              height={1000}
               sizes="(min-width: 1280px) 1052px, (min-width: 768px) 86vw, 128vw"
               loading="eager"
                             className="block h-auto w-full"
