@@ -132,7 +132,8 @@ function Plan({
   tagline: string;
   items: readonly string[];
   featured?: boolean;
-  action: ReactNode;
+  /** The card's button. Premium has none: it is bought inside the app. */
+  action?: ReactNode;
   reassurance: ReactNode;
 }) {
   return (
@@ -200,8 +201,10 @@ function Plan({
         ))}
       </ul>
 
-      <div className="mt-10 flex items-center">{action}</div>
-      <div className="mt-6">{reassurance}</div>
+      {/* Always present, so both cards keep the same four rows on wide
+          screens and their last lines sit on one line. */}
+      <div className={action ? "mt-10 flex items-center" : undefined}>{action}</div>
+      <div className={action ? "mt-6" : "mt-10 lg:mt-6"}>{reassurance}</div>
     </article>
   );
 }
@@ -240,12 +243,6 @@ export default function Plans() {
           tagline="Todo lo de Gratis, y además"
           featured
           items={PREMIUM}
-          action={
-            <p className="text-sm text-card-ivory/72">
-              Elige plan mensual, trimestral, anual o un pago único para siempre. Google Play muestra el
-              precio en tu moneda.
-            </p>
-          }
           reassurance={<ProofLine points={PREMIUM_REASSURANCE} />}
         />
       </Reveal>
