@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono, Inter, VT323 } from "next/font/google";
 import "./globals.css";
+import CleanAnchors from "@/components/site/CleanAnchors";
 import { SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 /* Page chrome typeface (S4): Geist only, plus Geist Mono for numerals and key
@@ -70,7 +71,10 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${geist.variable} ${geistMono.variable} ${fraunces.variable} ${inter.variable} ${vt323.variable}`}
     >
-      <body className="min-h-dvh bg-canvas font-sans text-fg antialiased">{children}</body>
+      <body className="min-h-dvh bg-canvas font-sans text-fg antialiased">
+        <CleanAnchors />
+        {children}
+      </body>
     </html>
   );
 }

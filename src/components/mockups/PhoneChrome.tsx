@@ -1,23 +1,88 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon, SystemBars } from "@/components/ui/DeviceFrame";
 import ScaledCanvas from "@/components/ui/ScaledCanvas";
 import { cx } from "@/components/ui/cx";
 import { DEMO_ACCOUNT } from "@/lib/demoContent";
 import { PHONE_H, PHONE_W } from "./canvas";
-import { ComposeIcon, HistoryIcon, HomeStarIcon, ICON } from "./parts";
+import { fastOutLinearIn, linearOutSlowIn, prefersReducedMotion } from "@/lib/easing";
+import { ComposeIcon, HistoryIcon, HomeStarIcon, ICON, NotebookIcon } from "./parts";
 
 
 /**
  * The phone's system bars and bottom bar (DashboardScreen.kt), drawn above the
  * screen and kept still while it changes, as in the app: the account's
  * monogram, the pill with the four sections (Inicio, Cuadernos, Constelación,
- * Tu historia) and the "+" with its two chevrons. Inside an open notebook the "+"
- * wears the new page glyph. Measured on the phone captures (411 × 923 dp).
+ * Tu historia) and the "+" with its two chevrons. Measured on the phone
+ * captures (411 × 923 dp).
  *
  *   pill     56 dp, radius 28, 0.5 dp hairline, slots of 60.75 dp
  *   active   the accent, on a radial glow of the accent at 32%
  *   resting  the ink at 38%
+ *
+ * It moves as the app's does. A section's tint crosses in 220 ms and the icon
+ * that becomes active swells to 1.16 and settles (PillTab). The "+" says what
+ * it will make: a note, a notebook on Cuadernos, a page inside a notebook; when
+ * that changes its glyph makes one full turn, dipping as it goes, and the new
+ * glyph takes over at the half turn (PlusFabContent).
  */
+
+export type PlusAction = "note" | "notebook" | "page";
+
+const PLUS_GLYPH: Record<PlusAction, ReactNode> = {
+  note: <AppIcon d={ICON.add} size={28} />,
+  notebook: <NotebookIcon size={24} />,
+  page: <ComposeIcon size={24} />,
+};
+
+/** Each half of the turn, in ms: out on FastOutLinearIn, in on LinearOutSlowIn. */
+const HALF_TURN_MS = 225;
+
+function PlusGlyph({ action }: { action: PlusAction }) {
+  const [shown, setShown] = useState(action);
+  const glyph = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (action === shown) return;
+    const node = glyph.current;
+    let frame = 0;
+    if (!node || prefersReducedMotion()) {
+      frame = window.requestAnimationFrame(() => setShown(action));
+      return () => window.cancelAnimationFrame(frame);
+    }
+    const start = performance.now();
+    let swapped = false;
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const spin =
+        elapsed < HALF_TURN_MS
+          ? 180 * fastOutLinearIn(elapsed / HALF_TURN_MS)
+          : 180 + 180 * linearOutSlowIn((elapsed - HALF_TURN_MS) / HALF_TURN_MS);
+      if (spin >= 180 && !swapped) {
+        swapped = true;
+        setShown(action);
+      }
+      const done = elapsed >= HALF_TURN_MS * 2;
+      node.style.transform = done ? "" : `rotate(${spin}deg) scale(${1 - 0.3 * Math.sin((spin / 360) * Math.PI)})`;
+      if (!done) frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.style.transform = "";
+    };
+    // `shown` changes at the half turn; the turn must not restart then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [action]);
+
+  return (
+    <span ref={glyph} className="flex will-change-transform">
+      {PLUS_GLYPH[shown]}
+    </span>
+  );
+}
+
 
 const SLOTS: { key: string; icon: ReactNode }[] = [
   { key: "inicio", icon: <HomeStarIcon /> },
@@ -50,13 +115,20 @@ const CHEVRON_UP =
 
 export default function PhoneChrome({
   activeIndex,
-  compose = false,
+  plus = "note",
 }: {
   /** Section lit in the pill: 0 Inicio, 1 Cuadernos, 2 Constelación. */
   activeIndex: number;
-  /** The "+" offers a new page (inside a notebook). */
-  compose?: boolean;
+  /** What the "+" makes on this screen. */
+  plus?: PlusAction;
 }) {
+  // The icon that becomes active swells; the one lit from the start does not.
+  const [lit, setLit] = useState(activeIndex);
+  const [moved, setMoved] = useState(false);
+  if (lit !== activeIndex) {
+    setLit(activeIndex);
+    setMoved(true);
+  }
   return (
     <ScaledCanvas width={PHONE_W} height={PHONE_H} className="pointer-events-none">
       <SystemBars device="phone" />
@@ -77,31 +149,35 @@ export default function PhoneChrome({
       </span>
 
       <div className="absolute top-[834px] left-[76px] flex h-[56px] w-[255px] items-center rounded-full border-[0.5px] border-mockup-ink/8 bg-mockup-nav px-[6px] shadow-[0_12px_28px_rgb(0_0_0/0.35)]">
-        {SLOTS.map((slot, index) => (
-          <span
-            key={slot.key}
-            className={cx(
-              "relative flex h-full flex-1 items-center justify-center",
-              index === activeIndex ? "text-star" : "text-mockup-ink/38",
-            )}
-          >
-            {index === activeIndex ? (
+        {SLOTS.map((slot, index) => {
+          const active = index === activeIndex;
+          return (
+            <span
+              key={slot.key}
+              className={cx(
+                "relative flex h-full flex-1 items-center justify-center transition-colors duration-[220ms] ease-app",
+                active ? "text-star" : "text-mockup-ink/38",
+              )}
+            >
               <span
                 aria-hidden="true"
-                className="absolute top-1/2 left-1/2 size-[56px] -translate-1/2 rounded-full"
+                className={cx(
+                  "absolute top-1/2 left-1/2 size-[56px] -translate-1/2 rounded-full transition-opacity duration-[220ms] ease-app",
+                  active ? "opacity-100" : "opacity-0",
+                )}
                 style={{
                   background:
                     "radial-gradient(closest-side, color-mix(in srgb, var(--color-star) 32%, transparent), transparent)",
                 }}
               />
-            ) : null}
-            <span className="relative">{slot.icon}</span>
-          </span>
-        ))}
+              <span className={cx("relative", active && moved && "nav-bump")}>{slot.icon}</span>
+            </span>
+          );
+        })}
       </div>
 
       <span className="absolute top-[834px] left-[341px] flex size-[56px] items-center justify-center rounded-full bg-star text-[#06060a] shadow-[0_10px_28px_rgb(0_0_0/0.4)]">
-        {compose ? <ComposeIcon size={24} /> : <AppIcon d={ICON.add} size={28} />}
+        <PlusGlyph action={plus} />
         {/* Two chevrons that taper away from the "+", rising one after the other. */}
         <AppIcon
           d={CHEVRON_UP}

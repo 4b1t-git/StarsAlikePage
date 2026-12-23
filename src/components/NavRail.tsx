@@ -1,5 +1,6 @@
 import { AppIcon } from "@/components/ui/DeviceFrame";
 import ScaledCanvas from "@/components/ui/ScaledCanvas";
+import { cx } from "@/components/ui/cx";
 import { DEMO_ACCOUNT } from "@/lib/demoContent";
 
 /**
@@ -58,23 +59,31 @@ export default function NavRail({
         className="absolute w-px -translate-x-1/2 bg-mockup-ink/20"
         style={{ left: RAIL_X, top: centres[0], height: line }}
       />
-      {centres.map((y, index) =>
-        index === activeIndex ? (
+      {/* Each section is one star that grows into the accent, on its halo,
+          when it is the lit one, and shrinks back to a dim point. */}
+      {centres.map((y, index) => {
+        const active = index === activeIndex;
+        return (
           <span
             key={y}
-            className="absolute flex size-[20px] -translate-1/2 items-center justify-center rounded-full bg-star/20"
+            className="absolute flex size-[20px] -translate-1/2 items-center justify-center"
             style={{ left: RAIL_X, top: y }}
           >
-            <span className="size-[8px] rounded-full bg-star" />
+            <span
+              className={cx(
+                "absolute inset-0 rounded-full bg-star/20 transition-[opacity,scale] duration-300 ease-app-decelerate",
+                active ? "scale-100 opacity-100" : "scale-50 opacity-0",
+              )}
+            />
+            <span
+              className={cx(
+                "relative size-[8px] rounded-full transition-[background-color,scale] duration-300 ease-app-decelerate",
+                active ? "scale-100 bg-star" : "scale-[0.625] bg-mockup-ink/55",
+              )}
+            />
           </span>
-        ) : (
-          <span
-            key={y}
-            className="absolute size-[5px] -translate-1/2 rounded-full bg-mockup-ink/55"
-            style={{ left: RAIL_X, top: y }}
-          />
-        ),
-      )}
+        );
+      })}
 
       {/* Ajustes, under its divider */}
       <span

@@ -54,13 +54,13 @@ import {
  */
 
 const TabletHome = dynamic(() => import("@/components/mockups/TabletScreens").then((m) => m.TabletHome), { ssr: false });
-const TabletNotebook = dynamic(() => import("@/components/mockups/TabletScreens").then((m) => m.TabletNotebook), {
+const TabletLibrary = dynamic(() => import("@/components/mockups/LibraryScreens").then((m) => m.TabletLibrary), {
   ssr: false,
 });
 const ConstellationMockup = dynamic(() => import("@/components/ConstellationMockup"), { ssr: false });
 const TabletChrome = dynamic(() => import("@/components/mockups/TabletChrome"), { ssr: false });
 const PhoneHome = dynamic(() => import("@/components/mockups/PhoneScreens").then((m) => m.PhoneHome), { ssr: false });
-const PhoneNotebook = dynamic(() => import("@/components/mockups/PhoneScreens").then((m) => m.PhoneNotebook), {
+const PhoneLibrary = dynamic(() => import("@/components/mockups/LibraryScreens").then((m) => m.PhoneLibrary), {
   ssr: false,
 });
 const PhoneConstellation = dynamic(() => import("@/components/mockups/PhoneConstellation"), { ssr: false });
@@ -160,13 +160,13 @@ function LookScope({
 }
 
 function TabletRender({ screen, active }: { screen: ScreenId; active: boolean }) {
-  if (screen === "cuaderno") return <TabletNotebook active={active} />;
+  if (screen === "cuaderno") return <TabletLibrary active={active} />;
   if (screen === "constelacion") return <ConstellationMockup active={active} starCount={TABLET_STARS} wide />;
   return <TabletHome active={active} />;
 }
 
 function PhoneRender({ screen, active }: { screen: ScreenId; active: boolean }) {
-  if (screen === "cuaderno") return <PhoneNotebook active={active} />;
+  if (screen === "cuaderno") return <PhoneLibrary active={active} />;
   if (screen === "constelacion") return <PhoneConstellation active={active} />;
   return <PhoneHome active={active} />;
 }
@@ -329,8 +329,8 @@ export default function ShowcaseStage({ note }: { note?: ReactNode }) {
                 <Layers
                   look={look}
                   change={change}
-                  render={(layerLook, live) => <PhoneRender screen={layerLook.screen} active={live && !wide} />}
-                  chrome={<PhoneChrome activeIndex={screen.nav} compose={look.screen === "cuaderno"} />}
+                  render={(layerLook, live) => <PhoneRender screen={layerLook.screen} active={live} />}
+                  chrome={<PhoneChrome activeIndex={screen.nav} plus={look.screen === "cuaderno" ? "notebook" : "note"} />}
                   axis="x"
                 />
               ) : null}

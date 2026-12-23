@@ -37,7 +37,7 @@ import {
 
 const NOTEBOOKS = DEMO_NOTEBOOKS as readonly DemoNotebook[];
 
-function PhoneSurface({ active, children }: { active: boolean; children: React.ReactNode }) {
+export function PhoneSurface({ active, children }: { active: boolean; children: React.ReactNode }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-cosmos-void font-sans text-mockup-ink">
       <MockupStarfield active={active} className="absolute inset-0 size-full" />

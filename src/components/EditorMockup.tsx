@@ -518,3 +518,5 @@ export function EditorTablet({
     </div>
   );
 }
+
+export { ICON as EDITOR_ICON };

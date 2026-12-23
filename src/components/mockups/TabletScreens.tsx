@@ -41,7 +41,7 @@ import { TABLET_H, TABLET_STARS, TABLET_W } from "./canvas";
 
 const NOTEBOOKS = DEMO_NOTEBOOKS as readonly DemoNotebook[];
 
-function TabletSurface({ active, children }: { active: boolean; children: React.ReactNode }) {
+export function TabletSurface({ active, children }: { active: boolean; children: React.ReactNode }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-cosmos-void font-sans text-mockup-ink">
       <MockupStarfield active={active} starCount={TABLET_STARS} className="absolute inset-0 size-full" />
