@@ -10,6 +10,7 @@ import {
 import { asset } from "@/lib/assets";
 import { BrandLogo } from "@/components/ui/BrandMark";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
+import MobileDownloadBar from "./MobileDownloadBar";
 import { cx } from "@/components/ui/cx";
 import useScrollspy, { READING_LINE } from "./useScrollspy";
 
@@ -210,7 +211,9 @@ export default function SiteHeader() {
             ref={islandRef}
             aria-label="Principal"
             className={cx(
-              "site-nav pointer-events-auto relative mt-6 flex w-full items-center justify-between gap-1 rounded-full py-2",
+              // Below `md` everything in the bar is 44px tall, a thumb's target, and the
+              // bar's own padding gives way so the pill keeps its height.
+              "site-nav pointer-events-auto relative mt-6 flex w-full items-center justify-between gap-1 rounded-full py-2 max-md:py-1",
               // It leaves by sliding out, never by fading: opacity on the bar would
               // switch its glass off (no backdrop blur) for as long as the fade lasts.
               "transition-[max-width,padding,translate] duration-700 ease-fluid",
@@ -236,7 +239,7 @@ export default function SiteHeader() {
               aria-label="Stars Alike, ir al inicio"
               onClick={open ? close : undefined}
               className={cx(
-                "flex rounded-full py-1 pr-3 transition-[opacity,padding] duration-700 ease-fluid hover:opacity-80",
+                "flex items-center rounded-full py-1 pr-3 transition-[opacity,padding] duration-700 ease-fluid hover:opacity-80 max-md:min-h-11",
                 pill ? "pl-2" : "pl-0",
               )}
             >
@@ -286,7 +289,7 @@ export default function SiteHeader() {
                 aria-controls={MOBILE_MENU_ID}
                 aria-label={open ? "Cerrar menú" : "Abrir menú"}
                 onClick={() => (open ? close() : setOpen(true))}
-                className="relative flex size-9 items-center justify-center rounded-full text-fg transition-colors duration-300 ease-fluid hover:bg-white/8 active:scale-[0.98] md:hidden"
+                className="relative flex size-11 items-center justify-center rounded-full text-fg transition-colors duration-300 ease-fluid hover:bg-white/8 active:scale-[0.98] md:hidden"
               >
                 <span aria-hidden="true" className="relative block size-4">
                   <span
@@ -309,6 +312,8 @@ export default function SiteHeader() {
           </nav>
         </div>
       </header>
+
+      <MobileDownloadBar show={away} />
 
       <div
         ref={overlayRef}

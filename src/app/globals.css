@@ -882,6 +882,13 @@
   animation: showcase-fade-out 520ms var(--ease-app-decelerate) both;
 }
 
+/* The hero's walk through the accents (sections/hero/HeroLive.tsx): the old
+   frame melts into the new one. A sine in and out over a second and a half,
+   so the colour is never seen to start or to stop. Opacity only. */
+.hero-look-fade {
+  animation: showcase-fade-out 1600ms var(--ease-breathe) both;
+}
+
 /* How far the new theme's circle has spread, as a share of the way to the
    farthest corner. Registered so it can animate inside the mask. */
 @property --theme-reveal {
@@ -956,9 +963,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .notebook-comet::before {
+    /* A layer mounted mid cycle joins the cycle where it is (--breathe-at,
+       set by the hero's walk through the looks), as cards on one clock do. */
     animation:
-      notebook-comet-turn 11s infinite,
-      notebook-comet-light 11s infinite;
+      notebook-comet-turn 11s var(--breathe-at, 0ms) infinite,
+      notebook-comet-light 11s var(--breathe-at, 0ms) infinite;
   }
 }
 @keyframes notebook-comet-turn {
@@ -1270,17 +1279,32 @@
    "También incluye" (src/components/sections/benefits/AlsoIncluded.tsx)
    Four drawn icons, each on its own slow loop once its row is revealed. The
    rules outside the media query are the resting drawing (no JavaScript,
-   reduced motion). Transform, opacity and one dash offset on a 56 px stroke.
+   reduced motion). Every moving part is its own layer and only turns, slides
+   or fades, so the compositor runs all of it. Lengths are the drawing's own:
+   the box is 56 px, one unit per pixel.
    ========================================================================== */
-.also-icon [data-part] {
-  transform-box: view-box;
-}
 .also-icon [data-part="timer"],
 .also-icon [data-part="timer-hand"] {
   transform-origin: 28px 30px;
 }
-.also-icon [data-part="timer-arc"] {
-  stroke-dashoffset: 0.3;
+/* The ring's fill: each half ring shows only in its own half of the box, and
+   turns into it about the ring's centre. At rest the ring is seven tenths
+   full: the right half whole, the left a fifth of a turn in. */
+.also-icon .also-half-right {
+  clip-path: inset(-8px -8px -8px 28px);
+}
+.also-icon .also-half-left {
+  clip-path: inset(-8px 28px -8px -8px);
+}
+.also-icon [data-part="timer-arc-a"],
+.also-icon [data-part="timer-arc-b"] {
+  transform-origin: 28px 30px;
+}
+.also-icon [data-part="timer-arc-a"] {
+  transform: rotate(180deg);
+}
+.also-icon [data-part="timer-arc-b"] {
+  transform: rotate(72deg);
 }
 .also-icon [data-part="timer-hand"] {
   transform: rotate(252deg);
@@ -1320,6 +1344,12 @@
   [data-revealed] .also-icon [data-part="timer-arc"] {
     animation: also-timer-arc 8s linear infinite;
   }
+  [data-revealed] .also-icon [data-part="timer-arc-a"] {
+    animation: also-timer-arc-a 8s linear infinite;
+  }
+  [data-revealed] .also-icon [data-part="timer-arc-b"] {
+    animation: also-timer-arc-b 8s linear infinite;
+  }
   [data-revealed] .also-icon [data-part="timer-hand"] {
     animation: also-timer-hand 8s linear infinite;
   }
@@ -1330,9 +1360,10 @@
     animation: also-line-2 7s linear 600ms infinite both;
   }
   [data-revealed] .also-icon [data-part="widget-caret"] {
-    animation:
-      also-caret 7s linear 600ms infinite both,
-      caret-blink 1s var(--ease-app) infinite;
+    animation: also-caret 7s linear 600ms infinite both;
+  }
+  [data-revealed] .also-icon [data-part="widget-caret-blink"] {
+    animation: caret-blink 1s var(--ease-app) infinite;
   }
   [data-revealed] .also-icon [data-part="widget-arrow"] {
     animation: also-arrow 7s var(--ease-fluid) 600ms infinite both;
@@ -1359,18 +1390,31 @@
 
 /* Timer: the ring fills with the hand, the whole timer rings, the ring clears. */
 @keyframes also-timer-arc {
-  0% {
-    stroke-dashoffset: 1;
-    opacity: 1;
-  }
-  78%,
+  0%,
   90% {
-    stroke-dashoffset: 0;
     opacity: 1;
   }
   100% {
-    stroke-dashoffset: 0;
     opacity: 0;
+  }
+}
+@keyframes also-timer-arc-a {
+  0% {
+    transform: rotate(0deg);
+  }
+  39%,
+  100% {
+    transform: rotate(180deg);
+  }
+}
+@keyframes also-timer-arc-b {
+  0%,
+  39% {
+    transform: rotate(0deg);
+  }
+  78%,
+  100% {
+    transform: rotate(180deg);
   }
 }
 @keyframes also-timer-hand {
@@ -1618,4 +1662,108 @@
 [data-offscreen] *::before,
 [data-offscreen] *::after {
   animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   Proof line (src/components/ui/ProofLine.tsx)
+   Each fact arrives after the one before it (--proof-index), the whole line
+   after --proof-start. A mark: its ring traces from twelve o'clock, the check
+   follows, and a light of the accent blooms once behind them; the words rise
+   a little as they appear. Then, every 9s, a glint passes along the marks.
+   Resting state first, so the line is whole with reduced motion.
+   ========================================================================== */
+.proof-ring,
+.proof-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.proof-bloom,
+.proof-glow {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proof-line li {
+    --proof-at: calc(var(--proof-start, 150ms) + var(--proof-index, 0) * 130ms);
+  }
+  .proof-ring {
+    animation: proof-draw 900ms var(--ease-fluid) var(--proof-at) both;
+  }
+  .proof-check {
+    animation: proof-draw 600ms var(--ease-fluid) calc(var(--proof-at) + 380ms) both;
+  }
+  .proof-bloom {
+    animation: proof-bloom 1100ms var(--ease-fluid) calc(var(--proof-at) + 420ms) both;
+  }
+  .proof-glow {
+    animation: proof-glint-light 9s var(--ease-breathe) calc(var(--proof-at) + 5s + var(--proof-index, 0) * 90ms) infinite;
+  }
+  .proof-glint {
+    animation: proof-glint 9s var(--ease-breathe) calc(var(--proof-at) + 5s + var(--proof-index, 0) * 90ms) infinite;
+  }
+  .proof-text {
+    animation: proof-text 900ms var(--ease-fluid) calc(var(--proof-at) + 120ms) both;
+  }
+  /* Inside a Reveal the line waits for it: nothing is drawn until then. */
+  :root[data-reveal-ready] [data-reveal]:not([data-revealed]) .proof-line :is(.proof-ring, .proof-check) {
+    animation: none;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  :root[data-reveal-ready] [data-reveal]:not([data-revealed]) .proof-line :is(.proof-bloom, .proof-glow, .proof-glint) {
+    animation: none;
+  }
+  :root[data-reveal-ready] [data-reveal]:not([data-revealed]) .proof-line .proof-text {
+    animation: none;
+    opacity: 0;
+  }
+}
+@keyframes proof-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+}
+@keyframes proof-text {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+@keyframes proof-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  35% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@keyframes proof-glint {
+  0%,
+  9%,
+  100% {
+    transform: scale(1);
+  }
+  4% {
+    transform: scale(1.14);
+  }
+}
+@keyframes proof-glint-light {
+  0%,
+  10%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  4% {
+    opacity: 0.4;
+    transform: scale(1.3);
+  }
 }

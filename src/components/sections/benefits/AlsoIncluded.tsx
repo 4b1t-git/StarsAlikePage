@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Reveal from "@/components/ui/Reveal";
+import { cx } from "@/components/ui/cx";
 
 /**
  * AlsoIncluded: the closing row of Funciones. Four features that get a name
@@ -8,6 +9,13 @@ import Reveal from "@/components/ui/Reveal";
  * own slow loop once the row has been revealed (globals.css, "También
  * incluye"). The markup below is the resting state: complete without
  * JavaScript and under reduced motion.
+ *
+ * Every part that moves is its own layer (`Part`: a span holding its own
+ * drawing), stacked on the others. A shape animated inside a drawing is
+ * repainted by the page on every frame; a layer that only turns, slides or
+ * fades is moved by the compositor and costs the page nothing. The box is
+ * 56 px, one unit of the drawing per pixel, so the keyframes read in the
+ * drawing's own coordinates.
  */
 
 const STROKE = {
@@ -20,36 +28,68 @@ const STROKE = {
 
 function Icon({ children }: { children: ReactNode }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 56 56"
-      className="also-icon size-14 overflow-visible text-fg-secondary"
-    >
+    <span aria-hidden="true" className="also-icon relative block size-14 text-fg-secondary">
       {children}
-    </svg>
+    </span>
   );
 }
 
-/** Focus mode: the ring fills as the hand goes round, then the timer rings. */
+/** One layer of an icon: a drawing of its own, named when it moves. */
+function Part({
+  part,
+  className,
+  fill = "none",
+  cap = "round",
+  children,
+}: {
+  part?: string;
+  className?: string;
+  fill?: string;
+  cap?: "round" | "butt";
+  children: ReactNode;
+}) {
+  return (
+    <span data-part={part} className="absolute inset-0 block">
+      <svg viewBox="0 0 56 56" className={cx("block size-full overflow-visible", className)}>
+        <g {...STROKE} fill={fill} strokeLinecap={cap}>
+          {children}
+        </g>
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * Focus mode: the ring fills as the hand goes round, then the timer rings.
+ * The fill is two half rings, each turning into view behind the half of the
+ * box it is allowed to show in: the first sweeps the right half from twelve
+ * to six, the second the left half from six back to twelve.
+ */
 function FocusIcon() {
   return (
     <Icon>
-      <g data-part="timer" {...STROKE}>
-        <path d="M24 7h8M28 7v5" />
-        <circle cx="28" cy="30" r="18" className="text-line-strong" />
-        <circle
-          data-part="timer-arc"
-          cx="28"
-          cy="30"
-          r="18"
-          pathLength={1}
-          strokeDasharray={1}
-          transform="rotate(-90 28 30)"
-          className="text-accent"
-        />
-        <path data-part="timer-hand" d="M28 30V18" />
-        <circle cx="28" cy="30" r="1.5" fill="currentColor" stroke="none" />
-      </g>
+      <span data-part="timer" className="absolute inset-0 block">
+        <Part>
+          <path d="M24 7h8M28 7v5" />
+          <circle cx="28" cy="30" r="18" className="text-line-strong" />
+          <circle cx="28" cy="30" r="1.5" fill="currentColor" stroke="none" />
+        </Part>
+        <span data-part="timer-arc" className="absolute inset-0 block">
+          <span className="also-half-right absolute inset-0 block">
+            <Part part="timer-arc-a" className="text-accent" cap="butt">
+              <path d="M28 12A18 18 0 0 0 28 48" />
+            </Part>
+          </span>
+          <span className="also-half-left absolute inset-0 block">
+            <Part part="timer-arc-b" className="text-accent" cap="butt">
+              <path d="M28 48A18 18 0 0 0 28 12" />
+            </Part>
+          </span>
+        </span>
+        <Part part="timer-hand">
+          <path d="M28 30V18" />
+        </Part>
+      </span>
     </Icon>
   );
 }
@@ -58,14 +98,25 @@ function FocusIcon() {
 function WidgetIcon() {
   return (
     <Icon>
-      <g {...STROKE}>
+      <Part>
         <rect x="6" y="12" width="44" height="32" rx="8" />
         <path d="M14 20h10" className="text-fg-tertiary" />
-        <path data-part="widget-line-1" d="M14 28h26" />
-        <path data-part="widget-line-2" d="M14 34h18" />
-        <path data-part="widget-caret" d="M15.5 25.5v5" className="text-accent" />
-        <path data-part="widget-arrow" d="M36 20h6m-2.5-2.5L42 20l-2.5 2.5" className="text-accent" />
-      </g>
+      </Part>
+      <Part part="widget-line-1">
+        <path d="M14 28h26" />
+      </Part>
+      <Part part="widget-line-2">
+        <path d="M14 34h18" />
+      </Part>
+      {/* The caret travels and blinks: two layers, one motion each. */}
+      <span data-part="widget-caret" className="absolute inset-0 block">
+        <Part part="widget-caret-blink" className="text-accent">
+          <path d="M15.5 25.5v5" />
+        </Part>
+      </span>
+      <Part part="widget-arrow" className="text-accent">
+        <path d="M36 20h6m-2.5-2.5L42 20l-2.5 2.5" />
+      </Part>
     </Icon>
   );
 }
@@ -76,20 +127,18 @@ const TAG = "M21 18h21a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H21a4 4 0 0 1-2.8-1.2l-7-7a
 function TagsIcon() {
   return (
     <Icon>
-      <g {...STROKE} fill="var(--color-canvas)">
-        <path data-part="tag-back-a" d={TAG} className="text-fg-tertiary" />
-        <path data-part="tag-back-b" d={TAG} className="text-fg-tertiary" />
+      <Part part="tag-back-a" className="text-fg-tertiary" fill="var(--color-canvas)">
         <path d={TAG} />
-        <circle
-          data-part="tag-eyelet"
-          cx="19"
-          cy="28"
-          r="2"
-          fill="currentColor"
-          stroke="none"
-          className="text-accent"
-        />
-      </g>
+      </Part>
+      <Part part="tag-back-b" className="text-fg-tertiary" fill="var(--color-canvas)">
+        <path d={TAG} />
+      </Part>
+      <Part fill="var(--color-canvas)">
+        <path d={TAG} />
+      </Part>
+      <Part part="tag-eyelet" className="text-accent">
+        <circle cx="19" cy="28" r="2" fill="currentColor" stroke="none" />
+      </Part>
     </Icon>
   );
 }
@@ -115,19 +164,19 @@ const RAYS = [180, 225, 270, 315, 360]
 function AchievementsIcon() {
   return (
     <Icon>
-      <g {...STROKE}>
+      <Part>
         <path d="M22.5 36.8 18.5 50l5.5-3 3.5-8.4M33.5 36.8l4 13.2-5.5-3-3.5-8.4" />
         <circle cx="28" cy="24" r="14" fill="var(--color-canvas)" />
-        <circle data-part="medal-ripple" cx="28" cy="24" r="14" className="text-accent" />
-        <path data-part="medal-rays" d={RAYS} className="text-accent" />
-        <polygon
-          data-part="medal-star"
-          points={STAR}
-          fill="currentColor"
-          stroke="none"
-          className="text-accent"
-        />
-      </g>
+      </Part>
+      <Part part="medal-ripple" className="text-accent">
+        <circle cx="28" cy="24" r="14" />
+      </Part>
+      <Part part="medal-rays" className="text-accent">
+        <path d={RAYS} />
+      </Part>
+      <Part part="medal-star" className="text-accent">
+        <polygon points={STAR} fill="currentColor" stroke="none" />
+      </Part>
     </Icon>
   );
 }

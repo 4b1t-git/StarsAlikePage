@@ -67,12 +67,16 @@ export default function Hero() {
             <PlayStoreButton />
           </div>
 
-          <ProofLine className="mt-6 animate-hero-rise [--rise-delay:320ms]" />
+          <ProofLine className="mt-6 animate-hero-rise [--proof-start:650ms] [--rise-delay:320ms]" />
         </div>
 
         {/* On a phone the hero shows the app on a phone: one device, centred,
             running off the bottom of the section. From `md` the tablet joins
             it. */}
+        {/* The tablet is hidden below `md`. A lazy image that is not displayed
+            is never fetched, so a phone does not pay for it; where it is shown
+            the preload below starts it as early as an eager image would. */}
+        <link rel="preload" as="image" href={TABLET_SRC} media="(min-width: 48rem)" fetchPriority="high" />
         <div className="pointer-events-none relative mt-12 select-none max-md:h-96 max-md:overflow-hidden max-md:[mask-image:linear-gradient(to_bottom,black_72%,transparent)] md:mt-20 md:pb-[21%] lg:static lg:mt-12 lg:pb-0">
           <TabletFrame
             aspect="1920 / 1200"
@@ -84,8 +88,9 @@ export default function Hero() {
               width={1600}
               height={1000}
               sizes="(min-width: 1280px) 1052px, (min-width: 768px) 86vw, 128vw"
-              loading="eager"
-                            className="block h-auto w-full"
+              loading="lazy"
+              fetchPriority="high"
+              className="block h-auto w-full"
             />
             <HeroLive device="tablet" />
           </TabletFrame>

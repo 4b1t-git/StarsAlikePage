@@ -11,7 +11,9 @@ import { cx } from "./cx";
  *   <PlayStoreButton size="compact" />
  *
  * Default: 48px tall, `text-base` semibold, 8/12px padding (skill B1/B2).
- * Compact: 36px tall, `text-sm` semibold, visible label "Descargar".
+ * Compact: 36px tall (44px below `md`, where it is pressed with a thumb),
+ * `text-sm` semibold, visible label "Descargar". The default size carries
+ * `data-play-cta`, which MobileDownloadBar watches to stay out of its way.
  * States: hover lifts the surface tone, press scales to 0.98, focus shows the
  * global accent ring.
  */
@@ -30,13 +32,14 @@ export default function PlayStoreButton({
     <a
       href={PLAY_STORE_URL}
       onClick={onClick}
+      data-play-cta={compact ? undefined : ""}
       aria-label={compact ? "Descargar Stars Alike en Google Play" : undefined}
       className={cx(
         "group/play relative inline-flex shrink-0 items-center rounded-full bg-fg font-semibold text-canvas",
         "transition-[background-color,box-shadow,scale] duration-300 ease-fluid",
         "hover:bg-fg/90 hover:ring-4 hover:ring-accent/18 active:scale-[0.98]",
         compact
-          ? "min-h-9 gap-2 px-3 py-2 text-sm"
+          ? "min-h-9 gap-2 px-3 py-2 text-sm max-md:min-h-11"
           : "min-h-12 gap-2 px-3 py-2 text-base",
         className,
       )}
