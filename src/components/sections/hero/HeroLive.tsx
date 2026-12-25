@@ -188,19 +188,9 @@ export default function HeroLive({ device }: { device: "tablet" | "phone" }) {
         idle = window.requestIdleCallback?.(load, { timeout: 2500 });
         if (idle === undefined) timer = window.setTimeout(load, 400);
       });
-    // Below `md` the hero shows the phone alone: the tablet's render is not
-    // fetched, built or decoded unless the window grows to show it.
-    const wide = window.matchMedia("(min-width: 48rem)");
-    const whenWide = () => {
-      if (!wide.matches) return;
-      wide.removeEventListener("change", whenWide);
-      schedule();
-    };
-    if (device === "phone" || wide.matches) schedule();
-    else wide.addEventListener("change", whenWide);
+    schedule();
     return () => {
       cancelled = true;
-      wide.removeEventListener("change", whenWide);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       window.clearTimeout(timer);
     };

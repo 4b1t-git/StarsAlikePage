@@ -23,7 +23,8 @@ import HeroLive from "./hero/HeroLive";
  * the first screen at 1440 x 900, and drops over the top right of the tablet,
  * which rises from below with the greeting already in view. Below `lg`
  * the tablet follows the copy and the phone overlaps it on the right; on
- * phones only the phone shows.
+ * phones the tablet spans the column and the phone stands in front of its
+ * lower right corner, both whole.
  */
 
 const TABLET_SRC = asset("/mockups/showcase-tablet-poster.webp");
@@ -70,17 +71,15 @@ export default function Hero() {
           <ProofLine className="mt-6 animate-hero-rise [--proof-start:650ms] [--rise-delay:320ms]" />
         </div>
 
-        {/* On a phone the hero shows the app on a phone: one device, centred,
-            running off the bottom of the section. From `md` the tablet joins
-            it. */}
-        {/* The tablet is hidden below `md`. A lazy image that is not displayed
-            is never fetched, so a phone does not pay for it; where it is shown
-            the preload below starts it as early as an eager image would. */}
-        <link rel="preload" as="image" href={TABLET_SRC} media="(min-width: 48rem)" fetchPriority="high" />
-        <div className="pointer-events-none relative mt-12 select-none max-md:h-96 max-md:overflow-hidden max-md:[mask-image:linear-gradient(to_bottom,black_72%,transparent)] md:mt-20 md:pb-[21%] lg:static lg:mt-12 lg:pb-0">
+        {/* Both devices at every width, each one whole. On a phone the tablet
+            spans the column, with its greeting in view, and the phone stands
+            in front of its lower right corner (the negative margin is a share
+            of the column, so the overlap keeps its proportion). From `md` the
+            phone is placed over the tablet's top right instead. */}
+        <div className="pointer-events-none relative mt-12 select-none md:mt-20 md:pb-[21%] lg:static lg:mt-12 lg:pb-0">
           <TabletFrame
             aspect="1920 / 1200"
-            className="max-w-none animate-hero-rise-slow [--rise-delay:240ms] max-md:hidden md:w-[86%] lg:w-[84%]"
+            className="max-w-none animate-hero-rise-slow [--rise-delay:240ms] max-md:w-full md:w-[86%] lg:w-[84%]"
           >
             <Image
               src={TABLET_SRC}
@@ -88,8 +87,7 @@ export default function Hero() {
               width={1600}
               height={1000}
               sizes="(min-width: 1280px) 1052px, (min-width: 768px) 86vw, 128vw"
-              loading="lazy"
-              fetchPriority="high"
+              loading="eager"
               className="block h-auto w-full"
             />
             <HeroLive device="tablet" />
@@ -98,7 +96,7 @@ export default function Hero() {
           <PhoneFrame
             aspect="1080 / 2424"
             depth="front"
-            className="z-10 animate-hero-rise-slow [--rise-delay:400ms] max-md:mx-auto max-md:w-[68%] md:absolute md:top-16 md:right-0 md:w-[30%] lg:top-6 lg:w-[23%]"
+            className="z-10 animate-hero-rise-slow [--rise-delay:400ms] max-md:relative max-md:-mt-[38%] max-md:ml-auto max-md:w-[58%] md:absolute md:top-16 md:right-0 md:w-[30%] lg:top-6 lg:w-[23%]"
           >
             <Image
               src={PHONE_SRC}
