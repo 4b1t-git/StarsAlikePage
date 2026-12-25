@@ -67,7 +67,7 @@ export default function Hero() {
             <PlayStoreButton />
           </div>
 
-          <ProofLine className="mt-6 animate-hero-rise [--rise-delay:320ms]" />
+          <ProofLine className="mt-6 animate-hero-rise [--proof-start:650ms] [--rise-delay:320ms]" />
         </div>
 
         {/* On a phone the hero shows the app on a phone: one device, centred,

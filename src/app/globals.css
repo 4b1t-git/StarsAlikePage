@@ -956,9 +956,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .notebook-comet::before {
+    /* A layer mounted mid cycle joins the cycle where it is (--breathe-at,
+       set by the hero's walk through the looks), as cards on one clock do. */
     animation:
-      notebook-comet-turn 11s infinite,
-      notebook-comet-light 11s infinite;
+      notebook-comet-turn 11s var(--breathe-at, 0ms) infinite,
+      notebook-comet-light 11s var(--breathe-at, 0ms) infinite;
   }
 }
 @keyframes notebook-comet-turn {
@@ -1618,4 +1620,106 @@
 [data-offscreen] *::before,
 [data-offscreen] *::after {
   animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   Proof line (src/components/ui/ProofLine.tsx)
+   Each fact arrives after the one before it (--proof-index), the whole line
+   after --proof-start. A mark: its ring traces from twelve o'clock, the check
+   follows, and a light of the accent blooms once behind them; the words rise
+   a little as they appear. Then, every 9s, a glint passes along the marks.
+   Resting state first, so the line is whole with reduced motion.
+   ========================================================================== */
+.proof-ring,
+.proof-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.proof-bloom {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proof-line li {
+    --proof-at: calc(var(--proof-start, 150ms) + var(--proof-index, 0) * 130ms);
+  }
+  .proof-ring {
+    animation: proof-draw 900ms var(--ease-fluid) var(--proof-at) both;
+  }
+  .proof-check {
+    animation: proof-draw 600ms var(--ease-fluid) calc(var(--proof-at) + 380ms) both;
+  }
+  .proof-bloom {
+    animation:
+      proof-bloom 1100ms var(--ease-fluid) calc(var(--proof-at) + 420ms) both,
+      proof-glint-light 9s var(--ease-breathe) calc(var(--proof-at) + 5s + var(--proof-index, 0) * 90ms) infinite;
+  }
+  .proof-mark svg {
+    animation: proof-glint 9s var(--ease-breathe) calc(var(--proof-at) + 5s + var(--proof-index, 0) * 90ms) infinite;
+  }
+  .proof-text {
+    animation: proof-text 900ms var(--ease-fluid) calc(var(--proof-at) + 120ms) both;
+  }
+  /* Inside a Reveal the line waits for it: nothing is drawn until then. */
+  :root[data-reveal-ready] [data-reveal]:not([data-revealed]) .proof-line :is(.proof-ring, .proof-check) {
+    animation: none;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  :root[data-reveal-ready] [data-reveal]:not([data-revealed]) .proof-line :is(.proof-bloom, .proof-mark svg) {
+    animation: none;
+  }
+  :root[data-reveal-ready] [data-reveal]:not([data-revealed]) .proof-line .proof-text {
+    animation: none;
+    opacity: 0;
+  }
+}
+@keyframes proof-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+}
+@keyframes proof-text {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+@keyframes proof-bloom {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  35% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+@keyframes proof-glint {
+  0%,
+  9%,
+  100% {
+    scale: 1;
+  }
+  4% {
+    scale: 1.14;
+  }
+}
+@keyframes proof-glint-light {
+  0%,
+  10%,
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+  4% {
+    opacity: 0.4;
+    scale: 1.3;
+  }
 }
