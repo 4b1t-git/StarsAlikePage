@@ -1,5 +1,6 @@
 "use client";
 
+import { useHomeLine } from "./useHomeLine";
 import MockupStarfield from "@/components/MockupStarfield";
 import { AppIcon } from "@/components/ui/DeviceFrame";
 import ScaledCanvas from "@/components/ui/ScaledCanvas";
@@ -59,12 +60,13 @@ const FIGURES = [
 ];
 
 export function TabletHome({ active }: { active: boolean }) {
+  const line = useHomeLine();
   return (
     <TabletSurface active={active}>
       <DateStamp className="absolute top-[43px] left-[72px]" />
       <Greeting className="absolute top-[74px] left-[70px] text-[47px] leading-[56px]" />
       <p className="absolute top-[142px] left-[72px] font-serif text-[16px] leading-[20px] text-mockup-ink-soft italic">
-        {DEMO_HOME.tabletLine}
+        {line}
       </p>
 
       {FIGURES.map((figure) => (
