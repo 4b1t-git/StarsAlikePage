@@ -82,28 +82,35 @@ function PremiumSky() {
         <path d="M120 142 262 62" stroke="url(#premium-comet-tail)" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
       {/* The head is its own element, over the tail's end (262, 62 of 320 x
-          200), so its breathing is a composited transform. */}
+          200). What breathes is the span around the drawing, never the
+          drawing: an animated `<svg>` is restyled by the page on every frame,
+          a span is moved by the compositor. */}
       <span className="absolute top-[38%] right-2 block aspect-320/200 w-3/5 max-w-xs">
-        <svg
-          viewBox="-32 -32 64 64"
-          className="premium-comet-head absolute top-[31%] left-[81.875%] w-1/5 -translate-1/2 overflow-visible"
-        >
-          <circle r="26" fill="url(#premium-comet-glow)" />
-          <path d="M-30 0H30M0 -22V22" stroke="#fff3d6" strokeWidth="0.75" strokeLinecap="round" opacity="0.7" />
-          <path d={fourPointStar(0, 0, 7)} fill="#fff3d6" />
-        </svg>
+        <span className="absolute top-[31%] left-[81.875%] block w-1/5 -translate-1/2">
+          <span className="premium-comet-head block">
+            <svg viewBox="-32 -32 64 64" className="block w-full overflow-visible">
+              <circle r="26" fill="url(#premium-comet-glow)" />
+              <path d="M-30 0H30M0 -22V22" stroke="#fff3d6" strokeWidth="0.75" strokeLinecap="round" opacity="0.7" />
+              <path d={fourPointStar(0, 0, 7)} fill="#fff3d6" />
+            </svg>
+          </span>
+        </span>
       </span>
 
       <span className="absolute top-5 right-5 block size-20 lg:top-7 lg:right-7">
-        {/* The lettering turns as one element (composited); the star stays. */}
-        <svg viewBox="-38 -38 76 76" className="premium-seal-text absolute inset-0">
-          <defs>
-            <path id="premium-seal-ring" d="M0 -27a27 27 0 1 1 0 54a27 27 0 1 1 0 -54" />
-          </defs>
-          <text className="fill-premium-gold font-pixel" fontSize="10.5" letterSpacing="2.3">
-            <textPath href="#premium-seal-ring">PREMIUM · STARSALIKE · PREMIUM · STARSALIKE ·</textPath>
-          </text>
-        </svg>
+        {/* The lettering turns as one layer; the star stays. The span turns,
+            not the drawing: turning the `<svg>` itself made the page lay its
+            text out again and repaint on every frame. */}
+        <span className="premium-seal-text absolute inset-0 block">
+          <svg viewBox="-38 -38 76 76" className="block size-full">
+            <defs>
+              <path id="premium-seal-ring" d="M0 -27a27 27 0 1 1 0 54a27 27 0 1 1 0 -54" />
+            </defs>
+            <text className="fill-premium-gold font-pixel" fontSize="10.5" letterSpacing="2.3">
+              <textPath href="#premium-seal-ring">PREMIUM · STARSALIKE · PREMIUM · STARSALIKE ·</textPath>
+            </text>
+          </svg>
+        </span>
         <svg viewBox="-38 -38 76 76" className="absolute inset-0">
           <circle r="17" className="fill-premium-gold/10 stroke-premium-gold/75" strokeWidth="1" />
           <path d={fourPointStar(0, 0, 11)} className="fill-premium-gold" />

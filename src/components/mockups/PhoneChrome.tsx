@@ -182,17 +182,14 @@ export default function PhoneChrome({
 
       <span className="absolute top-[834px] left-[341px] flex size-[56px] items-center justify-center rounded-full bg-star text-[#06060a] shadow-[0_10px_28px_rgb(0_0_0/0.4)]">
         <PlusGlyph action={plus} />
-        {/* Two chevrons that taper away from the "+", rising one after the other. */}
-        <AppIcon
-          d={CHEVRON_UP}
-          size={16}
-          className="chevron-bob absolute -top-[22px] left-1/2 -ml-[8px] text-star opacity-90 [--bob-delay:330ms]"
-        />
-        <AppIcon
-          d={CHEVRON_UP}
-          size={22}
-          className="chevron-bob absolute -top-[17px] left-1/2 -ml-[11px] text-star opacity-90"
-        />
+        {/* Two chevrons that taper away from the "+", rising one after the
+            other. The span rises, not the drawing, so the compositor moves it. */}
+        <span className="chevron-bob absolute -top-[22px] left-1/2 -ml-[8px] block text-star opacity-90 [--bob-delay:330ms]">
+          <AppIcon d={CHEVRON_UP} size={16} />
+        </span>
+        <span className="chevron-bob absolute -top-[17px] left-1/2 -ml-[11px] block text-star opacity-90">
+          <AppIcon d={CHEVRON_UP} size={22} />
+        </span>
       </span>
     </ScaledCanvas>
   );

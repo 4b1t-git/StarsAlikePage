@@ -13,7 +13,7 @@ import { cx } from "@/components/ui/cx";
  */
 export default function SiteFooter({ current }: { current?: "privacidad" }) {
   const linkClass =
-    "rounded-full py-2 text-sm font-medium transition-colors duration-300 ease-fluid hover:text-fg";
+    "inline-flex min-h-11 items-center rounded-full text-sm font-medium transition-colors duration-300 ease-fluid hover:text-fg";
   const onPrivacy = current === "privacidad";
 
   return (
@@ -24,7 +24,7 @@ export default function SiteFooter({ current }: { current?: "privacidad" }) {
           <a
             href={asset("/#inicio")}
             aria-label="Stars Alike, volver al inicio"
-            className="flex w-max rounded-full transition-opacity duration-300 ease-fluid hover:opacity-80"
+            className="flex min-h-11 w-max items-center rounded-full transition-opacity duration-300 ease-fluid hover:opacity-80"
           >
             <BrandLogo />
           </a>
