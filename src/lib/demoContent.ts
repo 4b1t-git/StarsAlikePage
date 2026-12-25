@@ -620,11 +620,38 @@ export const DEMO_HOME = {
   day: 26,
   month: "noviembre",
   greeting: "Buenos días",
-  phoneLine: "Nadie ha escrito nada hoy todavía. Empieza tú.",
-  tabletLine: "Hoy es un buen día para una primera línea.",
+  /** The line under the greeting where nothing can be drawn (the server,
+      the stills). The renders draw one of DEMO_HOME_LINES per page load. */
+  line: "Nadie ha escrito nada hoy todavía. Empieza tú.",
   /** The page "Continuar escribiendo" offers. */
   resume: "walking",
 } as const satisfies { resume: DemoPageId } & Record<string, unknown>;
+
+/** The app's morning lines, word for word (res/values/strings.xml,
+    `home_morning_lines`): the greeting is "Buenos días". The coffee lines are
+    left out, as the app shows them only with their setting on. */
+export const DEMO_HOME_LINES = [
+  "Una página en blanco es una posibilidad infinita.",
+  "El día no se va a documentar solo.",
+  "Hoy es un buen día para una primera palabra.",
+  "Tus pensamientos llamaron. Quieren ser una nota.",
+  "¡Ten un día increíble! ✨",
+  "Que hoy sea un gran día.",
+  "El silencio de la mañana todavía no tiene forma de palabras.",
+  "Nadie ha escrito nada hoy todavía. Empieza tú.",
+  "La mañana llegó sin instrucciones.",
+  "Aún no ha pasado nada. Qué buen punto de partida.",
+  "Buenos días a ti y a lo que estés por pensar.",
+  "Lo primero que pienses hoy merece un lugar.",
+  "Antes del ruido, unas palabras.",
+  "¿Qué soñaste? Anótalo antes de que se borre.",
+  "El día empieza despacio. Tú también puedes.",
+  "Unas palabras ahora y el resto del día ya tiene título.",
+  "Hoy todavía está en blanco. Mejor así.",
+  "La luz entra de lado y las ideas también.",
+  "Escribe el plan o escribe las ganas. Las dos cosas sirven.",
+  "Estrenar día tiene algo de estrenar cuaderno.",
+] as const;
 
 const MONTHS = [
   "ene",
