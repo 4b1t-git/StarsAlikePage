@@ -1,11 +1,11 @@
 "use client";
 
 import {
+  startTransition,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ComponentType,
   type CSSProperties,
   type ReactNode,
@@ -28,9 +28,9 @@ import { accentOf, type AccentId, type ThemeId } from "@/components/sections/sho
  *
  * Once alive, both devices walk through the looks the app offers, together:
  * the seven accents and the two themes (Cosmos and Crema), one change every
- * few seconds. The changes are the app's own, as in the personalization
- * showcase: an accent cross fades, a theme spreads as a circle of light over
- * the old frame (ThemeReveal.kt). The walk only runs while the hero is on
+ * few seconds. An accent melts into the next one, a slow even cross fade;
+ * a theme spreads as the app's circle of light over the old frame
+ * (ThemeReveal.kt), as in the personalization showcase. The walk only runs while the hero is on
  * screen and the tab is visible, and never with reduced motion.
  *
  * The skies animate only while the hero is on screen; the tablet's only from
@@ -74,10 +74,13 @@ const LOOKS: readonly HeroLook[] = [
 ];
 
 /** How long a look rests before the next one. */
-const DWELL_MS = 4200;
+const DWELL_MS = 4800;
 /** How long the outgoing look stays mounted, a little past its animation. */
-const LEAVE_MS = { fade: 560, reveal: 900 };
-const LEAVE_CLASS = { fade: "showcase-fade-out", reveal: "showcase-reveal-out" };
+const LEAVE_MS = { fade: 1700, reveal: 900 };
+/* An accent here is not the answer to a tap, as in the app and the showcase
+   (520ms, front loaded: three quarters of it in the first 180ms). Nobody
+   asked for this change, so it takes its time: `hero-look-fade`. */
+const LEAVE_CLASS = { fade: "hero-look-fade", reveal: "showcase-reveal-out" };
 
 const lookAt = (step: number) => LOOKS[step % LOOKS.length];
 
@@ -87,10 +90,6 @@ let step = 0;
 let runners = 0;
 let ticker = 0;
 const listeners = new Set<() => void>();
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
-};
 const currentStep = () => step;
 function runWalk() {
   runners += 1;
@@ -231,15 +230,27 @@ export default function HeroLive({ device }: { device: "tablet" | "phone" }) {
 
   // The walk through the looks: this device follows the shared clock, and
   // keeps the look it is leaving mounted until its animation has run.
-  const at = useSyncExternalStore(subscribe, currentStep, () => 0);
+  const [at, setAt] = useState(currentStep);
   const [settled, setSettled] = useState(currentStep);
   const [armed, setArmed] = useState(currentStep);
   const look = lookAt(at);
   const leaving = at !== settled && at > 0 ? lookAt(at - 1) : null;
   const kind = leaving && leaving.theme !== look.theme ? "reveal" : "fade";
 
+  // Follow the clock only while this device is seen (below `md` the tablet
+  // is not). The step arrives as a transition: building the old frame's copy
+  // is a whole screen of work, and React does it in slices between frames
+  // instead of holding one up. Both devices commit in the same transition.
   useEffect(() => {
-    if (shown && active) return runWalk();
+    if (!shown || !active) return;
+    const follow = () => startTransition(() => setAt(step));
+    follow();
+    listeners.add(follow);
+    const stop = runWalk();
+    return () => {
+      listeners.delete(follow);
+      stop();
+    };
   }, [shown, active]);
 
   // A change runs in two beats. First the layers are put in place, the old

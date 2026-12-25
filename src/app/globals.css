@@ -882,6 +882,13 @@
   animation: showcase-fade-out 520ms var(--ease-app-decelerate) both;
 }
 
+/* The hero's walk through the accents (sections/hero/HeroLive.tsx): the old
+   frame melts into the new one. A sine in and out over a second and a half,
+   so the colour is never seen to start or to stop. Opacity only. */
+.hero-look-fade {
+  animation: showcase-fade-out 1600ms var(--ease-breathe) both;
+}
+
 /* How far the new theme's circle has spread, as a share of the way to the
    farthest corner. Registered so it can animate inside the mask. */
 @property --theme-reveal {
