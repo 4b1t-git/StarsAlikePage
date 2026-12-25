@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { loadPhoneConstellation, loadTabletConstellation } from "@/components/mockups/lazy";
 import { asset } from "@/lib/assets";
 
 /**
@@ -15,10 +16,10 @@ import { asset } from "@/lib/assets";
  * still of the constellation stands in. The starfield pauses itself off screen.
  */
 
-const TabletConstellation = dynamic(() => import("@/components/ConstellationMockup"), {
+const TabletConstellation = dynamic(loadTabletConstellation, {
   ssr: false,
 });
-const PhoneConstellation = dynamic(() => import("@/components/mockups/PhoneConstellation"), {
+const PhoneConstellation = dynamic(loadPhoneConstellation, {
   ssr: false,
 });
 

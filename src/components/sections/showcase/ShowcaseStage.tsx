@@ -14,6 +14,15 @@ import {
 import { cx } from "@/components/ui/cx";
 import { PhoneFrame, TabletFrame } from "@/components/ui/DeviceFrame";
 import { TABLET_STARS } from "@/components/mockups/canvas";
+import {
+  loadLibraryScreens,
+  loadPhoneChrome,
+  loadPhoneConstellation,
+  loadPhoneScreens,
+  loadTabletChrome,
+  loadTabletConstellation,
+  loadTabletScreens,
+} from "@/components/mockups/lazy";
 import { asset } from "@/lib/assets";
 import ShowcaseControls, { StepButton } from "./ShowcaseControls";
 import {
@@ -53,28 +62,28 @@ import {
  * the phone screens use the captures' 411 × 923 dp (src/components/mockups).
  */
 
-const TabletHome = dynamic(() => import("@/components/mockups/TabletScreens").then((m) => m.TabletHome), { ssr: false });
-const TabletLibrary = dynamic(() => import("@/components/mockups/LibraryScreens").then((m) => m.TabletLibrary), {
+const TabletHome = dynamic(() => loadTabletScreens().then((m) => m.TabletHome), { ssr: false });
+const TabletLibrary = dynamic(() => loadLibraryScreens().then((m) => m.TabletLibrary), {
   ssr: false,
 });
-const ConstellationMockup = dynamic(() => import("@/components/ConstellationMockup"), { ssr: false });
-const TabletChrome = dynamic(() => import("@/components/mockups/TabletChrome"), { ssr: false });
-const PhoneHome = dynamic(() => import("@/components/mockups/PhoneScreens").then((m) => m.PhoneHome), { ssr: false });
-const PhoneLibrary = dynamic(() => import("@/components/mockups/LibraryScreens").then((m) => m.PhoneLibrary), {
+const ConstellationMockup = dynamic(loadTabletConstellation, { ssr: false });
+const TabletChrome = dynamic(loadTabletChrome, { ssr: false });
+const PhoneHome = dynamic(() => loadPhoneScreens().then((m) => m.PhoneHome), { ssr: false });
+const PhoneLibrary = dynamic(() => loadLibraryScreens().then((m) => m.PhoneLibrary), {
   ssr: false,
 });
-const PhoneConstellation = dynamic(() => import("@/components/mockups/PhoneConstellation"), { ssr: false });
-const PhoneChrome = dynamic(() => import("@/components/mockups/PhoneChrome"), { ssr: false });
+const PhoneConstellation = dynamic(loadPhoneConstellation, { ssr: false });
+const PhoneChrome = dynamic(loadPhoneChrome, { ssr: false });
 
-/** Warm every render's chunk once the stage is near, so no click waits. */
-const preloadRenders = () =>
+/** Warm every render's chunk once the stage is near, so no click waits. The
+    tablet's only where the tablet is shown (from `md`). */
+const preloadRenders = (wide: boolean) =>
   Promise.all([
-    import("@/components/mockups/TabletScreens"),
-    import("@/components/ConstellationMockup"),
-    import("@/components/mockups/TabletChrome"),
-    import("@/components/mockups/PhoneScreens"),
-    import("@/components/mockups/PhoneConstellation"),
-    import("@/components/mockups/PhoneChrome"),
+    loadLibraryScreens(),
+    loadPhoneScreens(),
+    loadPhoneConstellation(),
+    loadPhoneChrome(),
+    ...(wide ? [loadTabletScreens(), loadTabletConstellation(), loadTabletChrome()] : []),
   ]).catch(() => undefined);
 
 const TABLET_POSTER = asset("/mockups/showcase-tablet-poster.webp");
@@ -237,8 +246,8 @@ export default function ShowcaseStage({ note }: { note?: ReactNode }) {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   useEffect(() => {
-    if (near) void preloadRenders();
-  }, [near]);
+    if (near) void preloadRenders(wide);
+  }, [near, wide]);
 
   // Drop the outgoing layer once its animation has run.
   useEffect(() => {

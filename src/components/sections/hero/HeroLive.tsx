@@ -1,6 +1,12 @@
 "use client";
 
 import {
+  loadPhoneChrome,
+  loadPhoneScreens,
+  loadTabletChrome,
+  loadTabletScreens,
+} from "@/components/mockups/lazy";
+import {
   startTransition,
   useEffect,
   useLayoutEffect,
@@ -43,13 +49,13 @@ type Chrome = ComponentType<{ activeIndex: number }>;
 const LOADERS = {
   tablet: () =>
     Promise.all([
-      import("@/components/mockups/TabletScreens").then((m) => m.TabletHome as Screen),
-      import("@/components/mockups/TabletChrome").then((m) => m.default as Chrome),
+      loadTabletScreens().then((m) => m.TabletHome as Screen),
+      loadTabletChrome().then((m) => m.default as Chrome),
     ]),
   phone: () =>
     Promise.all([
-      import("@/components/mockups/PhoneScreens").then((m) => m.PhoneHome as Screen),
-      import("@/components/mockups/PhoneChrome").then((m) => m.default as Chrome),
+      loadPhoneScreens().then((m) => m.PhoneHome as Screen),
+      loadPhoneChrome().then((m) => m.default as Chrome),
     ]),
 };
 
@@ -176,13 +182,25 @@ export default function HeroLive({ device }: { device: "tablet" | "phone" }) {
           if (!cancelled) setParts(loaded);
         })
         .catch(() => undefined);
-    void entranceDone(element).then(() => {
-      if (cancelled) return;
-      idle = window.requestIdleCallback?.(load, { timeout: 2500 });
-      if (idle === undefined) timer = window.setTimeout(load, 400);
-    });
+    const schedule = () =>
+      void entranceDone(element).then(() => {
+        if (cancelled) return;
+        idle = window.requestIdleCallback?.(load, { timeout: 2500 });
+        if (idle === undefined) timer = window.setTimeout(load, 400);
+      });
+    // Below `md` the hero shows the phone alone: the tablet's render is not
+    // fetched, built or decoded unless the window grows to show it.
+    const wide = window.matchMedia("(min-width: 48rem)");
+    const whenWide = () => {
+      if (!wide.matches) return;
+      wide.removeEventListener("change", whenWide);
+      schedule();
+    };
+    if (device === "phone" || wide.matches) schedule();
+    else wide.addEventListener("change", whenWide);
     return () => {
       cancelled = true;
+      wide.removeEventListener("change", whenWide);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       window.clearTimeout(timer);
     };
