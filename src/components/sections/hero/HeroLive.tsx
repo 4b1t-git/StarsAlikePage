@@ -1,7 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { cx } from "@/components/ui/cx";
+import { accentOf, type AccentId, type ThemeId } from "@/components/sections/showcase/looks";
 
 /**
  * HeroLive: the app itself over a hero device's capture. The capture is what
@@ -15,6 +25,13 @@ import { cx } from "@/components/ui/cx";
  * device has finished rising (its code would stall the page mid entrance),
  * and it only fades in once it is whole: its covers decoded and the app's
  * typefaces loaded. Until then the capture stands.
+ *
+ * Once alive, both devices walk through the looks the app offers, together:
+ * the seven accents and the two themes (Cosmos and Crema), one change every
+ * few seconds. The changes are the app's own, as in the personalization
+ * showcase: an accent cross fades, a theme spreads as a circle of light over
+ * the old frame (ThemeReveal.kt). The walk only runs while the hero is on
+ * screen and the tab is visible, and never with reduced motion.
  *
  * The skies animate only while the hero is on screen; the tablet's only from
  * `md`, where it is whole. Without JavaScript the captures stay.
@@ -39,7 +56,78 @@ const LOADERS = {
 /** The section each screen lights in the rail or the bottom bar. */
 const NAV = { tablet: 0, phone: 0 };
 
-const SCOPE = { "--color-star": "#40E0D0" } as CSSProperties;
+/* ── The walk through the app's looks ───────────────────────────────────── */
+
+type HeroLook = { theme: ThemeId; accent: AccentId };
+
+/** Every accent once and each theme twice; it starts where the captures are. */
+const LOOKS: readonly HeroLook[] = [
+  { theme: "cosmos", accent: "turquoise" },
+  { theme: "cosmos", accent: "lavender" },
+  { theme: "cosmos", accent: "solar" },
+  { theme: "cream", accent: "solar" },
+  { theme: "cream", accent: "rose" },
+  { theme: "cream", accent: "ice" },
+  { theme: "cosmos", accent: "ice" },
+  { theme: "cosmos", accent: "aurora" },
+  { theme: "cosmos", accent: "coral" },
+];
+
+/** How long a look rests before the next one. */
+const DWELL_MS = 4200;
+/** How long the outgoing look stays mounted, a little past its animation. */
+const LEAVE_MS = { fade: 560, reveal: 900 };
+const LEAVE_CLASS = { fade: "showcase-fade-out", reveal: "showcase-reveal-out" };
+
+const lookAt = (step: number) => LOOKS[step % LOOKS.length];
+
+/* One clock for both devices, so they change in the same frame. It ticks
+   while at least one device is alive and on screen. */
+let step = 0;
+let runners = 0;
+let ticker = 0;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+const currentStep = () => step;
+function runWalk() {
+  runners += 1;
+  if (runners === 1) {
+    ticker = window.setInterval(() => {
+      if (document.hidden) return;
+      step += 1;
+      for (const listener of listeners) listener();
+    }, DWELL_MS);
+  }
+  return () => {
+    runners -= 1;
+    if (runners === 0) window.clearInterval(ticker);
+  };
+}
+
+/** The app's breathe cycle (BreatheTokens.CYCLE_MS), which every card reads. */
+const BREATHE_MS = 11000;
+
+/** Scopes one look (theme class and accent variable) to a layer. */
+function LookLayer({ look, className, children }: { look: HeroLook; className?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // A layer mounted in the middle of the walk joins the breathe cycle where
+  // the page's clock is, so a border light never starts over with a look.
+  useLayoutEffect(() => {
+    ref.current?.style.setProperty("--breathe-at", `${-Math.round(performance.now() % BREATHE_MS)}ms`);
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={cx("accent-scope absolute inset-0", look.theme === "cream" ? "mockup-cream" : "mockup-cosmos", className)}
+      style={{ "--color-star": accentOf(look.accent).color } as CSSProperties}
+    >
+      {children}
+    </div>
+  );
+}
 
 /** The longest the swap waits for covers or typefaces before going ahead. */
 const READY_TIMEOUT = 5000;
@@ -141,21 +229,64 @@ export default function HeroLive({ device }: { device: "tablet" | "phone" }) {
     };
   }, [device]);
 
+  // The walk through the looks: this device follows the shared clock, and
+  // keeps the look it is leaving mounted until its animation has run.
+  const at = useSyncExternalStore(subscribe, currentStep, () => 0);
+  const [settled, setSettled] = useState(currentStep);
+  const [armed, setArmed] = useState(currentStep);
+  const look = lookAt(at);
+  const leaving = at !== settled && at > 0 ? lookAt(at - 1) : null;
+  const kind = leaving && leaving.theme !== look.theme ? "reveal" : "fade";
+
+  useEffect(() => {
+    if (shown && active) return runWalk();
+  }, [shown, active]);
+
+  // A change runs in two beats. First the layers are put in place, the old
+  // frame on top and unchanged, so mounting them is never seen. Two frames
+  // later the old frame starts to leave, with nothing left to build.
+  useEffect(() => {
+    if (at === armed) return;
+    let frame = window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(() => setArmed(at));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [at, armed]);
+
+  useEffect(() => {
+    if (at === settled || at !== armed) return;
+    const timer = window.setTimeout(() => setSettled(at), LEAVE_MS[kind]);
+    return () => window.clearTimeout(timer);
+  }, [at, armed, settled, kind]);
+
   const [Screen, Chrome] = parts ?? [];
   return (
     <div
       ref={ref}
       aria-hidden="true"
-      style={SCOPE}
       className={cx(
-        "accent-scope mockup-cosmos absolute inset-0 transition-opacity duration-1000 ease-fluid",
+        "absolute inset-0 isolate transition-opacity duration-1000 ease-fluid",
         shown ? "opacity-100" : "opacity-0",
       )}
     >
       {Screen && Chrome ? (
         <>
-          <Screen active={active} />
-          <Chrome activeIndex={NAV[device]} />
+          {/* The old frame, bars included, under which the new look is
+              already whole: it fades away, or the new theme opens through it. */}
+          {leaving ? (
+            <LookLayer key={`out-${at}`} look={leaving} className={cx("z-40", armed === at && LEAVE_CLASS[kind])}>
+              <Screen active={false} />
+              <Chrome activeIndex={NAV[device]} />
+            </LookLayer>
+          ) : null}
+          {/* Keyed by theme, so a new theme mounts fresh (its sky reads the
+              new ink); an accent only restyles it. */}
+          <LookLayer key={look.theme} look={look} className="z-10">
+            <Screen active={active} />
+          </LookLayer>
+          <LookLayer look={look} className="z-30">
+            <Chrome activeIndex={NAV[device]} />
+          </LookLayer>
         </>
       ) : null}
     </div>
