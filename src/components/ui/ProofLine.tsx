@@ -49,31 +49,36 @@ export default function ProofLine({
       {points.map((point, index) => (
         <li key={point} className="flex items-center gap-2" style={{ "--proof-index": index } as CSSProperties}>
           <span aria-hidden="true" className="proof-mark relative size-5 shrink-0 text-accent">
+            {/* One motion per layer, and none on the drawing itself: that is
+                what lets the compositor run the bloom and the glint. */}
             <span className="proof-bloom absolute inset-0 rounded-full bg-accent blur-sm" />
-            <svg viewBox="0 0 20 20" fill="none" className="relative size-full">
-              <circle
-                className="proof-ring"
-                cx="10"
-                cy="10"
-                r="8.5"
-                pathLength="1"
-                stroke="currentColor"
-                strokeOpacity="0.32"
-                strokeWidth="1"
-                transform="rotate(-90 10 10)"
-              />
-              <path
-                className="proof-check"
-                d="M6.4 10.5l2.5 2.5 4.8-5.5"
-                pathLength="1"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <span className="proof-glow absolute inset-0 rounded-full bg-accent blur-sm" />
+            <span className="proof-glint relative block size-full">
+              <svg viewBox="0 0 20 20" fill="none" className="block size-full">
+                <circle
+                  className="proof-ring"
+                  cx="10"
+                  cy="10"
+                  r="8.5"
+                  pathLength="1"
+                  stroke="currentColor"
+                  strokeOpacity="0.32"
+                  strokeWidth="1"
+                  transform="rotate(-90 10 10)"
+                />
+                <path
+                  className="proof-check"
+                  d="M6.4 10.5l2.5 2.5 4.8-5.5"
+                  pathLength="1"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
           </span>
-          <span className="proof-text">{point}</span>
+          <span className="proof-text inline-block">{point}</span>
         </li>
       ))}
     </ul>
