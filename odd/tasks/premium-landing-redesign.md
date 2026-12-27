@@ -200,7 +200,7 @@ Solo con los proveedores que hacen funcionar la app. Cada uno recibe lo que nece
 
 - **Google Firebase:** guarda tu cuenta, tu contenido, tus imágenes y tus notas de voz, ejecuta nuestras funciones de servidor, protege la app y recibe los informes de fallos.
 - **Google Play:** distribuye la app, procesa los pagos y nos confirma las compras. Para vincular una compra a tu cuenta le enviamos un código derivado de tu identificador.
-- **PostHog:** recibe los datos de uso de la app.
+- **PostHog:** recibe los datos de uso de la app y los informes de fallos.
 - **Unsplash:** cuando buscas una portada, nuestro servidor le envía lo que buscas sin decirle quién eres. Tu teléfono descarga las fotos directamente de Unsplash, que recibe tu dirección IP.
 - **Google Fonts:** recibe tu dirección IP cuando la app descarga una tipografía.
 
@@ -360,3 +360,5 @@ Tasks run one after another in the same worktree so each writer sees the previou
 - **L49** (2026-12-25) User, verbatim: "si y quiero que se vea bien el telefono del hero en el telefono, y si no cabe el mockup de la tablet haz una solucion, recuerda que todo tiene que quedar perfecto suave y utilizar las mejores practicas". PR #9 (the morning lines) merged. The hero on a phone showed one phone cut off at 384 px behind a fade, and no tablet. Now both devices are whole at every width: the tablet spans the column with its greeting in view and the phone (58% of the column) stands in front of its lower right corner, the arrangement desktop already uses. First attempt, dropped: the tablet running off the right edge behind the phone, which hid the tablet's greeting. This reverses part of L47: a phone loads and runs the tablet's hero render again (the showcase still skips its tablet code on phones). Cost measured at phone width, CPU slowed 4 times, hero at rest: 28% of the main thread with both devices live (4% with the phone alone); the next section 5%. Seen at 360, 390, 430 and 600: no overflow, no errors; whole page walked at 390 and 1440.
 
 - **L50** (2026-12-26) The owner approved the new crash report sentence ("Fallos:", section `datos` of S11), because crashes also reach PostHog with the uid since app PR #771. `src/lib/privacy.ts` and S11 carry it word for word, and the policy's date moves to 26 de diciembre de 2026.
+
+- **L51** (2026-12-26) The owner approved adding crash reports to the PostHog line of `proveedores` (S11). `src/lib/privacy.ts` and S11 carry it word for word.

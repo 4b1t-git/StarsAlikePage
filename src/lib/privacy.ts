@@ -194,7 +194,7 @@ export const PRIVACY_SECTIONS: readonly PolicySection[] = [
           ],
           [
             { text: "PostHog:", strong: true },
-            " recibe los datos de uso de la app.",
+            " recibe los datos de uso de la app y los informes de fallos.",
           ],
           [
             { text: "Unsplash:", strong: true },
