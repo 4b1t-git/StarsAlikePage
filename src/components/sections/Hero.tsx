@@ -23,8 +23,8 @@ import HeroLive from "./hero/HeroLive";
  * the first screen at 1440 x 900, and drops over the top right of the tablet,
  * which rises from below with the greeting already in view. Below `lg`
  * the tablet follows the copy and the phone overlaps it on the right; on
- * phones the two are stacked, the tablet across the column and the phone
- * centred below it, both whole.
+ * phones the two are stacked, the phone centred on top and the tablet across
+ * the column below it, both whole.
  */
 
 const TABLET_SRC = asset("/mockups/showcase-tablet-poster.webp");
@@ -72,13 +72,14 @@ export default function Hero() {
         </div>
 
         {/* Both devices at every width, each one whole. On a phone they are
-            stacked and never touch: the tablet spans the column and the phone
-            follows below it, centred. From `md` the phone is placed over the
+            stacked and never touch: the phone first, centred (it is moved
+            ahead of the tablet with `order`), then the tablet across the
+            column. From `md` the phone is placed over the
             tablet's top right instead. */}
-        <div className="pointer-events-none relative mt-12 select-none md:mt-20 md:pb-[21%] lg:static lg:mt-12 lg:pb-0">
+        <div className="pointer-events-none relative mt-12 select-none max-md:flex max-md:flex-col md:mt-20 md:pb-[21%] lg:static lg:mt-12 lg:pb-0">
           <TabletFrame
             aspect="1920 / 1200"
-            className="max-w-none animate-hero-rise-slow [--rise-delay:240ms] max-md:w-full md:w-[86%] lg:w-[84%]"
+            className="max-w-none animate-hero-rise-slow [--rise-delay:240ms] max-md:mt-10 max-md:w-full md:w-[86%] lg:w-[84%]"
           >
             <Image
               src={TABLET_SRC}
@@ -95,7 +96,7 @@ export default function Hero() {
           <PhoneFrame
             aspect="1080 / 2424"
             depth="front"
-            className="z-10 animate-hero-rise-slow [--rise-delay:400ms] max-md:relative max-md:mx-auto max-md:mt-10 max-md:w-[62%] md:absolute md:top-16 md:right-0 md:w-[30%] lg:top-6 lg:w-[23%]"
+            className="z-10 animate-hero-rise-slow [--rise-delay:400ms] max-md:relative max-md:order-first max-md:mx-auto max-md:w-[62%] md:absolute md:top-16 md:right-0 md:w-[30%] lg:top-6 lg:w-[23%]"
           >
             <Image
               src={PHONE_SRC}
