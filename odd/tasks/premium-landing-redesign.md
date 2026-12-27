@@ -362,3 +362,7 @@ Tasks run one after another in the same worktree so each writer sees the previou
 - **L50** (2026-12-26) The owner approved the new crash report sentence ("Fallos:", section `datos` of S11), because crashes also reach PostHog with the uid since app PR #771. `src/lib/privacy.ts` and S11 carry it word for word, and the policy's date moves to 26 de diciembre de 2026.
 
 - **L51** (2026-12-26) The owner approved adding crash reports to the PostHog line of `proveedores` (S11). `src/lib/privacy.ts` and S11 carry it word for word.
+
+- **L52** (2026-12-26) User, verbatim: "el mockup de la tablet y el celular en el layou de telefono no se ve bien estando uno encima del otro, en layout de telefono por uno arriba y el otro abajo". Below `md` the hero's devices are stacked and no longer overlap: the tablet across the column, the phone centred below it at 62% of the column, 40 px apart. Seen at 360, 390, 430 and 600: no overflow, no errors. The hero is about 210 px taller on a phone than with the overlap (1,409 px at 390).
+
+- **L53** (2026-12-26) User, verbatim: "quiero que el telefono vaya arriba y la tablet abajo en el layout de telefono, despues pr y merge". Below `md` the phone now comes first (moved ahead with `order`, so the markup and the layouts from `md` are untouched) and the tablet follows 40 px below. Seen at 360, 390 and 430, and at 1440 where nothing changed: no overflow, no errors.
