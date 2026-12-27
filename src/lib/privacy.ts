@@ -26,8 +26,8 @@ export const PRIVACY_TITLE = "Política de privacidad";
 
 /** Date of the text: as readers see it, and as a machine readable day. */
 export const PRIVACY_UPDATED = {
-  label: "15 de diciembre de 2026",
-  iso: "2026-12-15",
+  label: "26 de diciembre de 2026",
+  iso: "2026-12-26",
 } as const;
 
 export const PRIVACY_SECTIONS: readonly PolicySection[] = [
@@ -109,7 +109,7 @@ export const PRIVACY_SECTIONS: readonly PolicySection[] = [
           ],
           [
             { text: "Fallos:", strong: true },
-            " si la app falla, un informe con el error, el modelo del teléfono, las versiones de Android y de la app y un identificador de instalación. No lo vinculamos a tu cuenta. Estos informes no se pueden desactivar.",
+            " si la app falla, se envía un informe con el error, el modelo del teléfono y las versiones de Android y de la app. Firebase lo recibe con un identificador de instalación, sin vincularlo a tu cuenta, y no se puede desactivar. PostHog lo recibe con tu identificador de usuario, y se desactiva junto con los datos de uso.",
           ],
           [
             { text: "Registros del servidor:", strong: true },
@@ -194,7 +194,7 @@ export const PRIVACY_SECTIONS: readonly PolicySection[] = [
           ],
           [
             { text: "PostHog:", strong: true },
-            " recibe los datos de uso de la app.",
+            " recibe los datos de uso de la app y los informes de fallos.",
           ],
           [
             { text: "Unsplash:", strong: true },
