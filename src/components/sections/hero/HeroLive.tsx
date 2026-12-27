@@ -216,25 +216,18 @@ export default function HeroLive({ device }: { device: "tablet" | "phone" }) {
     };
   }, [parts]);
 
-  // The sky moves only while the hero is in view (and the tablet is whole).
+  // The sky moves only while this device is in view. Both devices are shown
+  // at every width, so both follow the walk at every width.
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const wide = window.matchMedia("(min-width: 48rem)");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-    const sync = () => setActive(visible && !still.matches && (device === "phone" || wide.matches));
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
+      setActive(entry.isIntersecting && !still.matches);
     });
     observer.observe(element);
-    wide.addEventListener("change", sync);
-    return () => {
-      observer.disconnect();
-      wide.removeEventListener("change", sync);
-    };
-  }, [device]);
+    return () => observer.disconnect();
+  }, []);
 
   // The walk through the looks: this device follows the shared clock, and
   // keeps the look it is leaving mounted until its animation has run.
@@ -245,8 +238,8 @@ export default function HeroLive({ device }: { device: "tablet" | "phone" }) {
   const leaving = at !== settled && at > 0 ? lookAt(at - 1) : null;
   const kind = leaving && leaving.theme !== look.theme ? "reveal" : "fade";
 
-  // Follow the clock only while this device is seen (below `md` the tablet
-  // is not). The step arrives as a transition: building the old frame's copy
+  // Follow the clock only while this device is seen; one that comes back
+  // into view joins at the clock's current look. The step arrives as a transition: building the old frame's copy
   // is a whole screen of work, and React does it in slices between frames
   // instead of holding one up. Both devices commit in the same transition.
   useEffect(() => {
