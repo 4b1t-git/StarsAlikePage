@@ -11,7 +11,7 @@ import Faq from "@/components/sections/Faq";
 import FinalCta from "@/components/sections/FinalCta";
 import { pageMetadata } from "@/lib/metadata";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
-import { FAQ_PAGE, MOBILE_APPLICATION } from "@/lib/structuredData";
+import { FAQ_PAGE, MOBILE_APPLICATION, WEB_SITE } from "@/lib/structuredData";
 
 export const metadata = pageMetadata({
   title: SITE_TITLE,
@@ -39,6 +39,7 @@ export default function HomePage() {
       </main>
       <SiteFooter />
       <OffscreenPause />
+      <JsonLd data={WEB_SITE} />
       <JsonLd data={MOBILE_APPLICATION} />
       <JsonLd data={FAQ_PAGE} />
     </>

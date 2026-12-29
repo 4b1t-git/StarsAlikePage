@@ -1,3 +1,4 @@
+import { FREE_PLAN, PREMIUM_PLAN } from "@/lib/plans";
 import { Check } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 import PlayStoreButton from "@/components/ui/PlayStoreButton";
@@ -18,30 +19,6 @@ import { cx } from "@/components/ui/cx";
  * reassurance lines) sit on the same lines. No prices anywhere: Google Play
  * shows them in the visitor's currency.
  */
-
-const FREE = [
-  "Cuadernos y páginas sin límite",
-  "Editor por bloques",
-  "Bóveda para 3 páginas por cuaderno",
-  "Tema Cosmos y acento Turquesa",
-  "Tipografía Editorial",
-  "Papeles Grano y Liso",
-  "Fotos por enlace",
-  "3 cambios de fondo al día",
-] as const;
-
-const PREMIUM = [
-  "Bóveda sin límite",
-  "Exportar a PDF con su papel y su tipografía",
-  "Fotos desde tu galería",
-  "Notas de voz",
-  "Tema Crema",
-  "6 colores de acento más",
-  "4 tipografías más",
-  "4 texturas de papel más",
-  "Cambios de fondo sin límite",
-  "Más logros",
-] as const;
 
 const PREMIUM_REASSURANCE = ["Cancela cuando quieras", "El cobro lo gestiona Google Play"] as const;
 
@@ -240,7 +217,7 @@ export default function Plans() {
           name="Gratis"
           stamp="Sin costo"
           tagline="Lo esencial para escribir"
-          items={FREE}
+          items={FREE_PLAN}
           action={<PlayStoreButton />}
           reassurance={<ProofLine points={FREE_REASSURANCE} />}
         />
@@ -249,7 +226,7 @@ export default function Plans() {
           stamp="STARSALIKE"
           tagline="Todo lo de Gratis, y además"
           featured
-          items={PREMIUM}
+          items={PREMIUM_PLAN}
           reassurance={<ProofLine points={PREMIUM_REASSURANCE} />}
         />
       </Reveal>
